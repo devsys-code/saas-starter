@@ -1,0 +1,27 @@
+// Refresh tokens persistentes (RefreshTokenStore de @nestjs/authentication).
+// En producción la librería no permite el store en memoria.
+model RefreshToken {
+  id                String    @id // SHA-256 del token
+  family_id         String
+  user_id           String    @db.Uuid
+  claims            Json?
+  created_at        DateTime  @db.Timestamptz()
+  expires_at        DateTime  @db.Timestamptz()
+  family_expires_at DateTime  @db.Timestamptz()
+  used_at           DateTime? @db.Timestamptz()
+  user              User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([family_id])
+  @@index([user_id])
+  @@index([family_expires_at])
+  @@map("refresh_token")
+}
+
+model RefreshTokenFamilyRevoked {
+  family_id         String   @id
+  family_expires_at DateTime @db.Timestamptz()
+  created_at        DateTime @default(now()) @db.Timestamptz()
+
+  @@index([family_expires_at])
+  @@map("refresh_token_family_revoked")
+}

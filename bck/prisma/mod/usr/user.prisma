@@ -18,6 +18,7 @@ model User {
   tenant     Tenant    @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
   person     Person?
   tasks      Task[]
+  refresh_tokens RefreshToken[]
 
   @@unique([tenant_id, email])
   @@index([tenant_id, is_active, created_at, deleted_at])

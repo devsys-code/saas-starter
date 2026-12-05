@@ -134,6 +134,7 @@ export class SedService {
   async reset() {
     this.assertEnabled();
     await this.prisma.$transaction(async (tx) => {
+      await tx.refreshTokenFamilyRevoked.deleteMany();
       await tx.task.deleteMany();
       await tx.person.deleteMany();
       await tx.user.deleteMany();
