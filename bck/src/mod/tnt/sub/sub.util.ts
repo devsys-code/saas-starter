@@ -1,0 +1,32 @@
+import type { Subscription } from '../../../../generated/prisma/client.js';
+import { TrafficStatus } from '../../../../generated/prisma/enums.js';
+import type { PrismaTx } from '../../../utl/crud.service.js';
+
+export const syncTenantBySubscription = async (
+  tx: PrismaTx,
+  record: Subscription,
+  raw: Record<string, unknown>,
+): Promise<void> => {
+  // Solo sincroniza el tenant cuando el status viene en el payload; editar otros
+  // campos (p. ej. plan_name) no debe re-activar un tenant suspendido/borrado.
+  const status = raw.status as TrafficStatus | undefined;
+  if (status === TrafficStatus.red) {
+    await tx.tenant.update({
+      where: { id: record.tenant_id },
+      data: { is_active: false, deleted_at: new Date() },
+    });
+  } else if (status === TrafficStatus.green) {
+    await tx.tenant.update({
+      where: { id: record.tenant_id },
+      data: { is_active: true, deleted_at: null },
+    });
+  }
+};
+
+export const mapSubscriptionDates = (raw: Record<string, unknown>) => ({
+  ...raw,
+  ...(raw.start_date
+    ? { start_date: new Date(raw.start_date as string) }
+    : {}),
+  ...(raw.end_date ? { end_date: new Date(raw.end_date as string) } : {}),
+});

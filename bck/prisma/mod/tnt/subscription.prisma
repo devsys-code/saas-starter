@@ -1,0 +1,22 @@
+enum TrafficStatus {
+  green
+  yellow
+  red
+}
+
+model Subscription {
+  id         String        @id @default(uuid()) @db.Uuid
+  tenant_id  String        @unique @db.Uuid
+  plan_name  String        @db.VarChar(50)
+  status     TrafficStatus @default(green)
+  start_date DateTime      @default(now()) @db.Timestamptz()
+  end_date   DateTime?     @db.Timestamptz()
+  is_active  Boolean       @default(true)
+  created_at DateTime      @default(now()) @db.Timestamptz()
+  updated_at DateTime      @updatedAt @db.Timestamptz()
+  deleted_at DateTime?     @db.Timestamptz()
+  tenant     Tenant        @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  payments   Payment[]
+
+  @@map("subscription")
+}

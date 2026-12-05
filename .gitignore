@@ -27,3 +27,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Agent tooling
+.agents/
+skills-lock.json
+bck/generated/

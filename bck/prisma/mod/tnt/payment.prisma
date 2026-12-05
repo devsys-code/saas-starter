@@ -1,0 +1,16 @@
+model Payment {
+  id              String        @id @default(uuid()) @db.Uuid
+  subscription_id String        @db.Uuid
+  amount          Decimal       @db.Decimal(10, 2)
+  currency        String        @default("USD") @db.VarChar(10)
+  status          TrafficStatus @default(green)
+  paid_at         DateTime?     @db.Timestamptz()
+  is_active       Boolean       @default(true)
+  created_at      DateTime      @default(now()) @db.Timestamptz()
+  updated_at      DateTime      @updatedAt @db.Timestamptz()
+  deleted_at      DateTime?     @db.Timestamptz()
+  subscription    Subscription  @relation(fields: [subscription_id], references: [id], onDelete: Cascade)
+
+  @@index([subscription_id])
+  @@map("payment")
+}
