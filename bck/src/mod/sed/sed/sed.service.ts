@@ -7,6 +7,10 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { TrafficStatus, UserRole } from '../../../../generated/prisma/enums.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 
+// Seeding ~1,000 rows in one interactive transaction can exceed Prisma's 5s default
+// on a remote/serverless database (e.g. cold-start compute), so allow more time.
+const SEED_TX_OPTIONS = { maxWait: 15_000, timeout: 120_000 };
+
 const TENANT_COUNT = 3;
 const USERS_PER_TENANT = 100;
 const TASKS_PER_TENANT = 1000;
@@ -115,7 +119,7 @@ export class SedService {
           })),
         });
       }
-    });
+    }, SEED_TX_OPTIONS);
 
     return {
       tenants: TENANT_COUNT,
@@ -141,7 +145,7 @@ export class SedService {
       await tx.payment.deleteMany();
       await tx.subscription.deleteMany();
       await tx.tenant.deleteMany();
-    });
+    }, SEED_TX_OPTIONS);
 
     return { message: 'Database reset completed' };
   }
