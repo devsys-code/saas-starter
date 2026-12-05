@@ -9,7 +9,7 @@ from apps.utl.views import CrudMixin, CrudModelViewSet
 
 @extend_schema_view(
     list=extend_schema(operation_id='person_list', tags=['person']),
-    detail=extend_schema(operation_id='person_detail', tags=['person']),
+    retrieve=extend_schema(operation_id='person_detail', tags=['person']),
     create=extend_schema(operation_id='person_create', tags=['person']),
     update=extend_schema(operation_id='person_update', tags=['person']),
     destroy=extend_schema(operation_id='person_delete', tags=['person']),
@@ -22,7 +22,7 @@ class PersonViewSet(CrudMixin, CrudModelViewSet):
     entity_name = 'Person'
     policies = {
         'list': 'read',
-        'detail': 'read',
+        'retrieve': 'read',
         'create': 'write',
         'update': 'write',
         'destroy': 'adminOnly',

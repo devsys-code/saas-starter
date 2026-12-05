@@ -2,6 +2,16 @@ from django.urls import path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import AllowAny
 
+from apps.sed.sed.views import ResetView, SeedView
+from apps.tnt.pay.urls import urlpatterns as pay_urls
+from apps.tnt.sub.urls import urlpatterns as sub_urls
+from apps.tnt.tnt.urls import urlpatterns as tnt_urls
+from apps.tsk.tsk.urls import urlpatterns as tsk_urls
+from apps.usr.per.urls import urlpatterns as per_urls
+from apps.usr.usr.urls import urlpatterns as usr_urls
+from apps.uth.uth.views import LoginView, LogoutView, MeView, RefreshView
+from apps.utl.views import HealthView, WelcomeView
+
 
 class PublicSchemaView(SpectacularAPIView):
     authentication_classes = []
@@ -12,15 +22,6 @@ class PublicSwaggerView(SpectacularSwaggerView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
-from apps.sed.sed.views import ResetView, SeedView
-from apps.tnt.pay.urls import urlpatterns as pay_urls
-from apps.tnt.sub.urls import urlpatterns as sub_urls
-from apps.tnt.tnt.urls import urlpatterns as tnt_urls
-from apps.tsk.tsk.urls import urlpatterns as tsk_urls
-from apps.usr.per.urls import urlpatterns as per_urls
-from apps.usr.usr.urls import urlpatterns as usr_urls
-from apps.uth.uth.views import LoginView, LogoutView, MeView, RefreshView
-from apps.utl.views import HealthView, WelcomeView
 
 urlpatterns = [
     path('', WelcomeView.as_view(), name='welcome'),

@@ -11,7 +11,7 @@ from apps.utl.views import CrudMixin, CrudModelViewSet
 
 @extend_schema_view(
     list=extend_schema(operation_id='subscription_list', tags=['subscription']),
-    detail=extend_schema(operation_id='subscription_detail', tags=['subscription']),
+    retrieve=extend_schema(operation_id='subscription_detail', tags=['subscription']),
     create=extend_schema(operation_id='subscription_create', tags=['subscription']),
     update=extend_schema(operation_id='subscription_update', tags=['subscription']),
     destroy=extend_schema(operation_id='subscription_delete', tags=['subscription']),
@@ -22,7 +22,7 @@ class SubscriptionViewSet(CrudMixin, CrudModelViewSet):
     serializer_class = SubscriptionSerializer
     filterset_class = SubscriptionFilter
     entity_name = 'Subscription'
-    policies = {action: 'tenantOnly' for action in ('list', 'detail', 'create', 'update', 'destroy', 'restore')}
+    policies = {action: 'tenantOnly' for action in ('list', 'retrieve', 'create', 'update', 'destroy', 'restore')}
     order_fields = (
         'id',
         'tenant_id',

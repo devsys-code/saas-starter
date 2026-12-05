@@ -11,3 +11,9 @@ class LoginSerializer(StrictSerializer):
 
 class RefreshSerializer(StrictSerializer):
     refresh_token = serializers.CharField()
+
+
+class TokenResponseSerializer(serializers.Serializer):
+    accessToken = serializers.CharField()
+    refreshToken = serializers.CharField()
+    expiresIn = serializers.IntegerField()

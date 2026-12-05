@@ -12,7 +12,7 @@ from apps.utl.views import CrudMixin, CrudModelViewSet
 
 @extend_schema_view(
     list=extend_schema(operation_id='payment_list', tags=['payment']),
-    detail=extend_schema(operation_id='payment_detail', tags=['payment']),
+    retrieve=extend_schema(operation_id='payment_detail', tags=['payment']),
     create=extend_schema(operation_id='payment_create', tags=['payment']),
     update=extend_schema(operation_id='payment_update', tags=['payment']),
     destroy=extend_schema(operation_id='payment_delete', tags=['payment']),
@@ -23,7 +23,7 @@ class PaymentViewSet(CrudMixin, CrudModelViewSet):
     serializer_class = PaymentSerializer
     filterset_class = PaymentFilter
     entity_name = 'Payment'
-    policies = {action: 'tenantOnly' for action in ('list', 'detail', 'create', 'update', 'destroy', 'restore')}
+    policies = {action: 'tenantOnly' for action in ('list', 'retrieve', 'create', 'update', 'destroy', 'restore')}
     order_fields = (
         'id',
         'subscription_id',

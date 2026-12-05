@@ -8,7 +8,7 @@ from apps.utl.views import CrudMixin, CrudModelViewSet
 
 @extend_schema_view(
     list=extend_schema(operation_id='tenant_list', tags=['tenant']),
-    detail=extend_schema(operation_id='tenant_detail', tags=['tenant']),
+    retrieve=extend_schema(operation_id='tenant_detail', tags=['tenant']),
     create=extend_schema(operation_id='tenant_create', tags=['tenant']),
     update=extend_schema(operation_id='tenant_update', tags=['tenant']),
     destroy=extend_schema(operation_id='tenant_delete', tags=['tenant']),
@@ -19,7 +19,7 @@ class TenantViewSet(CrudMixin, CrudModelViewSet):
     serializer_class = TenantSerializer
     filterset_class = TenantFilter
     entity_name = 'Tenant'
-    policies = {action: 'tenantOnly' for action in ('list', 'detail', 'create', 'update', 'destroy', 'restore')}
+    policies = {action: 'tenantOnly' for action in ('list', 'retrieve', 'create', 'update', 'destroy', 'restore')}
     order_fields = ('id', 'name', 'slug', 'is_active', 'created_at', 'updated_at', 'deleted_at')
     string_fields = ('name',)
     exact_fields = ('slug',)

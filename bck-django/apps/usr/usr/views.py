@@ -11,7 +11,7 @@ from apps.utl.views import CrudMixin, CrudModelViewSet
 
 @extend_schema_view(
     list=extend_schema(operation_id='user_list', tags=['user']),
-    detail=extend_schema(operation_id='user_detail', tags=['user']),
+    retrieve=extend_schema(operation_id='user_detail', tags=['user']),
     create=extend_schema(operation_id='user_create', tags=['user']),
     update=extend_schema(operation_id='user_update', tags=['user']),
     destroy=extend_schema(operation_id='user_delete', tags=['user']),
@@ -24,7 +24,7 @@ class UserViewSet(CrudMixin, CrudModelViewSet):
     entity_name = 'User'
     policies = {
         'list': 'read',
-        'detail': 'read',
+        'retrieve': 'read',
         'create': 'adminOnly',
         'update': 'adminOnly',
         'destroy': 'adminOnly',

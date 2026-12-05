@@ -2,12 +2,14 @@ import uuid
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from psycopg.errors import ForeignKeyViolation
-from rest_framework import status
+from rest_framework import serializers, status
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
+from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 
 from apps.utl.exceptions import Conflict
@@ -25,18 +27,31 @@ from apps.utl.serializers import apply_active_flags
 _ORDER_DIRS = {'asc', 'desc'}
 
 
-class HealthView(APIView):
+class HealthSerializer(serializers.Serializer):
+    status = serializers.CharField()
+
+
+class WelcomeSerializer(serializers.Serializer):
+    message = serializers.CharField()
+    timestamp = serializers.CharField()
+
+
+class HealthView(GenericAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
+    serializer_class = HealthSerializer
 
+    @extend_schema(responses={200: HealthSerializer}, auth=[])
     def get(self, request):
         return Response({'status': 'ok'})
 
 
-class WelcomeView(APIView):
+class WelcomeView(GenericAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
+    serializer_class = WelcomeSerializer
 
+    @extend_schema(responses={200: WelcomeSerializer}, auth=[])
     def get(self, request):
         now = timezone.localtime()
         stamp = now.strftime('%d/%m/%Y, %H:%M:%S')
@@ -189,7 +204,7 @@ class CrudMixin:
         payload['results'] = self.get_serializer(payload['results'], many=True).data
         return Response(payload)
 
-    def detail(self, request, id: str):
+    def retrieve(self, request, id: str):
         self._reject(detail=True)
         is_active = parse_bool(request.query_params.get('is_active'), default=True)
         obj = self._one(id, is_active=is_active)
@@ -229,6 +244,7 @@ class CrudMixin:
             raise NotFound(f'{self.entity_name} #{id} not found')
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    @action(detail=True, methods=['patch'], url_path='restore')
     def restore(self, request, id: str):
         pk = self._parse_id(id)
         now = timezone.now()

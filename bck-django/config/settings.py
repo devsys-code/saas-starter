@@ -25,7 +25,7 @@ def _require(name: str, minimum: int) -> str:
 
 if DEBUG:
     SECRET_KEY = _env('SECRET_KEY') or ('dev-only-secret-key-' + ('d' * 40))
-    JWT_SECRET = _env('JWT_SECRET') or ('dev-only-jwt-secret-value-32ch')
+    JWT_SECRET = _env('JWT_SECRET') or ('dev-only-jwt-secret-0123456789abcdef')
 else:
     SECRET_KEY = _require('SECRET_KEY', 50)
     JWT_SECRET = _require('JWT_SECRET', 32)
@@ -65,8 +65,11 @@ MIDDLEWARE = [
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+if TESTING:
+    MIDDLEWARE = [item for item in MIDDLEWARE if 'whitenoise' not in item]
 
 ROOT_URLCONF = 'config.urls'
 WSGI_APPLICATION = 'config.wsgi.application'
