@@ -1,0 +1,26 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
+
+from apps.tnt.tnt.filters import TenantFilter
+from apps.tnt.tnt.models import Tenant
+from apps.tnt.tnt.serializers import TenantSerializer
+from apps.utl.views import CrudMixin, CrudModelViewSet
+
+
+@extend_schema_view(
+    list=extend_schema(operation_id='tenant_list', tags=['tenant']),
+    detail=extend_schema(operation_id='tenant_detail', tags=['tenant']),
+    create=extend_schema(operation_id='tenant_create', tags=['tenant']),
+    update=extend_schema(operation_id='tenant_update', tags=['tenant']),
+    destroy=extend_schema(operation_id='tenant_delete', tags=['tenant']),
+    restore=extend_schema(operation_id='tenant_restore', tags=['tenant']),
+)
+class TenantViewSet(CrudMixin, CrudModelViewSet):
+    queryset = Tenant.objects.all()
+    serializer_class = TenantSerializer
+    filterset_class = TenantFilter
+    entity_name = 'Tenant'
+    policies = {action: 'tenantOnly' for action in ('list', 'detail', 'create', 'update', 'destroy', 'restore')}
+    order_fields = ('id', 'name', 'slug', 'is_active', 'created_at', 'updated_at', 'deleted_at')
+    string_fields = ('name',)
+    exact_fields = ('slug',)
+    tenant_field = None

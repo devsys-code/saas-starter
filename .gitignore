@@ -31,4 +31,18 @@ Thumbs.db
 # Agent tooling
 .agents/
 skills-lock.json
-bck/generated/
+bck-nestjs/generated/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+staticfiles/
+
+# Angular
+.angular/
