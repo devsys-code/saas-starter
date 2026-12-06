@@ -13,7 +13,7 @@ import { ThemeService } from '../../cor/ser/theme.service';
     <main class="flex min-h-dvh items-center justify-center bg-background p-4">
       <form class="w-full max-w-sm space-y-3 rounded-lg border border-border bg-card p-4" (submit)="onSubmit($event)">
         <div class="flex justify-end">
-          <button type="button" class="text-xs text-muted" (click)="theme.toggle()">{{ theme.dark() ? i18n.t('header.themeLight') : i18n.t('header.themeDark') }}</button>
+          <button type="button" class="h-[25px] px-2 text-xs text-muted" (click)="theme.toggle()">{{ theme.dark() ? i18n.t('header.themeLight') : i18n.t('header.themeDark') }}</button>
         </div>
         <h1 class="text-center text-xl font-bold">{{ i18n.t('auth.loginTitle') }}</h1>
         @if (error()) {
@@ -21,13 +21,13 @@ import { ThemeService } from '../../cor/ser/theme.service';
         }
         <label class="block text-xs">
           <span class="sr-only">{{ i18n.t('auth.emailLabel') }}</span>
-          <input class="h-8 w-full rounded-md border border-input bg-surface px-2 text-xs" type="email" autocomplete="email" [formField]="loginForm.email" [placeholder]="i18n.t('auth.emailPlaceholder')" />
+          <input class="h-[25px] w-full rounded-md border border-input bg-surface px-2 text-xs" type="email" autocomplete="email" [formField]="loginForm.email" [placeholder]="i18n.t('auth.emailPlaceholder')" />
         </label>
         <label class="block text-xs">
           <span class="sr-only">{{ i18n.t('auth.passwordLabel') }}</span>
-          <input class="h-8 w-full rounded-md border border-input bg-surface px-2 text-xs" type="password" autocomplete="current-password" [formField]="loginForm.password" [placeholder]="i18n.t('auth.passwordPlaceholder')" />
+          <input class="h-[25px] w-full rounded-md border border-input bg-surface px-2 text-xs" type="password" autocomplete="current-password" [formField]="loginForm.password" [placeholder]="i18n.t('auth.passwordPlaceholder')" />
         </label>
-        <button type="submit" class="h-8 w-full rounded-md bg-primary text-xs font-semibold text-primary-foreground" [disabled]="pending()">
+        <button type="submit" class="h-[25px] w-full rounded-md bg-primary text-xs font-semibold text-primary-foreground" [disabled]="pending()">
           {{ i18n.t('auth.loginTitle') }}
         </button>
         <a routerLink="/register-tenant" class="block text-center text-xs text-primary">{{ i18n.t('header.registerTenant') }}</a>
