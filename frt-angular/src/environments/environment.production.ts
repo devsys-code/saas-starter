@@ -1,3 +1,3 @@
 export const environment = {
-  apiUrl: 'https://saas-starter-django.onrender.com',
+  apiUrl: 'https://saas-starter-django-zykt.onrender.com',
 };
