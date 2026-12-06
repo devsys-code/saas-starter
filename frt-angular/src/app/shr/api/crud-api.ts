@@ -20,6 +20,12 @@ export class CrudApi<T extends { id: string }, TCreate, TUpdate> {
     return this.http.get<PaginatedResult<T>>(this.listUrl(), { params });
   }
 
+  detail(id: string, isActive = true): Observable<T> {
+    return this.http.get<T>(`${this.listUrl()}/detail/${id}`, {
+      params: { is_active: String(isActive) },
+    });
+  }
+
   create(payload: TCreate): Observable<T> {
     return this.http.post<T>(`${this.listUrl()}/create`, payload);
   }

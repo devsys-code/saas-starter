@@ -29,7 +29,7 @@ const LOCALE_OPTIONS: ReadonlyArray<{ value: Locale; labelKey: 'header.langEs' |
     @if (open()) {
       <div
         role="menu"
-        class="absolute right-0 z-50 mt-1.5 w-36 rounded-xl border border-border bg-card py-1 text-card-foreground shadow-lg"
+        class="absolute right-0 z-50 mt-1.5 w-36 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg animate-scale-in"
       >
         @for (opt of locales; track opt.value) {
           <button

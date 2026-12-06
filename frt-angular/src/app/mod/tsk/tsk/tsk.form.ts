@@ -1,82 +1,183 @@
-import { Component, inject, input, linkedSignal } from '@angular/core';
+import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { I18nService } from '../../../cor/i18n/i18n.service';
 import { AuthService } from '../../../cor/ser/auth.service';
 import type { TrafficStatus } from '../../../cor/ser/models';
+import { FormActions } from '../../../shr/cmp/frm/form-actions';
+import { SelectFilter } from '../../../shr/cmp/frm/select-filter';
+import { fromDateInputValue, toDateInputValue } from '../../../shr/utl/format.utl';
+import { TenantService } from '../../tnt/tnt/tnt.service';
+import type { Tenant } from '../../tnt/tnt/tnt.type';
+import { UserService } from '../../usr/usr/usr.service';
+import type { UserRecord } from '../../usr/usr/usr.type';
 import type { Task, TaskWrite } from './tsk.type';
 
 @Component({
   selector: 'app-task-form',
-  imports: [FormField],
+  imports: [FormField, SelectFilter, FormActions],
   template: `
-    <form class="space-y-2 text-xs" (submit)="onSubmit($event)">
+    <form class="space-y-2" (submit)="onSubmit($event)">
       @if (auth.user()?.role === 'tenant' && !row()) {
-        <label class="block">{{ i18n.t('auth.tenantId') }}
-          <input class="mt-1 h-[25px] w-full rounded border border-input bg-surface px-2" [formField]="taskForm.tenant_id" />
-        </label>
+        <app-select-filter
+          [label]="i18n.t('tnt.entity')"
+          [required]="true"
+          [value]="tenantId()"
+          [fetchList]="fetchTenants"
+          [fetchById]="fetchTenantById"
+          [getOptionLabel]="tenantLabel"
+          [getOptionDescription]="tenantDesc"
+          [placeholder]="i18n.t('sub.selectTenant')"
+          [searchPlaceholder]="i18n.t('sub.searchTenant')"
+          [error]="tenantError()"
+          (valueChange)="onTenantChange($event)"
+        />
       }
-      <label class="block">{{ i18n.t('tsk.titleCol') }}
-        <input class="mt-1 h-[25px] w-full rounded border border-input bg-surface px-2" [formField]="taskForm.title" />
-      </label>
-      <label class="block">{{ i18n.t('tsk.description') }}
-        <textarea class="mt-1 w-full rounded border border-input bg-surface px-2 py-1" rows="3" [formField]="taskForm.description"></textarea>
-      </label>
-      <label class="block">{{ i18n.t('common.status') }}
-        <select class="mt-1 h-[25px] w-full rounded border border-input bg-surface px-2" [formField]="taskForm.status">
-          <option value="yellow">{{ i18n.t('tsk.statusYellow') }}</option>
-          <option value="green">{{ i18n.t('tsk.statusGreen') }}</option>
-          <option value="red">{{ i18n.t('tsk.statusRed') }}</option>
-        </select>
-      </label>
-      <label class="block">{{ i18n.t('tsk.dueDate') }}
-        <input class="mt-1 h-[25px] w-full rounded border border-input bg-surface px-2" type="date" [formField]="taskForm.due_date" />
-      </label>
-      <label class="block">{{ i18n.t('tsk.assignedUser') }}
-        <input class="mt-1 h-[25px] w-full rounded border border-input bg-surface px-2" [formField]="taskForm.user_id" [placeholder]="i18n.t('tsk.unassigned')" />
-      </label>
-      <div class="flex justify-end gap-2">
-        <button type="button" class="h-[25px] rounded border border-border px-2" (click)="cancel()()">{{ i18n.t('common.cancel') }}</button>
-        <button type="submit" class="h-[25px] rounded bg-primary px-2 text-primary-foreground">{{ i18n.t('common.accept') }}</button>
+
+      <div class="space-y-1">
+        <label for="tsk-title" class="block text-[11px] font-medium text-muted-foreground">
+          {{ i18n.t('tsk.titleCol') }} <span class="text-danger">*</span>
+        </label>
+        <input
+          id="tsk-title"
+          type="text"
+          [formField]="taskForm.title"
+          placeholder="Configurar base de datos"
+          class="h-[25px] w-full rounded border border-input bg-surface px-2 text-xs text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
       </div>
+
+      <div class="space-y-1">
+        <label for="tsk-desc" class="block text-[11px] font-medium text-muted-foreground">
+          {{ i18n.t('tsk.description') }}
+        </label>
+        <textarea
+          id="tsk-desc"
+          rows="2"
+          [formField]="taskForm.description"
+          [placeholder]="i18n.t('tsk.descriptionPlaceholder')"
+          class="w-full rounded border border-input bg-surface px-2 py-1 text-xs text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        ></textarea>
+      </div>
+
+      <app-select-filter
+        [label]="i18n.t('tsk.assignedUser')"
+        [clearable]="true"
+        [value]="userId()"
+        [fetchList]="fetchUsers"
+        [fetchById]="fetchUserById"
+        [getOptionLabel]="userLabel"
+        [getOptionDescription]="userDesc"
+        [placeholder]="i18n.t('tsk.unassigned')"
+        [searchPlaceholder]="i18n.t('tsk.searchUser')"
+        (valueChange)="onUserChange($event)"
+      />
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="space-y-1">
+          <label for="tsk-status" class="block text-[11px] font-medium text-muted-foreground">
+            {{ i18n.t('common.status') }}
+          </label>
+          <select
+            id="tsk-status"
+            [formField]="taskForm.status"
+            class="h-[25px] w-full rounded border border-input bg-surface px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="yellow">{{ i18n.t('tsk.statusYellow') }}</option>
+            <option value="green">{{ i18n.t('tsk.statusGreen') }}</option>
+            <option value="red">{{ i18n.t('tsk.statusRed') }}</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="tsk-due" class="block text-[11px] font-medium text-muted-foreground">
+            {{ i18n.t('tsk.dueDate') }}
+          </label>
+          <input
+            id="tsk-due"
+            type="date"
+            [formField]="taskForm.due_date"
+            class="h-[25px] w-full rounded border border-input bg-surface px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </div>
+      </div>
+
+      <app-form-actions [isSubmitting]="isSubmitting()" (cancelled)="cancel()()" />
     </form>
   `,
 })
 export class TaskForm {
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthService);
+  private readonly tenantService = inject(TenantService);
+  private readonly userService = inject(UserService);
+
   readonly row = input<Task | null>(null);
   readonly save = input.required<(payload: TaskWrite) => void>();
   readonly cancel = input.required<() => void>();
+  readonly isSubmitting = input(false);
+
+  protected readonly tenantError = signal<string | undefined>(undefined);
+  protected readonly tenantId = linkedSignal(() => this.row()?.tenant_id ?? null);
+  protected readonly userId = linkedSignal(() => this.row()?.user_id ?? null);
+
   private readonly model = linkedSignal(() => {
     const row = this.row();
     return {
-      tenant_id: row?.tenant_id ?? '',
       title: row?.title ?? '',
       description: row?.description ?? '',
       status: (row?.status ?? 'yellow') as TrafficStatus,
-      due_date: row?.due_date?.slice(0, 10) ?? '',
-      user_id: row?.user_id ?? '',
+      due_date: toDateInputValue(row?.due_date),
     };
   });
+
   readonly taskForm = form(this.model, (path) => {
     required(path.title);
     maxLength(path.title, 150);
     maxLength(path.description, 2000);
   });
 
+  protected readonly fetchTenants = (params: Record<string, string>) =>
+    this.tenantService.list(params);
+  protected readonly fetchTenantById = (id: string) => this.tenantService.detail(id, true);
+  protected readonly tenantLabel = (item: Tenant) => item.name;
+  protected readonly tenantDesc = (item: Tenant) => item.slug;
+
+  protected readonly fetchUsers = (params: Record<string, string>) =>
+    this.userService.list(params);
+  protected readonly fetchUserById = (id: string) => this.userService.detail(id, true);
+  protected readonly userLabel = (item: UserRecord) => item.email;
+  protected readonly userDesc = (item: UserRecord) => item.role;
+
+  protected onTenantChange(val: string | null): void {
+    this.tenantId.set(val);
+    if (val) this.tenantError.set(undefined);
+  }
+
+  protected onUserChange(val: string | null): void {
+    this.userId.set(val);
+  }
+
   onSubmit(event: Event): void {
     event.preventDefault();
+    const isTenantRole = this.auth.user()?.role === 'tenant';
+    if (!this.row() && isTenantRole && !this.tenantId()) {
+      this.tenantError.set(this.i18n.t('sub.tenantRequired'));
+      return;
+    }
+    this.tenantError.set(undefined);
+
     void submit(this.taskForm, async () => {
       const value = this.model();
+      const trimmedDesc = value.description.trim();
       const payload: TaskWrite = {
+        user_id: this.userId(),
         title: value.title.trim(),
-        description: value.description.trim() ? value.description.trim() : null,
+        description: trimmedDesc ? trimmedDesc : null,
         status: value.status,
-        due_date: value.due_date || null,
-        user_id: value.user_id.trim() ? value.user_id.trim() : null,
+        due_date: fromDateInputValue(value.due_date),
       };
-      if (!this.row() && this.auth.user()?.role === 'tenant' && value.tenant_id.trim()) {
-        payload.tenant_id = value.tenant_id.trim();
+      if (!this.row() && isTenantRole && this.tenantId()) {
+        payload.tenant_id = this.tenantId()!;
       }
       this.save()(payload);
     });
