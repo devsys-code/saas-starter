@@ -18,14 +18,14 @@ import { normalizeApiError } from '../../cor/ser/errors';
         }
         <label class="block text-xs">
           {{ i18n.t('tnt.name') }}
-          <input class="mt-1 h-8 w-full rounded-md border border-input bg-surface px-2 text-xs" [formField]="tenantForm.name" />
+          <input class="mt-1 h-[25px] w-full rounded-md border border-input bg-surface px-2 text-xs" [formField]="tenantForm.name" />
         </label>
         <label class="block text-xs">
           {{ i18n.t('tnt.slug') }}
-          <input class="mt-1 h-8 w-full rounded-md border border-input bg-surface px-2 text-xs" [formField]="tenantForm.slug" />
+          <input class="mt-1 h-[25px] w-full rounded-md border border-input bg-surface px-2 text-xs" [formField]="tenantForm.slug" />
           <span class="text-muted">{{ i18n.t('tnt.slugHintShort') }}</span>
         </label>
-        <button type="submit" class="h-8 w-full rounded-md bg-primary text-xs font-semibold text-primary-foreground">{{ i18n.t('auth.registerTenantSubmit') }}</button>
+        <button type="submit" class="h-[25px] w-full rounded-md bg-primary text-xs font-semibold text-primary-foreground">{{ i18n.t('auth.registerTenantSubmit') }}</button>
         <a routerLink="/login" class="block text-center text-xs text-primary">{{ i18n.t('header.login') }}</a>
       </form>
     </main>
