@@ -49,7 +49,7 @@ import type { CrudApi } from '../api/crud-api';
               @for (column of columns(); track column.key) {
                 <th class="px-2 font-medium text-muted-foreground">
                   @if (column.sortable) {
-                    <button type="button" class="inline-flex items-center gap-1" (click)="table().toggleSort(column.key)">
+                    <button type="button" class="inline-flex h-[25px] items-center gap-1" (click)="table().toggleSort(column.key)">
                       {{ column.header }}
                       @if (table().orderBy() === column.key) {
                         <span aria-hidden="true">{{ table().orderDir() === 'desc' ? '↓' : '↑' }}</span>
@@ -75,21 +75,21 @@ import type { CrudApi } from '../api/crud-api';
                     <td class="px-2">{{ column.cell(row) }}</td>
                   }
                   <td class="px-2">
-                    <button type="button" class="mr-1 text-primary" (click)="openDetail(row)" [attr.aria-label]="i18n.t('common.detail')">
+                    <button type="button" class="mr-1 inline-flex h-[25px] items-center text-primary" (click)="openDetail(row)" [attr.aria-label]="i18n.t('common.detail')">
                       {{ i18n.t('common.detail') }}
                     </button>
                     @if (canWrite() && table().isActive()) {
-                      <button type="button" class="mr-1" (click)="openEdit(row)" [attr.aria-label]="i18n.t('common.edit') + ' ' + row.id">
+                      <button type="button" class="mr-1 inline-flex h-[25px] items-center" (click)="openEdit(row)" [attr.aria-label]="i18n.t('common.edit') + ' ' + row.id">
                         {{ i18n.t('common.edit') }}
                       </button>
                     }
                     @if (canDelete() && table().isActive()) {
-                      <button type="button" class="text-danger" (click)="remove(row)" [attr.aria-label]="i18n.t('common.delete') + ' ' + row.id">
+                      <button type="button" class="inline-flex h-[25px] items-center text-danger" (click)="remove(row)" [attr.aria-label]="i18n.t('common.delete') + ' ' + row.id">
                         {{ i18n.t('common.delete') }}
                       </button>
                     }
                     @if (canDelete() && !table().isActive()) {
-                      <button type="button" (click)="restore(row)" [attr.aria-label]="i18n.t('common.restore') + ' ' + row.id">
+                      <button type="button" class="inline-flex h-[25px] items-center" (click)="restore(row)" [attr.aria-label]="i18n.t('common.restore') + ' ' + row.id">
                         {{ i18n.t('common.restore') }}
                       </button>
                     }
