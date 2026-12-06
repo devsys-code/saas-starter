@@ -47,8 +47,7 @@ export class UserForm {
 
   onSubmit(event: Event): void {
     event.preventDefault();
-    void submit(this.userForm).then((ok) => {
-      if (!ok) return;
+    void submit(this.userForm, async () => {
       const value = this.model();
       const payload: UserWrite = { email: value.email.trim(), role: value.role === 'tenant' ? 'member' : value.role };
       if (value.password.trim()) payload.password = value.password;

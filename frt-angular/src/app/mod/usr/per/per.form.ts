@@ -49,8 +49,7 @@ export class PersonForm {
 
   onSubmit(event: Event): void {
     event.preventDefault();
-    void submit(this.personForm).then((ok) => {
-      if (!ok) return;
+    void submit(this.personForm, async () => {
       const value = this.model();
       this.save()({
         user_id: value.user_id.trim(),

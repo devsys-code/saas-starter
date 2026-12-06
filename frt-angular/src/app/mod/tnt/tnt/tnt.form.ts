@@ -40,8 +40,7 @@ export class TenantForm {
 
   onSubmit(event: Event): void {
     event.preventDefault();
-    void submit(this.tenantForm).then((ok) => {
-      if (!ok) return;
+    void submit(this.tenantForm, async () => {
       const value = this.model();
       this.save()({ name: value.name.trim(), slug: value.slug.trim() });
     });

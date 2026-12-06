@@ -4,7 +4,7 @@ import { I18nService } from '../../cor/i18n/i18n.service';
 import type { TranslationKey } from '../../cor/i18n/translations';
 import { AuthService } from '../../cor/ser/auth.service';
 import { APP_POLICY, hasAllowedRole, type UserRole } from '../../cor/ser/models';
-import { ThemeService } from '../../cor/ser/theme.service';
+import { FullscreenToggle, LanguageToggle, ThemeToggle } from './uix/header-actions';
 
 interface NavItem {
   to: string;
@@ -14,7 +14,7 @@ interface NavItem {
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LanguageToggle, FullscreenToggle, ThemeToggle],
   template: `
     <div class="flex h-dvh bg-background text-foreground">
       <aside class="hidden w-48 shrink-0 flex-col border-r border-border bg-sidebar p-2 md:flex">
@@ -32,13 +32,10 @@ interface NavItem {
         }
       </aside>
       <div class="flex min-w-0 flex-1 flex-col">
-        <header class="flex h-10 items-center justify-end gap-2 border-b border-border bg-surface px-3">
-          <button type="button" class="h-[25px] rounded border border-border px-2 text-xs" (click)="i18n.setLocale(i18n.locale() === 'es' ? 'en' : 'es')">
-            {{ i18n.locale() === 'es' ? i18n.t('header.langEn') : i18n.t('header.langEs') }}
-          </button>
-          <button type="button" class="h-[25px] rounded border border-border px-2 text-xs" (click)="theme.toggle()" [attr.aria-label]="theme.dark() ? i18n.t('header.themeLight') : i18n.t('header.themeDark')">
-            {{ theme.dark() ? i18n.t('header.themeLight') : i18n.t('header.themeDark') }}
-          </button>
+        <header class="flex h-10 items-center justify-end gap-3 border-b border-border bg-surface px-2.5">
+          <app-language-toggle />
+          <app-fullscreen-toggle />
+          <app-theme-toggle />
           <button type="button" class="h-[25px] rounded border border-border px-2 text-xs" (click)="signOut()">{{ i18n.t('header.logout') }}</button>
         </header>
         <main class="min-h-0 flex-1 p-3">
@@ -51,7 +48,6 @@ interface NavItem {
 export class Shell {
   readonly auth = inject(AuthService);
   readonly i18n = inject(I18nService);
-  readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
 
   private readonly items: NavItem[] = [

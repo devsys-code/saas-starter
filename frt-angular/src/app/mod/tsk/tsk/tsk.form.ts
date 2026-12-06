@@ -66,8 +66,7 @@ export class TaskForm {
 
   onSubmit(event: Event): void {
     event.preventDefault();
-    void submit(this.taskForm).then((ok) => {
-      if (!ok) return;
+    void submit(this.taskForm, async () => {
       const value = this.model();
       const payload: TaskWrite = {
         title: value.title.trim(),

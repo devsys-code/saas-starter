@@ -47,8 +47,7 @@ export class SubscriptionForm {
 
   onSubmit(event: Event): void {
     event.preventDefault();
-    void submit(this.subForm).then((ok) => {
-      if (!ok) return;
+    void submit(this.subForm, async () => {
       const value = this.model();
       this.save()({
         tenant_id: value.tenant_id.trim(),

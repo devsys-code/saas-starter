@@ -53,8 +53,7 @@ export class PaymentForm {
 
   onSubmit(event: Event): void {
     event.preventDefault();
-    void submit(this.payForm).then((ok) => {
-      if (!ok) return;
+    void submit(this.payForm, async () => {
       const value = this.model();
       this.save()({
         subscription_id: value.subscription_id.trim(),
