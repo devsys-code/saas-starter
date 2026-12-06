@@ -201,3 +201,7 @@ npm run lint
 Servicio `saas-starter-api`, `rootDir: bck-nestjs`, plan free, healthcheck `GET /`. La base es la Neon ya conectada a este servicio. Un push que no toque `bck-nestjs/` ni `render.yaml` no lo redespliega.
 
 Demo: https://saas-starter-api-zykt.onrender.com
+
+## Modelo entidad-relación completo
+
+El modelo de datos detallado (diagrama ER, relaciones, atributos, reglas de negocio, roles y estados) está en [MODELO-ER.md](../MODELO-ER.md).
