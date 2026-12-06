@@ -62,9 +62,15 @@ const NAV_GROUPS: NavGroup[] = [
               @for (item of group.items; track item.to) {
                 <a
                   [routerLink]="item.to"
-                  routerLinkActive="bg-primary text-primary-foreground shadow-xs"
+                  routerLinkActive
+                  #rla="routerLinkActive"
                   (click)="navigated.emit()"
-                  class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-sidebar-foreground/80 transition-colors hover:bg-accent hover:text-foreground"
+                  [class]="
+                    'flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ' +
+                    (rla.isActive
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-sidebar-foreground/80 hover:bg-accent hover:text-foreground')
+                  "
                 >
                   <app-icon [name]="item.icon" [size]="14" />
                   <span class="truncate">{{ i18n.t(item.labelKey) }}</span>
