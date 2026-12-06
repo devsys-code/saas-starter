@@ -1,59 +1,103 @@
-# FrtAngular
+# Web Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+El mismo producto que React, en Angular 22. Sirve contra NestJS o contra Django cambiando solo la URL compilada.
 
-## Development server
+## Para qué existe
 
-To start a local development server, run:
+Misma navegación, mismos textos es/en, modo oscuro con la clase `.dark` y los mismos tokens de Tailwind. El estado de los listados es local y derivado: la página vuelve a 1 cuando cambia un filtro, y el orden no se envía hasta pulsar una columna.
 
-```bash
-ng serve
+## Stack
+
+| Pieza | Versión |
+| :--- | :--- |
+| Angular | 22.3, standalone y zoneless |
+| Signal Forms | `form()`, `[formField]`, `required`, `maxLength`, `submit()` |
+| Tailwind CSS | 4.1 |
+| Vitest | 5, vía `ng test` |
+| CDK | trampa de foco en el diálogo |
+
+No hay `NgModule`, `zone.js` ni `CommonModule`. Los componentes usan `inject()`, `input()`, `signal` y `computed`.
+
+## Estructura
+
+```text
+src/environments/environment.ts     URL del API (se sustituye en producción)
+src/app/cor/                        i18n tipado, guards, interceptor
+src/app/shr/api/crud-api.ts         cliente de las seis rutas
+src/app/shr/tbl/crud-table.ts       createCrudTable
+src/app/shr/cmp/                    shell y app-crud-module-page
+src/app/mod/<grp>/<xxx>/            type, service, list, form, detail, page
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+`en` está tipado como `Record<TranslationKey, string>`: si falta una clave, el build falla.
 
-## Code scaffolding
+## Auth
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Igual que React: tokens en `localStorage`, un refresh compartido, sin refresh sobre login/refresh/logout, y el bearer solo si la URL empieza por `environment.apiUrl`. Los guards funcionales esperan a `/auth/me` antes de dejar pasar. Ocultar el botón de alta no autoriza la operación.
 
-```bash
-ng generate component component-name
+`/register-tenant` conserva la llamada a `POST /tenant/create` sin token. El comportamiento queda pendiente, igual que en React.
+
+La CSP del `index.html` es estricta (`script-src 'self'`, `style-src 'self'`). El build de producción deja `optimization.styles.inlineCritical` en false para no inyectar CSS crítico inline. Los estilos van en `styles.css`.
+
+## Diagrama de componentes y rutas
+
+```mermaid
+flowchart TD
+  Root[app-root] --> Login[app-login]
+  Root --> Reg[app-register-tenant]
+  Root --> Shell[app-shell]
+  Shell --> Pages[Páginas de entidad]
+  Pages --> Crud[app-crud-module-page]
+  Crud --> Form[formulario Signal Forms]
+  Crud --> Detail[detalle]
+  Pages --> Table[createCrudTable + httpResource]
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Flujo de autenticación
 
-```bash
-ng generate --help
+```mermaid
+sequenceDiagram
+  participant U as Usuario
+  participant NG as Angular
+  participant API as Backend
+  U->>NG: submit del Signal Form
+  NG->>API: POST /auth/login
+  API-->>NG: tokens
+  NG->>API: GET /auth/me
+  API-->>NG: rol
+  NG->>NG: navega a /tenants o /tasks
+  NG->>API: GET del listado sin order_by
 ```
 
-## Building
+## Variables
 
-To build the project run:
+No hay env en runtime. `src/environments/environment.ts` vale para `ng serve` (`http://localhost:8000`). El build de producción sustituye ese archivo por `environment.production.ts`.
 
-```bash
-ng build
-```
+En Render, `API_URL` (sync: false) se escribe en ese archivo con `node scripts/write-env.mjs` antes de `npm run build`. Si no está definida, el placeholder es `https://saas-starter-django.onrender.com` y hay que corregirlo tras conocer la URL real.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+`.env.example` documenta `API_URL`. No se commitea un `.env`.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Local
 
 ```bash
-ng test
+npm ci
+npm start
 ```
 
-## Running end-to-end tests
+Para NestJS, cambia `apiUrl` en `environment.ts` a `http://localhost:3000`.
 
-For end-to-end (e2e) testing, run:
+## Tests
 
 ```bash
-ng e2e
+npm test
+npm run lint
+npm run build
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Cubren el interceptor, el login (axe, sin la regla de contraste que jsdom no pinta), la ausencia de `order_by` inicial y que un `viewer` no ve el botón de alta.
 
-## Additional Resources
+## Render
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Sitio estático `saas-starter-angular`, publish `dist/frt-angular/browser`, rewrite `/*` → `/index.html`. Hay que añadir su URL al `CORS_ORIGIN` del backend.
+
+Demo: _pendiente de desplegar_.

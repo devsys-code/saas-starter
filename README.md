@@ -1,13 +1,24 @@
-# SaaS Starter · Plantilla multi-tenant
+# SaaS Starter · Cuatro implementaciones del mismo contrato
 
-Monorepo base para sistemas SaaS: backend **NestJS 12 + Fastify + Prisma 7 + PostgreSQL** (`bck/`) y frontend **React 19 + Vite 8** (`frt/`).
+Monorepo con **dos backends y dos frontends equivalentes** de un SaaS multi-tenant. Cualquier frontend habla con cualquiera de los backends: mismas rutas, mismos campos en `snake_case`, mismos roles y el mismo aislamiento por tenant.
+
+| Implementación | Carpeta | Stack |
+| :--- | :--- | :--- |
+| API NestJS | [bck-nestjs](bck-nestjs/README.md) | NestJS 12, Fastify, Prisma 7, PostgreSQL |
+| API Django | [bck-django](bck-django/README.md) | Django 6.1, DRF 3.18, drf-spectacular, SimpleJWT, PostgreSQL |
+| Web React | [frt-react](frt-react/README.md) | React 19, Vite 8, Tailwind 4 |
+| Web Angular | [frt-angular](frt-angular/README.md) | Angular 22, signals, Signal Forms, Tailwind 4, Vitest |
+
+El orden por defecto de los listados lo decide **solo el backend**: `created_at` descendente y `id` descendente como desempate. Los clientes no envían `order_by` ni `order_dir` hasta que alguien pulsa un encabezado.
 
 ## Demo en vivo
 
-- **Aplicación:** https://saas-starter-web-zykt.onrender.com
-- **API:** https://saas-starter-api-zykt.onrender.com · Swagger: https://saas-starter-api-zykt.onrender.com/api
+- **Aplicación (React):** https://saas-starter-web-zykt.onrender.com
+- **API (NestJS):** https://saas-starter-api-zykt.onrender.com · Swagger: https://saas-starter-api-zykt.onrender.com/api
+- **Aplicación (Angular):** _pendiente de desplegar_
+- **API (Django):** _pendiente de desplegar_ · Swagger en `/api`
 
-> La API corre en el plan gratuito de Render: tras ~15 min sin uso se duerme y la primera petición puede tardar ~1 minuto en responder.
+> Los servicios del plan gratuito de Render se duermen tras ~15 min sin uso. La primera petición puede tardar ~1 minuto.
 
 ### Credenciales de demostración
 
@@ -24,18 +35,31 @@ Los datos de la demo pueden reiniciarse en cualquier momento.
 
 ## Desarrollo local
 
+Cada carpeta tiene su `.env.example` y su README. Resumen:
+
 ```bash
-# Backend
-cd bck && cp .env.example .env   # completar DATABASE_URL y JWT_SECRET
+# API NestJS (puerto 3000)
+cd bck-nestjs && cp .env.example .env
 npm ci && npm run db:generate && npm run db:deploy && npm run start:dev
 
-# Frontend
-cd frt && cp .env.example .env
+# API Django (puerto 8000) — base PostgreSQL propia, no la de NestJS
+cd bck-django && cp .env.example .env
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+python manage.py migrate && python manage.py runserver 0.0.0.0:8000
+
+# React (Vite, puerto 5173) — VITE_API_URL apunta al backend elegido
+cd frt-react && cp .env.example .env
 npm ci && npm run dev
+
+# Angular (puerto 4200) — environment.ts apunta al backend elegido
+cd frt-angular && npm ci && npm start
 ```
 
-Con `ENABLE_SEED=true` en `bck/.env`, `POST /seed` carga datos de prueba en una base vacía.
+Con `ENABLE_SEED=true`, `POST /seed` carga 3 tenants, 300 usuarios y 3000 tareas en una base vacía. La contraseña de demo es `pass123*`.
 
 ## Despliegue
 
-`render.yaml` define el Blueprint de Render: la API como web service y el frontend como static site con rewrite SPA. La base de datos es PostgreSQL en Neon (requiere la extensión `pg_trgm`, que crea la migración inicial).
+`render.yaml` define cuatro servicios gratuitos. NestJS y React conservan los nombres `saas-starter-api` y `saas-starter-web`. Django y Angular son servicios nuevos y usan **otra** base Neon: no comparten `DATABASE_URL` con NestJS.
+
+`/register-tenant` sigue el comportamiento actual (intenta crear un tenant sin sesión) y queda pendiente de decisión. No hay un alta nueva.
