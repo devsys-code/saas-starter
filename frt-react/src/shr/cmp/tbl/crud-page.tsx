@@ -4,7 +4,6 @@ import { normalizeApiError, type ApiError, type PaginatedResult } from '../../..
 import type { CsvColumn } from '../../utl/export.utl.ts';
 import { useCrudTable } from '../../utl/hks/useCrudTable.ts';
 import { useExport } from '../../utl/hks/useExport.ts';
-import { Button } from '../frm/button.tsx';
 import { ErrorAlert } from '../uix/alert.tsx';
 import { HeaderActions } from '../uix/header-actions.tsx';
 import { LoadingSpinner } from '../uix/loading.tsx';
@@ -51,46 +50,6 @@ export interface CrudModulePageProps<TRow extends { id: string }, TCreate, TUpda
   renderDetail: (row: TRow) => ReactNode;
 }
 
-const ConfirmActionBody = ({
-  type,
-  entityName,
-  label,
-  isSubmitting,
-  onCancel,
-  onConfirm,
-}: {
-  type: 'delete' | 'restore';
-  entityName: string;
-  label: string;
-  isSubmitting: boolean;
-  onCancel: () => void;
-  onConfirm: () => void;
-}) => {
-  const { t } = useI18n();
-  return (
-    <div className="space-y-4 text-xs text-foreground">
-      <p>
-        {t(type === 'delete' ? 'table.confirmDeleteMsg' : 'table.confirmRestoreMsg', {
-          entity: entityName.toLowerCase(),
-          label,
-        })}
-      </p>
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onCancel} disabled={isSubmitting}>
-          {t('common.cancel')}
-        </Button>
-        <Button
-          variant={type === 'delete' ? 'danger' : 'primary'}
-          isLoading={isSubmitting}
-          onClick={onConfirm}
-        >
-          {type === 'delete' ? t('common.delete') : t('common.restore')}
-        </Button>
-      </div>
-    </div>
-  );
-};
-
 export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
   title,
   subtitle,
@@ -133,11 +92,6 @@ export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<ApiError | null>(null);
 
-  const [confirmAction, setConfirmAction] = useState<{
-    type: 'delete' | 'restore';
-    row: TRow;
-  } | null>(null);
-  const [confirmSubmitting, setConfirmSubmitting] = useState(false);
   const [confirmError, setConfirmError] = useState<ApiError | null>(null);
   const detailAbortRef = useRef<AbortController | null>(null);
 
@@ -236,22 +190,17 @@ export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
     }
   };
 
-  const handleConfirmSubmit = async () => {
-    if (!confirmAction) return;
-    setConfirmSubmitting(true);
+  const handleDirectAction = async (type: 'delete' | 'restore', row: TRow) => {
     setConfirmError(null);
     try {
-      if (confirmAction.type === 'delete') {
-        await service.remove(confirmAction.row.id);
+      if (type === 'delete') {
+        await service.remove(row.id);
       } else {
-        await service.restore(confirmAction.row.id);
+        await service.restore(row.id);
       }
-      setConfirmSubmitting(false);
-      setConfirmAction(null);
       table.refresh();
     } catch (err) {
       setConfirmError(normalizeApiError(err));
-      setConfirmSubmitting(false);
     }
   };
 
@@ -276,6 +225,9 @@ export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
       <HeaderActions title={title} subtitle={subtitle} />
 
       {table.error ? <ErrorAlert error={table.error} className="mb-2" /> : null}
+      {confirmError ? (
+        <ErrorAlert error={confirmError} onDismiss={() => setConfirmError(null)} className="mb-2" />
+      ) : null}
       {exportError ? <ErrorAlert error={exportError} className="mb-2" /> : null}
 
       <div className="flex flex-col flex-1 min-w-0 min-h-[260px] bg-surface border border-slate-300 dark:border-zinc-700 rounded-lg overflow-hidden">
@@ -336,14 +288,8 @@ export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
                 recordLabel={getRecordLabel?.(row) ?? row.id}
                 onDetail={() => openDetailModal(row)}
                 onEdit={() => openEditModal(row)}
-                onDelete={() => {
-                  setConfirmError(null);
-                  setConfirmAction({ type: 'delete', row });
-                }}
-                onRestore={() => {
-                  setConfirmError(null);
-                  setConfirmAction({ type: 'restore', row });
-                }}
+                onDelete={() => void handleDirectAction('delete', row)}
+                onRestore={() => void handleDirectAction('restore', row)}
               />
             )}
           />
@@ -391,33 +337,6 @@ export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
           </div>
         ) : null}
         {detailRow ? renderDetail(detailRow) : null}
-      </FormModal>
-
-      <FormModal
-        isOpen={Boolean(confirmAction)}
-        onClose={() => {
-          if (!confirmSubmitting) {
-            setConfirmAction(null);
-            setConfirmError(null);
-          }
-        }}
-        title={t(
-          confirmAction?.type === 'delete' ? 'table.confirmDeleteTitle' : 'table.confirmRestoreTitle',
-          { entity: entityName },
-        )}
-        error={confirmError}
-        maxWidthClass="max-w-sm"
-      >
-        {confirmAction ? (
-          <ConfirmActionBody
-            type={confirmAction.type}
-            entityName={entityName}
-            label={getRecordLabel?.(confirmAction.row) ?? confirmAction.row.id}
-            isSubmitting={confirmSubmitting}
-            onCancel={() => setConfirmAction(null)}
-            onConfirm={handleConfirmSubmit}
-          />
-        ) : null}
       </FormModal>
     </div>
   );

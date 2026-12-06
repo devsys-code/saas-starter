@@ -5,7 +5,7 @@ import { AuthService } from '../../../cor/ser/auth.service';
 import type { TrafficStatus } from '../../../cor/ser/models';
 import { FormActions } from '../../../shr/cmp/frm/form-actions';
 import { SelectFilter } from '../../../shr/cmp/frm/select-filter';
-import { fromDateInputValue, toDateInputValue } from '../../../shr/utl/format.utl';
+import { toDateInputValue } from '../../../shr/utl/format.utl';
 import { TenantService } from '../../tnt/tnt/tnt.service';
 import type { Tenant } from '../../tnt/tnt/tnt.type';
 import { UserService } from '../../usr/usr/usr.service';
@@ -174,7 +174,7 @@ export class TaskForm {
         title: value.title.trim(),
         description: trimmedDesc ? trimmedDesc : null,
         status: value.status,
-        due_date: fromDateInputValue(value.due_date),
+        due_date: value.due_date.trim() ? value.due_date.trim().slice(0, 10) : null,
       };
       if (!this.row() && isTenantRole && this.tenantId()) {
         payload.tenant_id = this.tenantId()!;

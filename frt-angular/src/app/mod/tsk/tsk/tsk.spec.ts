@@ -96,7 +96,7 @@ describe('TaskPage interacciones', () => {
     http.verify();
   });
 
-  it('pide confirmación antes de borrar y solo elimina al confirmar', async () => {
+  it('elimina directamente sin modal de confirmación', async () => {
     const auth = TestBed.inject(AuthService);
     auth.user.set(adminUser());
     const fixture = TestBed.createComponent(TaskPage);
@@ -114,17 +114,7 @@ describe('TaskPage interacciones', () => {
     deleteBtn.click();
     fixture.detectChanges();
 
-    // No debe haber llamado DELETE todavía
-    http.expectNone(`${environment.apiUrl}/task/delete/tsk-1`);
-    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
-    expect(dialog).toBeTruthy();
-    expect(dialog.textContent).toContain('Revisar deploy');
-
-    const confirmBtn = [...dialog.querySelectorAll('button')].find(
-      (b) => (b.textContent ?? '').trim() === 'Eliminar',
-    ) as HTMLButtonElement;
-    confirmBtn.click();
-    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('dialog')).toBeNull();
 
     const delReq = http.expectOne(`${environment.apiUrl}/task/delete/tsk-1`);
     expect(delReq.request.method).toBe('DELETE');
@@ -180,7 +170,7 @@ describe('TaskForm payload', () => {
       title: 'Nueva tarea',
       description: null,
       status: 'yellow',
-      due_date: '2026-12-31T00:00:00.000Z',
+      due_date: '2026-12-31',
     });
   });
 });

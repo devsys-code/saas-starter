@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal, TemplateRef } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { I18nService } from '../../cor/i18n/i18n.service';
 import { normalizeApiError } from '../../cor/ser/errors';
 import type { ApiError } from '../../cor/ser/models';
@@ -11,7 +10,6 @@ import { TableFooter } from '../tbl/table-footer';
 import { TableHeader } from '../tbl/table-header';
 import { TableFilterPopover } from '../tbl/table-filter-popover';
 import { exportRows, type ExportColumn } from '../utl/export.utl';
-import { AppButton } from './frm/button';
 import { ErrorAlert } from './uix/alert';
 import { AppIcon } from './uix/icon';
 import { IconButton } from './uix/icon-button';
@@ -29,7 +27,6 @@ import { FormModal } from './uix/modal';
     ErrorAlert,
     AppIcon,
     IconButton,
-    AppButton,
   ],
   template: `
     <div class="flex h-full min-h-0 flex-col">
@@ -41,6 +38,14 @@ import { FormModal } from './uix/modal';
 
       @if (table().error(); as err) {
         <app-error-alert [error]="err" extraClass="mb-2" />
+      }
+      @if (actionError(); as err) {
+        <app-error-alert
+          [error]="err"
+          [dismissible]="true"
+          extraClass="mb-2"
+          (dismiss)="actionError.set(null)"
+        />
       }
 
       <div class="flex min-h-[260px] flex-1 flex-col overflow-hidden rounded-lg border border-slate-300 bg-surface dark:border-zinc-700">
@@ -181,8 +186,8 @@ import { FormModal } from './uix/modal';
                           [recordLabel]="recordLabel(row)"
                           (detail)="openDetail(row)"
                           (edit)="openEdit(row)"
-                          (remove)="requestConfirm('delete', row)"
-                          (restore)="requestConfirm('restore', row)"
+                          (remove)="removeRow(row)"
+                          (restore)="restoreRow(row)"
                         />
                       </div>
                     </td>
@@ -258,41 +263,6 @@ import { FormModal } from './uix/modal';
           <ng-container [ngTemplateOutlet]="detailTemplate()" [ngTemplateOutletContext]="{ $implicit: detailRow }" />
         }
       </app-form-modal>
-
-      <!-- Confirm Delete / Restore Modal -->
-      <app-form-modal
-        [isOpen]="confirmAction() !== null"
-        [title]="confirmTitle()"
-        [error]="confirmError()"
-        maxWidthClass="max-w-sm"
-        (closed)="closeConfirm()"
-        (dismissError)="confirmError.set(null)"
-      >
-        @if (confirmAction(); as action) {
-          <div class="space-y-4 text-xs text-foreground">
-            <p>
-              {{
-                i18n.t(
-                  action.type === 'delete' ? 'table.confirmDeleteMsg' : 'table.confirmRestoreMsg',
-                  { entity: entityName().toLowerCase(), label: recordLabel(action.row) }
-                )
-              }}
-            </p>
-            <div class="flex justify-end gap-2">
-              <app-button variant="outline" [disabled]="confirmSubmitting()" (clicked)="closeConfirm()">
-                {{ i18n.t('common.cancel') }}
-              </app-button>
-              <app-button
-                [variant]="action.type === 'delete' ? 'danger' : 'primary'"
-                [isLoading]="confirmSubmitting()"
-                (clicked)="executeConfirm()"
-              >
-                {{ action.type === 'delete' ? i18n.t('common.delete') : i18n.t('common.restore') }}
-              </app-button>
-            </div>
-          </div>
-        }
-      </app-form-modal>
     </div>
   `,
 })
@@ -324,19 +294,8 @@ export class CrudModulePage<T extends { id: string }, TCreate, TUpdate> {
   readonly modalError = signal<ApiError | string | null>(null);
   readonly detailLoading = signal(false);
   readonly detailError = signal<ApiError | string | null>(null);
-  readonly confirmAction = signal<{ type: 'delete' | 'restore'; row: T } | null>(null);
-  readonly confirmSubmitting = signal(false);
-  readonly confirmError = signal<ApiError | string | null>(null);
+  readonly actionError = signal<ApiError | string | null>(null);
   readonly exporting = signal(false);
-
-  protected readonly confirmTitle = computed(() => {
-    const action = this.confirmAction();
-    if (!action) return '';
-    return this.i18n.t(
-      action.type === 'delete' ? 'table.confirmDeleteTitle' : 'table.confirmRestoreTitle',
-      { entity: this.entityName() },
-    );
-  });
 
   readonly save = (payload: TCreate | TUpdate): void => {
     this.persist(payload);
@@ -398,38 +357,19 @@ export class CrudModulePage<T extends { id: string }, TCreate, TUpdate> {
     this.detailError.set(null);
   }
 
-  protected requestConfirm(type: 'delete' | 'restore', row: T): void {
-    this.confirmError.set(null);
-    this.confirmAction.set({ type, row });
+  protected removeRow(row: T): void {
+    this.actionError.set(null);
+    this.service().remove(row.id).subscribe({
+      next: () => this.table().refresh(),
+      error: (error: unknown) => this.actionError.set(normalizeApiError(error)),
+    });
   }
 
-  protected closeConfirm(): void {
-    if (this.confirmSubmitting()) return;
-    this.confirmAction.set(null);
-    this.confirmError.set(null);
-  }
-
-  protected executeConfirm(): void {
-    const action = this.confirmAction();
-    if (!action) return;
-    this.confirmSubmitting.set(true);
-    this.confirmError.set(null);
-
-    const req$: Observable<unknown> =
-      action.type === 'delete'
-        ? this.service().remove(action.row.id)
-        : this.service().restore(action.row.id);
-
-    req$.subscribe({
-      next: () => {
-        this.confirmSubmitting.set(false);
-        this.confirmAction.set(null);
-        this.table().refresh();
-      },
-      error: (error: unknown) => {
-        this.confirmError.set(normalizeApiError(error));
-        this.confirmSubmitting.set(false);
-      },
+  protected restoreRow(row: T): void {
+    this.actionError.set(null);
+    this.service().restore(row.id).subscribe({
+      next: () => this.table().refresh(),
+      error: (error: unknown) => this.actionError.set(normalizeApiError(error)),
     });
   }
 
