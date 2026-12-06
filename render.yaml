@@ -1,16 +1,20 @@
-# Render Blueprint: API NestJS (web service gratuito) + frontend React (static site).
-# Base de datos: PostgreSQL en Neon (DATABASE_URL se carga a mano en Render, nunca en el repo).
+# Cuatro servicios gratuitos. NestJS y React conservan el nombre para no recrear
+# los servicios ya desplegados. Django usa su propia base Neon (DATABASE_URL distinto).
 services:
   - type: web
     name: saas-starter-api
     runtime: node
     plan: free
     region: virginia
-    rootDir: bck
-    # --include=dev: nest CLI, prisma y typescript son devDependencies y NODE_ENV=production las omitiría
+    rootDir: bck-nestjs
     buildCommand: npm ci --include=dev && npm run db:generate && npm run build && npm run db:deploy
     startCommand: npm run start:prod
     healthCheckPath: /
+    buildFilter:
+      paths:
+        - bck-nestjs/**
+        - render.yaml
+      ignoredPaths: []
     envVars:
       - key: NODE_VERSION
         value: "24"
@@ -28,11 +32,15 @@ services:
   - type: web
     name: saas-starter-web
     runtime: static
-    rootDir: frt
+    rootDir: frt-react
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
+    buildFilter:
+      paths:
+        - frt-react/**
+        - render.yaml
+      ignoredPaths: []
     routes:
-      # SPA: react-router resuelve las rutas en el cliente
       - type: rewrite
         source: /*
         destination: /index.html
@@ -40,4 +48,57 @@ services:
       - key: NODE_VERSION
         value: "24"
       - key: VITE_API_URL
+        sync: false
+
+  - type: web
+    name: saas-starter-django
+    runtime: python
+    plan: free
+    region: virginia
+    rootDir: bck-django
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    startCommand: gunicorn config.wsgi --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - bck-django/**
+        - render.yaml
+      ignoredPaths: []
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.18"
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENABLE_SEED
+        value: "false"
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ALLOWED_HOSTS
+        value: .onrender.com
+
+  - type: web
+    name: saas-starter-angular
+    runtime: static
+    rootDir: frt-angular
+    buildCommand: npm ci && node scripts/write-env.mjs && npm run build
+    staticPublishPath: dist/frt-angular/browser
+    buildFilter:
+      paths:
+        - frt-angular/**
+        - render.yaml
+      ignoredPaths: []
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: API_URL
         sync: false
