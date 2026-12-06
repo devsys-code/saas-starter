@@ -15,8 +15,8 @@ El orden por defecto de los listados lo decide **solo el backend**: `created_at`
 
 - **Aplicación (React):** https://saas-starter-web-zykt.onrender.com
 - **API (NestJS):** https://saas-starter-api-zykt.onrender.com · Swagger: https://saas-starter-api-zykt.onrender.com/api
-- **Aplicación (Angular):** _pendiente de desplegar_
-- **API (Django):** _pendiente de desplegar_ · Swagger en `/api`
+- **Aplicación (Angular):** https://saas-starter-angular-zykt.onrender.com
+- **API (Django):** https://saas-starter-django-zykt.onrender.com · Swagger: https://saas-starter-django-zykt.onrender.com/api
 
 > Los servicios del plan gratuito de Render se duermen tras ~15 min sin uso. La primera petición puede tardar ~1 minuto.
 
