@@ -63,3 +63,7 @@ Con `ENABLE_SEED=true`, `POST /seed` carga 3 tenants, 300 usuarios y 3000 tareas
 `render.yaml` define cuatro servicios gratuitos. NestJS y React conservan los nombres `saas-starter-api` y `saas-starter-web`. Django y Angular son servicios nuevos y usan **otra** base Neon: no comparten `DATABASE_URL` con NestJS.
 
 `/register-tenant` sigue el comportamiento actual (intenta crear un tenant sin sesión) y queda pendiente de decisión. No hay un alta nueva.
+
+## Modelo entidad-relación completo
+
+El modelo de datos detallado (diagrama ER, relaciones, atributos, reglas de negocio, roles y estados) está en [MODELO-ER.md](MODELO-ER.md).
