@@ -178,3 +178,7 @@ DEBUG=false SECRET_KEY=... JWT_SECRET=... ALLOWED_HOSTS=localhost \
 Servicio `saas-starter-django`. Build: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput`. Start: `gunicorn config.wsgi --bind 0.0.0.0:$PORT`. Healthcheck: `/health` (exento de la redirección HTTPS interna, porque el proxy de Render habla HTTP).
 
 Demo: _pendiente de desplegar_.
+
+## Modelo entidad-relación completo
+
+El modelo de datos detallado (diagrama ER, relaciones, atributos, reglas de negocio, roles y estados) está en [MODELO-ER.md](../MODELO-ER.md).
