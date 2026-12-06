@@ -22,7 +22,10 @@ const bootstrap = async (): Promise<void> => {
 
   // CORS_ORIGIN: lista separada por comas (p. ej. https://mi-app.vercel.app); sin valor permite todos (dev).
   const corsOrigin = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(Boolean);
-  app.enableCors({ origin: corsOrigin?.length ? corsOrigin : true });
+  app.enableCors({
+    origin: corsOrigin?.length ? corsOrigin : true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  });
   app.enableShutdownHooks();
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalPipes(
