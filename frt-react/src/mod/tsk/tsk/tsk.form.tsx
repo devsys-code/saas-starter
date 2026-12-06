@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { useI18n } from '../../../cor/i18n/i18n.context.tsx';
 import type { TrafficStatus } from '../../../cor/ser/auth.ts';
 import { DateInput } from '../../../shr/cmp/frm/date-input.tsx';
@@ -41,6 +41,15 @@ export const TaskForm = ({
   const [status, setStatus] = useState<TrafficStatus>(initialData?.status ?? 'yellow');
   const [dueDate, setDueDate] = useState(() => toDateInputValue(initialData?.due_date));
   const [tenantError, setTenantError] = useState<string | undefined>();
+  const effectiveTenantId = initialData?.tenant_id ?? tenantId;
+  const fetchTenantUsers = useCallback(
+    (params: Record<string, unknown>, signal?: AbortSignal) =>
+      userService.list(
+        effectiveTenantId ? { ...params, tenant_id: effectiveTenantId } : params,
+        signal,
+      ),
+    [effectiveTenantId],
+  );
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -86,6 +95,7 @@ export const TaskForm = ({
           value={tenantId}
           onChange={(val) => {
             setTenantId(val);
+            setUserId(null);
             if (val) setTenantError(undefined);
           }}
           fetchList={tenantService.list}
@@ -120,7 +130,7 @@ export const TaskForm = ({
         label={t('tsk.assignedUser')}
         value={userId}
         onChange={(val) => setUserId(val)}
-        fetchList={userService.list}
+        fetchList={fetchTenantUsers}
         fetchById={(id, signal) => userService.detail(id, true, signal)}
         getOptionLabel={(u) => u.email}
         getOptionDescription={(u) => u.role}

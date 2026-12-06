@@ -35,7 +35,7 @@ export class CreatePaymentDto extends BaseDto {
     type: 'date',
     optional: true,
     nullable: true,
-    example: '2026-12-03T12:00:00.000Z',
+    example: '2026-12-03',
   })
   paid_at?: string | null;
 }

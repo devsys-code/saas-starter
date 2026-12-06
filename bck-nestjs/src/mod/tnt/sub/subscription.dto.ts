@@ -20,14 +20,14 @@ export class CreateSubscriptionDto extends BaseDto {
   })
   status?: TrafficStatus;
 
-  @DtoField({ type: 'date', optional: true, example: '2026-12-03T00:00:00.000Z' })
+  @DtoField({ type: 'date', optional: true, example: '2026-12-03' })
   start_date?: string;
 
   @DtoField({
     type: 'date',
     optional: true,
     nullable: true,
-    example: '2027-01-03T00:00:00.000Z',
+    example: '2027-01-03',
   })
   end_date?: string | null;
 }

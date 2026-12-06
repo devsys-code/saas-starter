@@ -5,7 +5,7 @@ import { AuthService } from '../../../cor/ser/auth.service';
 import type { TrafficStatus } from '../../../cor/ser/models';
 import { FormActions } from '../../../shr/cmp/frm/form-actions';
 import { SelectFilter } from '../../../shr/cmp/frm/select-filter';
-import { toDateInputValue } from '../../../shr/utl/format.utl';
+import { fromDateInputValue, toDateInputValue } from '../../../shr/utl/format.utl';
 import { TenantService } from '../../tnt/tnt/tnt.service';
 import type { Tenant } from '../../tnt/tnt/tnt.type';
 import { UserService } from '../../usr/usr/usr.service';
@@ -142,14 +142,17 @@ export class TaskForm {
   protected readonly tenantLabel = (item: Tenant) => item.name;
   protected readonly tenantDesc = (item: Tenant) => item.slug;
 
-  protected readonly fetchUsers = (params: Record<string, string>) =>
-    this.userService.list(params);
+  protected readonly fetchUsers = (params: Record<string, string>) => {
+    const tId = this.row()?.tenant_id ?? this.tenantId();
+    return this.userService.list(tId ? { ...params, tenant_id: tId } : params);
+  };
   protected readonly fetchUserById = (id: string) => this.userService.detail(id, true);
   protected readonly userLabel = (item: UserRecord) => item.email;
   protected readonly userDesc = (item: UserRecord) => item.role;
 
   protected onTenantChange(val: string | null): void {
     this.tenantId.set(val);
+    this.userId.set(null);
     if (val) this.tenantError.set(undefined);
   }
 
@@ -174,7 +177,7 @@ export class TaskForm {
         title: value.title.trim(),
         description: trimmedDesc ? trimmedDesc : null,
         status: value.status,
-        due_date: value.due_date.trim() ? value.due_date.trim().slice(0, 10) : null,
+        due_date: fromDateInputValue(value.due_date),
       };
       if (!this.row() && isTenantRole && this.tenantId()) {
         payload.tenant_id = this.tenantId()!;

@@ -222,7 +222,7 @@ export class SelectFilter<T extends { id: string }> {
     if (this.disabled()) return;
     const next = !this.open();
     this.open.set(next);
-    if (next && this.options().length === 0) {
+    if (next) {
       this.loadInitial();
     }
   }

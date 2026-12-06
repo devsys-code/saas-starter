@@ -32,10 +32,11 @@ export const toDateInputValue = (iso: string | null | undefined): string => {
   return iso.slice(0, 10);
 };
 
+// Contrato de la API (NestJS y Django): fechas como YYYY-MM-DD estricto.
 export const fromDateInputValue = (dateStr: string): string | null => {
   const trimmed = dateStr.trim();
   if (!trimmed) return null;
-  return `${trimmed}T00:00:00.000Z`;
+  return trimmed.slice(0, 10);
 };
 
 export const formatCurrency = (amount: string | number, currency = 'USD'): string => {
