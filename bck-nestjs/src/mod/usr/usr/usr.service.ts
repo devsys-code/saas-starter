@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import {
   AuthenticationContext,
   PasswordHasher,
@@ -7,10 +7,9 @@ import type { User } from '../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { UserRole } from '../../../../generated/prisma/enums.js';
 import { BaseCrudService } from '../../../utl/crud.service.js';
-import { isTenantRole } from '../../../utl/tenant-ref.util.js';
 import type { PaginationQueryDto } from '../../../utl/table.util.js';
 import { CreateUserDto, FilterUserDto, UpdateUserDto } from './user.dto.js';
-import { assertSelfUserUpdate, mapUserPassword, userSelect } from './usr.util.js';
+import { mapUserPassword, userSelect, validateUserWrite } from './usr.util.js';
 
 type SafeUser = Omit<User, 'password'>;
 
@@ -19,7 +18,7 @@ export class UsrService extends BaseCrudService<SafeUser, FilterUserDto> {
   constructor(
     prisma: PrismaService,
     passwordHasher: PasswordHasher,
-    private readonly auth: AuthenticationContext,
+    auth: AuthenticationContext,
   ) {
     super({
       entityName: 'User',
@@ -38,11 +37,7 @@ export class UsrService extends BaseCrudService<SafeUser, FilterUserDto> {
       select: { ...userSelect },
       transformCreate: (raw) => mapUserPassword(raw, passwordHasher),
       transformUpdate: (raw) => mapUserPassword(raw, passwordHasher),
-      validateWrite: (data, { user }) => {
-        if (data.role === UserRole.tenant && !isTenantRole(user?.role)) {
-          throw new ForbiddenException('Only tenant role can assign the tenant role');
-        }
-      },
+      validateWrite: validateUserWrite,
     });
   }
 
@@ -53,10 +48,7 @@ export class UsrService extends BaseCrudService<SafeUser, FilterUserDto> {
 
   createUser = (dto: CreateUserDto) => this.create(dto);
 
-  updateUser = (id: string, dto: UpdateUserDto) => {
-    assertSelfUserUpdate(this.auth, id, dto);
-    return this.update(id, dto);
-  };
+  updateUser = (id: string, dto: UpdateUserDto) => this.update(id, dto);
 
   deleteUser = (id: string) => this.delete(id);
 

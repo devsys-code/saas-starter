@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { AuthenticationContext, PasswordHasher } from '@nestjs/authentication';
-import { UserRole } from '../../../../generated/prisma/enums.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { BaseCrudService } from '../../../utl/crud.service.js';
 import type { PaginationQueryDto } from '../../../utl/table.util.js';
 import {
-  attachUsersToPage,
-  attachUserToDetail,
-  createPersonWithUser,
-  deletePersonWithUser,
-  restorePersonWithUser,
-  updatePersonWithUser,
+  flattenPerson,
+  getPersonTenantWhere,
+  personSelect,
+  syncPersonUserActive,
+  transformPersonCreate,
+  transformPersonUpdate,
+  writePersonUserTx,
   type PersonWithUser,
 } from './per.util.js';
 import {
@@ -22,20 +22,19 @@ import {
 @Injectable()
 export class PerService extends BaseCrudService<PersonWithUser, FilterPersonDto> {
   constructor(
-    private readonly prisma: PrismaService,
-    private readonly passwordHasher: PasswordHasher,
-    private readonly auth: AuthenticationContext,
+    prisma: PrismaService,
+    passwordHasher: PasswordHasher,
+    auth: AuthenticationContext,
   ) {
     super({
       entityName: 'Person',
+      modelName: 'person',
       delegate: prisma.person,
+      prisma,
       authContext: auth,
-      tenantWhere: (user) => ({
-        user: {
-          tenant_id: user.tenant_id,
-          NOT: { role: UserRole.tenant },
-        },
-      }),
+      tenantWhere: getPersonTenantWhere,
+      select: { ...personSelect },
+      mapResult: flattenPerson,
       stringFields: ['first_name', 'last_name', 'phone'],
       idFields: ['user_id'],
       orderFields: [
@@ -49,24 +48,25 @@ export class PerService extends BaseCrudService<PersonWithUser, FilterPersonDto>
         'updated_at',
         'deleted_at',
       ],
+      transformCreate: transformPersonCreate,
+      transformUpdate: transformPersonUpdate,
+      beforeWriteTx: (tx, data, ctx) =>
+        writePersonUserTx(tx, data, ctx, passwordHasher),
+      afterDelete: (tx, record) => syncPersonUserActive(tx, record.user_id, false),
+      afterRestore: (tx, record) => syncPersonUserActive(tx, record.user_id, true),
     });
   }
 
   listPerson = (query: PaginationQueryDto, filter?: FilterPersonDto) =>
-    this.list(query, filter).then((res) => attachUsersToPage(this.prisma, res));
+    this.list(query, filter);
 
-  detailPerson = (id: string, isActive = true) =>
-    this.detail(id, isActive).then((person) =>
-      attachUserToDetail(this.prisma, person),
-    );
+  detailPerson = (id: string, isActive = true) => this.detail(id, isActive);
 
-  createPerson = (dto: CreatePersonDto) =>
-    createPersonWithUser(this.prisma, this.passwordHasher, this.auth, dto);
+  createPerson = (dto: CreatePersonDto) => this.create(dto);
 
-  updatePerson = (id: string, dto: UpdatePersonDto) =>
-    updatePersonWithUser(this.prisma, this.passwordHasher, this.auth, id, dto);
+  updatePerson = (id: string, dto: UpdatePersonDto) => this.update(id, dto);
 
-  deletePerson = (id: string) => deletePersonWithUser(this.prisma, this.auth, id);
+  deletePerson = (id: string) => this.delete(id);
 
-  restorePerson = (id: string) => restorePersonWithUser(this.prisma, this.auth, id);
+  restorePerson = (id: string) => this.restore(id);
 }

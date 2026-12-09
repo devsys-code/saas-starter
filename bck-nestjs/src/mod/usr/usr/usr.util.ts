@@ -1,7 +1,8 @@
 import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
-import type { AuthenticationContext, PasswordHasher } from '@nestjs/authentication';
+import type { PasswordHasher } from '@nestjs/authentication';
+import { UserRole } from '../../../../generated/prisma/enums.js';
+import type { WriteContext } from '../../../utl/crud.service.js';
 import { isTenantRole } from '../../../utl/tenant-ref.util.js';
-import type { UpdateUserDto } from './user.dto.js';
 
 export const mapUserPassword = async (
   raw: Record<string, unknown>,
@@ -24,17 +25,23 @@ export const userSelect = {
   deleted_at: true,
 } as const;
 
-export const assertSelfUserUpdate = (
-  auth: AuthenticationContext,
-  id: string,
-  dto: UpdateUserDto,
+export const validateUserWrite = (
+  data: Record<string, unknown>,
+  { user, isCreate, id }: WriteContext,
 ): void => {
-  const caller = auth.user;
-  if (!caller) throw new UnauthorizedException();
-  if (id !== caller.id) {
+  if (data.role === UserRole.tenant && !isTenantRole(user?.role)) {
+    throw new ForbiddenException('Only tenant role can assign the tenant role');
+  }
+  if (isCreate) return;
+  if (!user) throw new UnauthorizedException();
+  if (id !== user.id) {
     throw new ForbiddenException('You can only update your own user');
   }
-  if (dto.role !== undefined && dto.role !== caller.role && !isTenantRole(caller.role)) {
+  if (
+    data.role !== undefined &&
+    data.role !== user.role &&
+    !isTenantRole(user.role)
+  ) {
     throw new ForbiddenException('You cannot change your own role');
   }
 };
