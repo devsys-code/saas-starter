@@ -25,11 +25,10 @@ from utl.filters import (
     parse_query_uuid,
     reject_unknown,
 )
+from utl.ordering import build_order_by
 from utl.pagination import paginate
 from utl.policies import AppPermission
 from utl.serializers import apply_active_flags
-
-_ORDER_DIRS = {"asc", "desc"}
 
 
 class HealthSerializer(serializers.Serializer):
@@ -130,25 +129,8 @@ class CrudMixin:
 
     def _order(self, qs):
         params = self.request.query_params
-        order_by = params.get("order_by")
-        order_dir = params.get("order_dir")
-        if order_dir is not None and order_dir not in _ORDER_DIRS:
-            from rest_framework.exceptions import ValidationError
-
-            raise ValidationError({"order_dir": "Must be asc or desc."})
-        if order_by is None and order_dir is None:
-            return qs.order_by("-created_at", "-id")
-        field = order_by or "created_at"
-        if field not in self.order_fields:
-            from rest_framework.exceptions import ValidationError
-
-            allowed = ", ".join(self.order_fields)
-            raise ValidationError({"order_by": f'Invalid order_by field "{field}". Allowed: {allowed}'})
-        direction = order_dir or "desc"
-        prefix = "" if direction == "asc" else "-"
-        if field == "id":
-            return qs.order_by(f"{prefix}id")
-        return qs.order_by(f"{prefix}{field}", "-id")
+        clauses = build_order_by(params.get("order_by"), params.get("order_dir"), self.order_fields)
+        return qs.order_by(*clauses)
 
     def _one(self, raw_id: str, *, is_active: bool | None):
         pk = self._parse_id(raw_id)
