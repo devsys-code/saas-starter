@@ -4,7 +4,8 @@ import type { TranslationKey } from '../../../cor/i18n/translations';
 import type { TrafficStatus } from '../../../cor/ser/models';
 import type { ColumnDef } from '../../../shr/tbl/crud-table';
 import { formatDateOnly, formatIsoDate, shortUuid } from '../../../shr/utl/format.utl';
-import type { Task } from './tsk.type';
+import { formatTaskPrice } from './tsk.service';
+import type { Task, TaskPricingMap } from './tsk.type';
 
 const statusKey: Record<TrafficStatus, TranslationKey> = {
   green: 'status.green',
@@ -14,6 +15,7 @@ const statusKey: Record<TrafficStatus, TranslationKey> = {
 
 export interface TaskCellTemplates {
   title?: TemplateRef<{ $implicit: Task }>;
+  price?: TemplateRef<{ $implicit: Task }>;
   status?: TemplateRef<{ $implicit: Task }>;
   dueDate?: TemplateRef<{ $implicit: Task }>;
   user?: TemplateRef<{ $implicit: Task }>;
@@ -24,6 +26,7 @@ export interface TaskCellTemplates {
 export const taskColumns = (
   i18n: I18nService,
   templates: TaskCellTemplates = {},
+  pricingMap: TaskPricingMap = {},
 ): ColumnDef<Task>[] => [
   {
     key: 'title',
@@ -38,7 +41,13 @@ export const taskColumns = (
     header: i18n.t('tsk.price'),
     sortable: true,
     filter: { type: 'numberRange', minKey: 'price_min', maxKey: 'price_max' },
-    cell: (row) => String(row.price),
+    cell: (row) => {
+      const formatted = formatTaskPrice(row.price, pricingMap[row.tenant_id]);
+      return formatted.converted
+        ? `${formatted.primary} (${formatted.converted})`
+        : formatted.primary;
+    },
+    cellTemplate: templates.price,
   },
   {
     key: 'status',

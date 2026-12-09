@@ -3,6 +3,7 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from apps.tnt.tnt.serializers import TenantSerializer
 from apps.usr.usr.serializers import UserSerializer
 from apps.uth.uth.serializers import LoginSerializer, RefreshSerializer, TokenResponseSerializer
 from apps.uth.uth.throttles import LoginRateThrottle, RefreshRateThrottle
@@ -51,3 +52,11 @@ class MeView(GenericAPIView):
     @extend_schema(responses={200: UserSerializer})
     def get(self, request):
         return Response(UserSerializer(request.user).data)
+
+
+class MyTenantView(GenericAPIView):
+    serializer_class = TenantSerializer
+
+    @extend_schema(responses={200: TenantSerializer})
+    def get(self, request):
+        return Response(TenantSerializer(request.user.tenant).data)

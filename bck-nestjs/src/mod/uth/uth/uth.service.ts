@@ -43,4 +43,9 @@ export class UthService {
   refresh = (refreshToken: string) => this.tokens.refresh(refreshToken);
 
   logout = (refreshToken: string) => this.tokens.revoke(refreshToken);
+
+  myTenant = (tenantId: string) =>
+    this.prisma.tenant.findFirst({
+      where: { id: tenantId, is_active: true },
+    });
 }

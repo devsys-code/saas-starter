@@ -45,4 +45,11 @@ export class UthController {
   me(@CurrentUser() user: AuthUser) {
     return user;
   }
+
+  @Get('tenant')
+  @ApiBearerAuth()
+  @Can.Anyone()
+  myTenant(@CurrentUser() user: AuthUser) {
+    return this.uthService.myTenant(user.tenant_id);
+  }
 }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, TemplateRef, viewChild } from '@angular/core';
 import { I18nService } from '../../../cor/i18n/i18n.service';
 import { AuthService } from '../../../cor/ser/auth.service';
 import { APP_POLICY, hasAllowedRole } from '../../../cor/ser/models';
@@ -9,8 +9,8 @@ import { formatDateOnly, formatIsoDate, shortUuid } from '../../../shr/utl/forma
 import { TaskDetail } from './tsk.detail';
 import { TaskForm } from './tsk.form';
 import { taskColumns } from './tsk.list';
-import { TaskService } from './tsk.service';
-import type { Task, TaskWrite } from './tsk.type';
+import { formatTaskPrice, TaskService } from './tsk.service';
+import type { Task, TaskPricingMap, TaskWrite } from './tsk.type';
 
 @Component({
   selector: 'app-task-page',
@@ -33,6 +33,16 @@ import type { Task, TaskWrite } from './tsk.type';
     <ng-template #titleCell let-row>
       <span class="font-medium">{{ row.title }}</span>
     </ng-template>
+    <ng-template #priceCell let-row>
+      @if (formatPrice(row); as p) {
+        <span class="font-mono font-medium">
+          {{ p.primary }}
+          @if (p.converted) {
+            <span class="ml-1 text-[11px] text-muted-foreground">({{ p.converted }})</span>
+          }
+        </span>
+      }
+    </ng-template>
     <ng-template #statusCell let-row>
       <app-traffic-status-badge [status]="row.status" />
     </ng-template>
@@ -54,10 +64,16 @@ import type { Task, TaskWrite } from './tsk.type';
     </ng-template>
 
     <ng-template #form let-row let-save="save" let-isSubmitting="isSubmitting">
-      <app-task-form [row]="row" [save]="save" [cancel]="close" [isSubmitting]="isSubmitting" />
+      <app-task-form
+        [row]="row"
+        [pricingMap]="pricingMap()"
+        [save]="save"
+        [cancel]="close"
+        [isSubmitting]="isSubmitting"
+      />
     </ng-template>
     <ng-template #detail let-row>
-      <app-task-detail [row]="row" />
+      <app-task-detail [row]="row" [pricingMap]="pricingMap()" />
     </ng-template>
   `,
 })
@@ -68,22 +84,42 @@ export class TaskPage {
   readonly table = createCrudTable<Task, TaskWrite, Partial<TaskWrite>>(this.service);
 
   private readonly titleTpl = viewChild<TemplateRef<{ $implicit: Task }>>('titleCell');
+  private readonly priceTpl = viewChild<TemplateRef<{ $implicit: Task }>>('priceCell');
   private readonly statusTpl = viewChild<TemplateRef<{ $implicit: Task }>>('statusCell');
   private readonly dueDateTpl = viewChild<TemplateRef<{ $implicit: Task }>>('dueDateCell');
   private readonly userTpl = viewChild<TemplateRef<{ $implicit: Task }>>('userCell');
   private readonly tenantTpl = viewChild<TemplateRef<{ $implicit: Task }>>('tenantCell');
   private readonly createdTpl = viewChild<TemplateRef<{ $implicit: Task }>>('createdCell');
 
+  readonly pricingMap = signal<TaskPricingMap>({});
+
   readonly columns = computed(() =>
-    taskColumns(this.i18n, {
-      title: this.titleTpl(),
-      status: this.statusTpl(),
-      dueDate: this.dueDateTpl(),
-      user: this.userTpl(),
-      tenant: this.tenantTpl(),
-      createdAt: this.createdTpl(),
-    }),
+    taskColumns(
+      this.i18n,
+      {
+        title: this.titleTpl(),
+        price: this.priceTpl(),
+        status: this.statusTpl(),
+        dueDate: this.dueDateTpl(),
+        user: this.userTpl(),
+        tenant: this.tenantTpl(),
+        createdAt: this.createdTpl(),
+      },
+      this.pricingMap(),
+    ),
   );
+
+  constructor() {
+    const isTenant = this.auth.user()?.role === 'tenant';
+    void this.service
+      .loadPricingMap(isTenant)
+      .then((m) => this.pricingMap.set(m))
+      .catch(() => undefined);
+  }
+
+  protected formatPrice(row: Task) {
+    return formatTaskPrice(row.price, this.pricingMap()[row.tenant_id]);
+  }
 
   readonly canWrite = computed(() => hasAllowedRole(this.auth.user()?.role, APP_POLICY.write));
   readonly canAdmin = computed(() => hasAllowedRole(this.auth.user()?.role, APP_POLICY.adminOnly));

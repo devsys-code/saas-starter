@@ -186,6 +186,9 @@ describe('tareas', () => {
       (button.textContent ?? '').includes('Nuevo'),
     );
     expect(create).toBeUndefined();
+    http
+      .match((r) => r.url === `${environment.apiUrl}/currency` || r.url === `${environment.apiUrl}/auth/tenant`)
+      .forEach((r) => r.flush(r.request.url.endsWith('/currency') ? emptyPage : null));
     http.verify();
   });
 });

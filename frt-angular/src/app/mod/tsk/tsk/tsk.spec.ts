@@ -94,6 +94,9 @@ describe('TaskPage interacciones', () => {
     expect(descReq.request.params.get('order_by')).toBe('title');
     expect(descReq.request.params.get('order_dir')).toBe('desc');
     descReq.flush(pageWithTask());
+    http
+      .match((r) => r.url === `${environment.apiUrl}/currency` || r.url === `${environment.apiUrl}/auth/tenant`)
+      .forEach((r) => r.flush(r.request.url.endsWith('/currency') ? { results: [] } : null));
     http.verify();
   });
 
@@ -124,6 +127,9 @@ describe('TaskPage interacciones', () => {
 
     const reloadReq = http.expectOne((r) => r.url === `${environment.apiUrl}/task`);
     reloadReq.flush(pageWithTask());
+    http
+      .match((r) => r.url === `${environment.apiUrl}/currency` || r.url === `${environment.apiUrl}/auth/tenant`)
+      .forEach((r) => r.flush(r.request.url.endsWith('/currency') ? { results: [] } : null));
     http.verify();
   });
 });

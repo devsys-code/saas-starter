@@ -1,5 +1,17 @@
 import type { BaseRecord, TrafficStatus } from '../../../cor/ser/models';
 
+export interface TaskTenantPricing {
+  refSymbol: string;
+  refCode: string;
+  refDecimals: number;
+  localSymbol?: string;
+  localCode?: string;
+  localDecimals?: number;
+  rate?: number;
+}
+
+export type TaskPricingMap = Record<string, TaskTenantPricing>;
+
 export interface Task extends BaseRecord {
   tenant_id: string;
   user_id: string | null;

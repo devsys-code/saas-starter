@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { form, FormField, maxLength, min, required, submit } from '@angular/forms/signals';
 import { I18nService } from '../../../cor/i18n/i18n.service';
 import { AuthService } from '../../../cor/ser/auth.service';
@@ -6,13 +6,12 @@ import type { TrafficStatus } from '../../../cor/ser/models';
 import { FormActions } from '../../../shr/cmp/frm/form-actions';
 import { SelectFilter } from '../../../shr/cmp/frm/select-filter';
 import { fromDateInputValue, toDateInputValue } from '../../../shr/utl/format.utl';
-import { CurrencyService } from '../../fin/cur/cur.service';
-import { ExchangeRateService } from '../../fin/fxr/fxr.service';
 import { TenantService } from '../../tnt/tnt/tnt.service';
 import type { Tenant } from '../../tnt/tnt/tnt.type';
 import { UserService } from '../../usr/usr/usr.service';
 import type { UserRecord } from '../../usr/usr/usr.type';
-import type { Task, TaskWrite } from './tsk.type';
+import { formatTaskPrice } from './tsk.service';
+import type { Task, TaskPricingMap, TaskWrite } from './tsk.type';
 
 @Component({
   selector: 'app-task-form',
@@ -77,7 +76,7 @@ import type { Task, TaskWrite } from './tsk.type';
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="space-y-1">
           <label for="tsk-price" class="block text-[11px] font-medium text-muted-foreground">
-            {{ i18n.t('tsk.price') }}
+            {{ i18n.t('tsk.price') }}@if (pricingInfo(); as info) { ({{ info.refCode }})}
           </label>
           <input
             id="tsk-price"
@@ -130,11 +129,10 @@ export class TaskForm {
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthService);
   private readonly tenantService = inject(TenantService);
-  private readonly currencyService = inject(CurrencyService);
-  private readonly fxService = inject(ExchangeRateService);
   private readonly userService = inject(UserService);
 
   readonly row = input<Task | null>(null);
+  readonly pricingMap = input<TaskPricingMap>({});
   readonly save = input.required<(payload: TaskWrite) => void>();
   readonly cancel = input.required<() => void>();
   readonly isSubmitting = input(false);
@@ -142,7 +140,6 @@ export class TaskForm {
   protected readonly tenantError = signal<string | undefined>(undefined);
   protected readonly tenantId = linkedSignal(() => this.row()?.tenant_id ?? null);
   protected readonly userId = linkedSignal(() => this.row()?.user_id ?? null);
-  private readonly localInfo = signal<{ symbol: string; rate: number } | null>(null);
 
   private readonly model = linkedSignal(() => {
     const row = this.row();
@@ -162,41 +159,14 @@ export class TaskForm {
     min(path.price, 0);
   });
 
-  protected readonly localEquivalent = computed(() => {
-    const info = this.localInfo();
-    if (!info) return null;
-    const total = (Number(this.model().price || 0) * info.rate).toFixed(2);
-    return `${info.symbol} ${total}`;
+  protected readonly pricingInfo = computed(() => {
+    const tId = this.row()?.tenant_id ?? this.tenantId() ?? this.auth.user()?.tenant_id;
+    return tId ? this.pricingMap()[tId] : undefined;
   });
 
-  constructor() {
-    effect(() => {
-      const isTenantRole = this.auth.user()?.role === 'tenant';
-      const tId = this.row()?.tenant_id ?? this.tenantId() ?? this.auth.user()?.tenant_id;
-      if (!isTenantRole || !tId) {
-        this.localInfo.set(null);
-        return;
-      }
-      this.tenantService.detail(tId, true).subscribe({
-        next: (tenant) => {
-          if (tenant.reference_currency_id === tenant.currency_id) {
-            this.localInfo.set(null);
-            return;
-          }
-          this.fxService.latest(tenant.reference_currency_id, tenant.currency_id).subscribe({
-            next: (fx) => {
-              this.currencyService.detail(tenant.currency_id, true).subscribe({
-                next: (cur) => this.localInfo.set({ symbol: cur.symbol, rate: Number(fx.rate) }),
-                error: () => this.localInfo.set(null),
-              });
-            },
-            error: () => this.localInfo.set(null),
-          });
-        },
-        error: () => this.localInfo.set(null),
-      });
-    });
-  }
+  protected readonly localEquivalent = computed(() => {
+    return formatTaskPrice(this.model().price, this.pricingInfo()).converted;
+  });
 
   protected readonly fetchTenants = (params: Record<string, string>) =>
     this.tenantService.list(params);

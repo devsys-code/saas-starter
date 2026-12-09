@@ -11,7 +11,7 @@ from apps.tnt.tnt.urls import urlpatterns as tnt_urls
 from apps.tsk.tsk.urls import urlpatterns as tsk_urls
 from apps.usr.per.urls import urlpatterns as per_urls
 from apps.usr.usr.urls import urlpatterns as usr_urls
-from apps.uth.uth.views import LoginView, LogoutView, MeView, RefreshView
+from apps.uth.uth.views import LoginView, LogoutView, MeView, MyTenantView, RefreshView
 from apps.utl.views import HealthView, WelcomeView
 
 
@@ -34,6 +34,7 @@ urlpatterns = [
     path("auth/refresh", RefreshView.as_view(), name="auth-refresh"),
     path("auth/logout", LogoutView.as_view(), name="auth-logout"),
     path("auth/me", MeView.as_view(), name="auth-me"),
+    path("auth/tenant", MyTenantView.as_view(), name="auth-tenant"),
     path("seed", SeedView.as_view(), name="seed"),
     path("reset", ResetView.as_view(), name="reset"),
     *cur_urls,

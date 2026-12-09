@@ -1,6 +1,18 @@
 import type { TrafficStatus } from '../../../cor/ser/auth.ts';
 import type { BaseFilterParams } from '../../../cor/ser/http.ts';
 
+export interface TaskTenantPricing {
+  refSymbol: string;
+  refCode: string;
+  refDecimals: number;
+  localSymbol?: string;
+  localCode?: string;
+  localDecimals?: number;
+  rate?: number;
+}
+
+export type TaskPricingMap = Record<string, TaskTenantPricing>;
+
 export interface Task {
   id: string;
   tenant_id: string;

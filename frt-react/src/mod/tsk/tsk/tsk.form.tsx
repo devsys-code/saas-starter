@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { useI18n } from '../../../cor/i18n/i18n.context.tsx';
 import type { TrafficStatus } from '../../../cor/ser/auth.ts';
 import { DateInput } from '../../../shr/cmp/frm/date-input.tsx';
@@ -8,14 +8,13 @@ import { Select } from '../../../shr/cmp/frm/select.tsx';
 import { SelectFilter } from '../../../shr/cmp/frm/select-filter.tsx';
 import { Textarea } from '../../../shr/cmp/frm/textarea.tsx';
 import { fromDateInputValue, toDateInputValue } from '../../../shr/utl/format.utl.ts';
-import { currencyService } from '../../fin/cur/cur.service.ts';
-import { exchangeRateService } from '../../fin/fxr/fxr.service.ts';
 import { tenantService } from '../../tnt/tnt/tnt.service.ts';
 import type { Tenant } from '../../tnt/tnt/tnt.type.ts';
 import { userService } from '../../usr/usr/usr.service.ts';
 import type { UserRecord } from '../../usr/usr/usr.type.ts';
 import { useAuth } from '../../uth/uth.context.tsx';
-import type { CreateTaskDto, Task, UpdateTaskDto } from './tsk.type.ts';
+import { formatTaskPrice } from './tsk.service.ts';
+import type { CreateTaskDto, Task, TaskPricingMap, UpdateTaskDto } from './tsk.type.ts';
 
 export interface TaskFormProps {
   initialData: Task | null;
@@ -23,6 +22,7 @@ export interface TaskFormProps {
   onSubmitUpdate: (id: string, payload: UpdateTaskDto) => Promise<void>;
   onCancel: () => void;
   isSubmitting: boolean;
+  pricingMap?: TaskPricingMap;
 }
 
 export const TaskForm = ({
@@ -31,6 +31,7 @@ export const TaskForm = ({
   onSubmitUpdate,
   onCancel,
   isSubmitting,
+  pricingMap = {},
 }: TaskFormProps) => {
   const { t } = useI18n();
   const { user: authUser } = useAuth();
@@ -43,40 +44,12 @@ export const TaskForm = ({
   const [price, setPrice] = useState(
     initialData !== null ? String(initialData.price) : '0',
   );
-  const [localInfo, setLocalInfo] = useState<{ symbol: string; rate: number } | null>(null);
   const [status, setStatus] = useState<TrafficStatus>(initialData?.status ?? 'yellow');
   const [dueDate, setDueDate] = useState(() => toDateInputValue(initialData?.due_date));
   const [tenantError, setTenantError] = useState<string | undefined>();
   const effectiveTenantId = initialData?.tenant_id ?? tenantId ?? authUser?.tenant_id ?? null;
-
-  useEffect(() => {
-    if (!isTenantRole || !effectiveTenantId) return;
-    const controller = new AbortController();
-    void (async () => {
-      try {
-        const tenant = await tenantService.detail(effectiveTenantId, true, controller.signal);
-        if (tenant.reference_currency_id === tenant.currency_id) {
-          setLocalInfo(null);
-          return;
-        }
-        const [fx, localCur] = await Promise.all([
-          exchangeRateService.latest(
-            tenant.reference_currency_id,
-            tenant.currency_id,
-            undefined,
-            controller.signal,
-          ),
-          currencyService.detail(tenant.currency_id, true, controller.signal),
-        ]);
-        setLocalInfo({ symbol: localCur.symbol, rate: Number(fx.rate) });
-      } catch {
-        setLocalInfo(null);
-      }
-    })();
-    return () => controller.abort();
-  }, [isTenantRole, effectiveTenantId]);
-
-  const activeLocalInfo = isTenantRole && effectiveTenantId ? localInfo : null;
+  const pricingInfo = effectiveTenantId ? pricingMap[effectiveTenantId] : undefined;
+  const formattedPrice = formatTaskPrice(price, pricingInfo);
   const fetchTenantUsers = useCallback(
     (params: Record<string, unknown>, signal?: AbortSignal) =>
       userService.list(
@@ -179,7 +152,7 @@ export const TaskForm = ({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Input
-          label={t('tsk.price')}
+          label={pricingInfo ? `${t('tsk.price')} (${pricingInfo.refCode})` : t('tsk.price')}
           type="number"
           min={0}
           step="0.01"
@@ -207,12 +180,10 @@ export const TaskForm = ({
         />
       </div>
 
-      {activeLocalInfo ? (
+      {formattedPrice.converted ? (
         <p className="text-[11px] text-muted-foreground">
           {t('tsk.localEquivalent')}:{' '}
-          <span className="font-mono font-semibold">
-            {activeLocalInfo.symbol} {(Number(price || '0') * activeLocalInfo.rate).toFixed(2)}
-          </span>
+          <span className="font-mono font-semibold">{formattedPrice.converted}</span>
         </p>
       ) : null}
 

@@ -2,11 +2,15 @@ import type { TranslationKey } from '../../../cor/i18n/translations.ts';
 import type { ColumnDef } from '../../../shr/cmp/tbl/table.tsx';
 import { TrafficStatusBadge } from '../../../shr/cmp/uix/status-badge.tsx';
 import { formatDateOnly, formatIsoDate, shortUuid } from '../../../shr/utl/format.utl.ts';
-import type { Task } from './tsk.type.ts';
+import { formatTaskPrice } from './tsk.service.ts';
+import type { Task, TaskPricingMap } from './tsk.type.ts';
 
 type TranslateFn = (key: TranslationKey, vars?: Record<string, string | number>) => string;
 
-export const getTaskColumns = (t: TranslateFn): ColumnDef<Task>[] => [
+export const getTaskColumns = (
+  t: TranslateFn,
+  pricingMap: TaskPricingMap = {},
+): ColumnDef<Task>[] => [
   {
     key: 'title',
     header: t('tsk.titleCol'),
@@ -21,8 +25,25 @@ export const getTaskColumns = (t: TranslateFn): ColumnDef<Task>[] => [
     sortable: true,
     align: 'right',
     filter: { type: 'numberRange', minKey: 'price_min', maxKey: 'price_max' },
-    render: (row) => <span className="font-mono font-medium">{row.price}</span>,
-    csvAccessor: (row) => row.price,
+    render: (row) => {
+      const formatted = formatTaskPrice(row.price, pricingMap[row.tenant_id]);
+      return (
+        <span className="font-mono font-medium">
+          {formatted.primary}
+          {formatted.converted ? (
+            <span className="ml-1.5 text-[11px] text-muted-foreground">
+              ({formatted.converted})
+            </span>
+          ) : null}
+        </span>
+      );
+    },
+    csvAccessor: (row) => {
+      const formatted = formatTaskPrice(row.price, pricingMap[row.tenant_id]);
+      return formatted.converted
+        ? `${formatted.primary} (${formatted.converted})`
+        : formatted.primary;
+    },
   },
   {
     key: 'status',
