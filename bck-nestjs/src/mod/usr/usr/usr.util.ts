@@ -4,6 +4,7 @@ import { UserRole } from '../../../../generated/prisma/enums.js';
 import type { WriteContext } from '../../../utl/crud.service.js';
 import { isTenantRole } from '../../../utl/tenant-ref.util.js';
 
+/** Hashes `password` when present in a user create/update payload. */
 export const mapUserPassword = async (
   raw: Record<string, unknown>,
   hasher: PasswordHasher,
@@ -14,6 +15,7 @@ export const mapUserPassword = async (
     : {}),
 });
 
+/** Public-safe `User` projection excluding `password`. */
 export const userSelect = {
   id: true,
   tenant_id: true,
@@ -25,6 +27,7 @@ export const userSelect = {
   deleted_at: true,
 } as const;
 
+/** Enforces `tenant`-role assignment rules and restricts user updates to the caller's own ID. */
 export const validateUserWrite = (
   data: Record<string, unknown>,
   { user, isCreate, id }: WriteContext,

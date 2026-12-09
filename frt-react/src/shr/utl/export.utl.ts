@@ -201,6 +201,7 @@ const buildExportFile = async <T>(
   return buildPdf(columns, rows, baseName);
 };
 
+/** Generates and downloads table exports (CSV, XML, XLSX, PDF, optionally zipped). */
 export const exportData = async <T>({
   filename,
   columns,

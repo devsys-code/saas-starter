@@ -8,6 +8,7 @@ from apps.usr.usr.models import User
 
 
 def create_person_with_user(caller, validated_data: dict) -> Person:
+    """Atomically create a User and its linked Person, enforcing tenant and role rules."""
     attrs = dict(validated_data)
     user_data = dict(attrs.pop("user", {}))
     password = attrs.pop("password")
@@ -39,6 +40,7 @@ def create_person_with_user(caller, validated_data: dict) -> Person:
 
 
 def update_person_with_user(caller, instance: Person, validated_data: dict) -> Person:
+    """Atomically update a Person and its linked User fields within one transaction."""
     attrs = dict(validated_data)
     user_data = dict(attrs.pop("user", {}))
     password = attrs.pop("password", None)
@@ -78,6 +80,7 @@ def update_person_with_user(caller, instance: Person, validated_data: dict) -> P
 
 
 def delete_person_with_user(scoped_qs, raw_id: str, pk) -> None:
+    """Soft-delete a Person and its linked User atomically."""
     now = timezone.now()
     with transaction.atomic():
         obj = scoped_qs.filter(id=pk, is_active=True, deleted_at__isnull=True).first()
@@ -88,6 +91,7 @@ def delete_person_with_user(scoped_qs, raw_id: str, pk) -> None:
 
 
 def restore_person_with_user(scoped_qs, base_qs, raw_id: str, pk) -> Person:
+    """Restore a soft-deleted Person and its linked User atomically."""
     now = timezone.now()
     with transaction.atomic():
         obj = scoped_qs.filter(id=pk, is_active=False, deleted_at__isnull=False).first()

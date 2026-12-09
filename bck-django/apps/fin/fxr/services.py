@@ -11,6 +11,7 @@ def resolve_latest_exchange_rate(
     to_currency_id: str,
     at=None,
 ) -> ExchangeRate | dict:
+    """Resolve the most recent active exchange rate for a currency pair at `at`."""
     effective_at = at or timezone.now()
     if str(from_currency_id) == str(to_currency_id):
         iso = effective_at.isoformat()

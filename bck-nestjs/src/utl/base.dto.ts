@@ -46,12 +46,14 @@ export interface DtoFieldOptions {
   description?: string;
 }
 
+/** Parses boolean query/body values (`true`, `false`, `'true'`, `'false'`). */
 export const parseBool = (value: unknown): unknown => {
   if (value === 'true' || value === true) return true;
   if (value === 'false' || value === false) return false;
   return value;
 };
 
+/** Declarative Swagger + class-validator + class-transformer property decorator. */
 export const DtoField = (opts: DtoFieldOptions): PropertyDecorator => {
   const isOpt = Boolean(opts.optional);
   const apiOpts = {

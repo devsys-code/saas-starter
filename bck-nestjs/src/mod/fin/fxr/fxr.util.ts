@@ -1,7 +1,9 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { PrismaService } from '../../../prisma/prisma.service.js';
 import type { WriteContext } from '../../../utl/crud.service.js';
+import { assertActiveCurrencies } from '../cur/cur.util.js';
 
+/** Converts ISO date strings on exchange-rate payloads into `Date` instances. */
 export const mapExchangeRateDates = (raw: Record<string, unknown>) => ({
   ...raw,
   ...(raw.effective_at
@@ -9,6 +11,7 @@ export const mapExchangeRateDates = (raw: Record<string, unknown>) => ({
     : {}),
 });
 
+/** Validates currency pair distinctness, positive rate, and active currency FKs. */
 export const validateExchangeRateWrite = async (
   prisma: PrismaService,
   data: Record<string, unknown>,
@@ -39,17 +42,10 @@ export const validateExchangeRateWrite = async (
     throw new BadRequestException('rate must be greater than 0');
   }
 
-  const ids = [...new Set([fromId, toId].filter(Boolean) as string[])];
-  if (ids.length > 0) {
-    const found = await prisma.currency.count({
-      where: { id: { in: ids }, is_active: true },
-    });
-    if (found !== ids.length) {
-      throw new BadRequestException('Invalid relation reference');
-    }
-  }
+  await assertActiveCurrencies(prisma, [fromId, toId]);
 };
 
+/** Resolves the latest active exchange rate for `(fromCurrencyId -> toCurrencyId)` at `at`. */
 export const resolveLatestExchangeRate = async (
   prisma: PrismaService,
   fromCurrencyId: string,

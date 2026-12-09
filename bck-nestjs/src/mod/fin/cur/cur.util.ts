@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { PrismaService } from '../../../prisma/prisma.service.js';
 import type { WriteContext } from '../../../utl/crud.service.js';
 
+/** Normalizes currency payload fields (uppercase trimmed ISO code). */
 export const normalizeCurrency = (raw: Record<string, unknown>) => ({
   ...raw,
   ...(typeof raw.code === 'string'
@@ -9,6 +10,7 @@ export const normalizeCurrency = (raw: Record<string, unknown>) => ({
     : {}),
 });
 
+/** Ensures at most one active currency is flagged as the base currency. */
 export const validateCurrencyWrite = async (
   prisma: PrismaService,
   data: Record<string, unknown>,
@@ -28,6 +30,7 @@ export const validateCurrencyWrite = async (
   }
 };
 
+/** Returns the active base currency ID or throws 400 if none is configured. */
 export const resolveBaseCurrencyId = async (
   prisma: PrismaService,
 ): Promise<string> => {
@@ -41,6 +44,22 @@ export const resolveBaseCurrencyId = async (
   return base.id;
 };
 
+/** Validates that every non-empty currency ID in `rawIds` references an active currency. */
+export const assertActiveCurrencies = async (
+  prisma: PrismaService,
+  rawIds: readonly (string | undefined | null)[],
+): Promise<void> => {
+  const ids = [...new Set(rawIds.filter((id): id is string => Boolean(id)))];
+  if (ids.length === 0) return;
+  const count = await prisma.currency.count({
+    where: { id: { in: ids }, is_active: true },
+  });
+  if (count !== ids.length) {
+    throw new BadRequestException('Invalid relation reference');
+  }
+};
+
+/** Validates that a currency exists, is active, and allows subscriptions/payments. */
 export const validateSubscriptionCurrency = async (
   prisma: PrismaService,
   currencyId: string | undefined,

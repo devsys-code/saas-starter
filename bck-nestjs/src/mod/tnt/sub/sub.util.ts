@@ -4,6 +4,7 @@ import type { PrismaService } from '../../../prisma/prisma.service.js';
 import type { PrismaTx } from '../../../utl/crud.service.js';
 import { resolveBaseCurrencyId } from '../../fin/cur/cur.util.js';
 
+/** Propagates subscription red/green status changes to the owning tenant. */
 export const syncTenantBySubscription = async (
   tx: PrismaTx,
   record: Subscription,
@@ -25,6 +26,7 @@ export const syncTenantBySubscription = async (
   }
 };
 
+/** Converts `start_date` and `end_date` ISO strings to `Date` objects. */
 export const mapSubscriptionDates = (raw: Record<string, unknown>) => ({
   ...raw,
   ...(raw.start_date
@@ -33,6 +35,7 @@ export const mapSubscriptionDates = (raw: Record<string, unknown>) => ({
   ...(raw.end_date ? { end_date: new Date(raw.end_date as string) } : {}),
 });
 
+/** Normalizes dates and defaults `currency_id` to the active base currency on create. */
 export const prepareSubscriptionCreate = async (
   prisma: PrismaService,
   raw: Record<string, unknown>,

@@ -1,19 +1,10 @@
-import { BadRequestException } from '@nestjs/common';
 import type { PrismaService } from '../../../prisma/prisma.service.js';
+import {
+  assertActiveCurrencies,
+  resolveBaseCurrencyId,
+} from '../../fin/cur/cur.util.js';
 
-export const resolveBaseCurrencyId = async (
-  prisma: PrismaService,
-): Promise<string> => {
-  const base = await prisma.currency.findFirst({
-    where: { is_base: true, is_active: true },
-    select: { id: true },
-  });
-  if (!base) {
-    throw new BadRequestException('No active base currency configured');
-  }
-  return base.id;
-};
-
+/** Normalizes `country_code` and fills default reference/local currency IDs from the base currency. */
 export const prepareTenantCreate = async (
   prisma: PrismaService,
   raw: Record<string, unknown>,
@@ -37,22 +28,12 @@ export const prepareTenantCreate = async (
   };
 };
 
-export const validateTenantCurrencies = async (
+/** Ensures `reference_currency_id` and `currency_id` point to active currencies. */
+export const validateTenantCurrencies = (
   prisma: PrismaService,
   data: Record<string, unknown>,
-): Promise<void> => {
-  const ids = [
-    ...new Set(
-      [data.reference_currency_id, data.currency_id].filter(
-        Boolean,
-      ) as string[],
-    ),
-  ];
-  if (ids.length === 0) return;
-  const count = await prisma.currency.count({
-    where: { id: { in: ids }, is_active: true },
-  });
-  if (count !== ids.length) {
-    throw new BadRequestException('Invalid relation reference');
-  }
-};
+): Promise<void> =>
+  assertActiveCurrencies(prisma, [
+    data.reference_currency_id as string | undefined,
+    data.currency_id as string | undefined,
+  ]);

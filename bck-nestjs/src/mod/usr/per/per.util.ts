@@ -18,6 +18,7 @@ export type PersonWithUser = Person & {
   tenant_id?: string;
 };
 
+/** Prisma projection returning person columns plus summary user fields. */
 export const personSelect = {
   id: true,
   user_id: true,
@@ -37,6 +38,7 @@ export const personSelect = {
   },
 } as const;
 
+/** Builds the Prisma `where` clause scoping non-`tenant` callers to their own tenant. */
 export const getPersonTenantWhere = (user: AuthUser): Record<string, unknown> => ({
   user: {
     tenant_id: user.tenant_id,
@@ -44,6 +46,7 @@ export const getPersonTenantWhere = (user: AuthUser): Record<string, unknown> =>
   },
 });
 
+/** Flattens nested `user.{email, role, tenant_id}` onto the Person response object. */
 export const flattenPerson = (row: PersonWithUser): PersonWithUser => {
   if (!row.user) return row;
   const { user, ...person } = row;
@@ -55,6 +58,7 @@ export const flattenPerson = (row: PersonWithUser): PersonWithUser => {
   };
 };
 
+/** Strips user fields and trims person text fields before `Person` creation. */
 export const transformPersonCreate = (
   raw: Record<string, unknown>,
 ): Record<string, unknown> => ({
@@ -64,6 +68,7 @@ export const transformPersonCreate = (
   is_active: raw.is_active ?? true,
 });
 
+/** Strips user fields and trims provided person text fields before `Person` update. */
 export const transformPersonUpdate = (
   raw: Record<string, unknown>,
 ): Record<string, unknown> => ({
@@ -76,6 +81,7 @@ export const transformPersonUpdate = (
   ...(raw.phone !== undefined ? { phone: raw.phone } : {}),
 });
 
+/** Atomically creates or updates the paired `User` inside the `Person` write transaction. */
 export const writePersonUserTx = async (
   tx: PrismaTx,
   data: Record<string, unknown>,
@@ -138,6 +144,7 @@ export const writePersonUserTx = async (
   return data;
 };
 
+/** Mirrors `Person` soft-delete or restore state onto the linked `User` record. */
 export const syncPersonUserActive = async (
   tx: PrismaTx,
   userId: string,

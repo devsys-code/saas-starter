@@ -13,6 +13,7 @@ export interface FilterConfig {
   dateFields?: readonly string[];
 }
 
+/** Builds a Prisma equality or `{ in }` filter from single or comma-separated UUIDs. */
 export const buildIdFilter = (
   value?: string | string[],
 ): string | { in: string[] } | undefined => {
@@ -27,6 +28,7 @@ export const buildIdFilter = (
   return list.length === 1 ? list[0] : { in: list };
 };
 
+/** Builds case-insensitive `startsWith`/`endsWith`/`contains` Prisma string filters. */
 export const buildStringFilter = (
   starts?: string,
   ends?: string,
@@ -42,6 +44,7 @@ export const buildStringFilter = (
   };
 };
 
+/** Builds numeric `{ gte, lte }` range filters. */
 export const buildNumberRangeFilter = (
   min?: number,
   max?: number,
@@ -54,6 +57,7 @@ export const buildNumberRangeFilter = (
   };
 };
 
+/** Builds UTC day-range or `[from, to]` Prisma date filters. */
 export const buildDateFilter = (
   exact?: string,
   from?: string,
@@ -75,6 +79,7 @@ export const buildDateFilter = (
   };
 };
 
+/** Builds an `OR` list of case-insensitive `contains` clauses across searchable fields. */
 export const buildSearchFilter = (
   search: string | undefined,
   fields: readonly string[],
@@ -87,6 +92,7 @@ export const buildSearchFilter = (
   }));
 };
 
+/** Composes the Prisma `where` object from a `BaseFilter` DTO and field config. */
 export const buildDynamicWhere = (
   dto: Record<string, unknown>,
   config: FilterConfig,

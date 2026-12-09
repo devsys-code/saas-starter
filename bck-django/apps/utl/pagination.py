@@ -6,6 +6,7 @@ DEFAULT_PAGE_SIZE = 10
 
 
 def paginate(queryset, page: int, size: int) -> dict:
+    """Paginate a Django queryset (with `size=0` capped at `MAX_EXPORT_SIZE`)."""
     count = queryset.count()
     if size == 0:
         results = list(queryset[:MAX_EXPORT_SIZE])

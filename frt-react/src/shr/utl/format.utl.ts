@@ -13,6 +13,7 @@ const DATE_ONLY_FORMATTER = new Intl.DateTimeFormat('es-ES', {
   timeZone: 'UTC',
 });
 
+/** Formats an ISO timestamp in local `es-ES` date + time (`DD/MM/YYYY, HH:mm`). */
 export const formatIsoDate = (iso: string | null | undefined): string => {
   if (!iso) return '—';
   const date = new Date(iso);
@@ -20,6 +21,7 @@ export const formatIsoDate = (iso: string | null | undefined): string => {
   return ISO_DATE_TIME_FORMATTER.format(date);
 };
 
+/** Formats an ISO date string as UTC calendar date (`DD/MM/YYYY`). */
 export const formatDateOnly = (iso: string | null | undefined): string => {
   if (!iso) return '—';
   const date = new Date(iso);
@@ -27,11 +29,13 @@ export const formatDateOnly = (iso: string | null | undefined): string => {
   return DATE_ONLY_FORMATTER.format(date);
 };
 
+/** Extracts `YYYY-MM-DD` for `<input type="date">` controls. */
 export const toDateInputValue = (iso: string | null | undefined): string => {
   if (!iso) return '';
   return iso.slice(0, 10);
 };
 
+/** Normalizes a `<input type="date">` value to `YYYY-MM-DD` or `null` when empty. */
 // Contrato de la API (NestJS y Django): fechas como YYYY-MM-DD estricto.
 export const fromDateInputValue = (dateStr: string): string | null => {
   const trimmed = dateStr.trim();
@@ -39,6 +43,7 @@ export const fromDateInputValue = (dateStr: string): string | null => {
   return trimmed.slice(0, 10);
 };
 
+/** Formats a numeric/decimal string amount in the given ISO currency code. */
 export const formatCurrency = (amount: string | number, currency = 'USD'): string => {
   const numeric = typeof amount === 'string' ? Number(amount) : amount;
   if (Number.isNaN(numeric)) return `${amount} ${currency}`;
@@ -54,6 +59,7 @@ export const formatCurrency = (amount: string | number, currency = 'USD'): strin
   }
 };
 
+/** Truncates a UUID to its first 8 characters with ellipsis for table display. */
 export const shortUuid = (uuid: string | null | undefined): string => {
   if (!uuid) return '—';
   if (uuid.length <= 8) return uuid;

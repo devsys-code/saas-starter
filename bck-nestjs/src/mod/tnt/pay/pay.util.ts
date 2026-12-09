@@ -5,6 +5,7 @@ import type { PrismaTx } from '../../../utl/crud.service.js';
 import { resolveBaseCurrencyId } from '../../fin/cur/cur.util.js';
 import { resolveLatestExchangeRate } from '../../fin/fxr/fxr.util.js';
 
+/** Syncs parent subscription and tenant active status when a payment reaches green/red. */
 export const syncTenantByPayment = async (
   tx: PrismaTx,
   record: Payment,
@@ -32,6 +33,7 @@ export const syncTenantByPayment = async (
   }
 };
 
+/** Parses `paid_at` ISO string into a `Date` instance on payment payloads. */
 export const mapPaymentDates = (
   raw: Record<string, unknown>,
 ): Record<string, unknown> => ({
@@ -39,6 +41,7 @@ export const mapPaymentDates = (
   ...(raw.paid_at ? { paid_at: new Date(raw.paid_at as string) } : {}),
 });
 
+/** Fills default `currency_id`, `exchange_rate`, and `base_amount` on payment creation. */
 export const preparePaymentCreate = async (
   prisma: PrismaService,
   raw: Record<string, unknown>,

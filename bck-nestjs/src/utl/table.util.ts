@@ -39,6 +39,7 @@ export interface PaginatedResult<T> {
   results: T[];
 }
 
+/** Computes `page`, `size`, `skip`, and `take` while honoring `size=0` export caps. */
 export const getPaginationParams = (query: PaginationQueryDto) => {
   const page = query.page ?? 1;
   const rawSize = query.size ?? DEFAULT_PAGE_SIZE;
@@ -57,6 +58,7 @@ export const getPaginationParams = (query: PaginationQueryDto) => {
   };
 };
 
+/** Wraps query rows and total count into the standard paginated envelope. */
 export const buildPaginatedResult = <T>(
   results: T[],
   count: number,

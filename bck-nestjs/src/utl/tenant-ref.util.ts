@@ -26,5 +26,6 @@ export const assertUserInTenant = async (
   }
 };
 
+/** Returns `true` when the role is the global `tenant` super-role. */
 export const isTenantRole = (role?: UserRole | null): boolean =>
   role === UserRole.tenant;

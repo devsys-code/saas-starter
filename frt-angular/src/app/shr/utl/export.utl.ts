@@ -31,6 +31,7 @@ const downloadBlob = (content: string, mime: string, filename: string): void => 
   URL.revokeObjectURL(url);
 };
 
+/** Exports tabular rows into one or more client-side file downloads (CSV, XML, XLS, TXT). */
 export const exportRows = <T>(
   rows: T[],
   columns: ExportColumn<T>[],

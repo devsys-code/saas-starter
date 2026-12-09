@@ -2,6 +2,7 @@ import type { PrismaService } from '../../../prisma/prisma.service.js';
 import type { WriteContext } from '../../../utl/crud.service.js';
 import { assertUserInTenant, isTenantRole } from '../../../utl/tenant-ref.util.js';
 
+/** Converts `due_date` ISO string into a `Date` instance on task payloads. */
 export const mapTaskDates = (raw: Record<string, unknown>) => ({
   ...raw,
   ...(raw.due_date ? { due_date: new Date(raw.due_date as string) } : {}),

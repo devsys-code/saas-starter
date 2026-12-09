@@ -2,6 +2,7 @@ from django.urls import path
 
 
 def crud_paths(prefix: str, view):
+    """Build the 6 standard CRUD URL routes for a CrudMixin viewset."""
     return [
         path(prefix, view.as_view({"get": "list"}), name=f"{prefix}-list"),
         path(f"{prefix}/detail/<str:id>", view.as_view({"get": "retrieve"}), name=f"{prefix}-detail"),
