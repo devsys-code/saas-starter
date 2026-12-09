@@ -4,9 +4,9 @@ from decimal import Decimal
 import pytest
 from django.utils import timezone
 
-from apps.fin.cur.models import Currency
-from apps.fin.fxr.models import ExchangeRate
-from apps.tnt.pay.models import Payment
+from mod.fin.cur.models import Currency
+from mod.fin.fxr.models import ExchangeRate
+from mod.tnt.pay.models import Payment
 from tests.conftest import auth
 
 pytestmark = pytest.mark.django_db
@@ -86,7 +86,7 @@ def test_currency_base_conflict_and_fx_same_pair_rejected(api, world):
     auth(api, world.users["super"])
     dup_base = api.post(
         "/currency/create",
-        {"code": "GBP", "name": "Pound", "symbol": "£", "is_base": True},
+        {"code": "GBP", "name": "Pound", "symbol": "Â£", "is_base": True},
         format="json",
     )
     assert dup_base.status_code == 409

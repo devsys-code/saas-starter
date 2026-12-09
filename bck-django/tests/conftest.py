@@ -6,14 +6,14 @@ from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.fin.cur.models import Currency
-from apps.fin.fxr.models import ExchangeRate
-from apps.tnt.pay.models import Payment
-from apps.tnt.sub.models import Subscription
-from apps.tnt.tnt.models import Tenant
-from apps.tsk.tsk.models import Task
-from apps.usr.per.models import Person
-from apps.usr.usr.models import User
+from mod.fin.cur.models import Currency
+from mod.fin.fxr.models import ExchangeRate
+from mod.tnt.pay.models import Payment
+from mod.tnt.sub.models import Subscription
+from mod.tnt.tnt.models import Tenant
+from mod.tsk.tsk.models import Task
+from mod.usr.per.models import Person
+from mod.usr.usr.models import User
 
 
 @pytest.fixture(autouse=True)
@@ -43,14 +43,14 @@ def world(db):
     eur = Currency.objects.create(
         code="EUR",
         name="Euro",
-        symbol="€",
+        symbol="â‚¬",
         decimals=2,
         is_base=False,
         allows_subscription=True,
     )
     ves = Currency.objects.create(
         code="VES",
-        name="Bolívar",
+        name="BolÃ­var",
         symbol="Bs.",
         decimals=2,
         is_base=False,

@@ -4,8 +4,8 @@ from uuid import UUID
 import pytest
 from django.utils import timezone
 
-from apps.tnt.tnt.models import Tenant
-from apps.tsk.tsk.models import Task
+from mod.tnt.tnt.models import Tenant
+from mod.tsk.tsk.models import Task
 from tests.conftest import auth
 
 pytestmark = pytest.mark.django_db
