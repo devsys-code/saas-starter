@@ -9,7 +9,9 @@ import type { Person } from './per.type';
       <dl class="grid grid-cols-2 gap-2 text-xs">
         <dt>{{ i18n.t('per.firstName') }}</dt><dd>{{ person.first_name }}</dd>
         <dt>{{ i18n.t('per.lastName') }}</dt><dd>{{ person.last_name }}</dd>
-        <dt>{{ i18n.t('per.phone') }}</dt><dd>{{ person.phone }}</dd>
+        <dt>{{ i18n.t('per.phone') }}</dt><dd>{{ person.phone ?? '—' }}</dd>
+        <dt>{{ i18n.t('usr.email') }}</dt><dd>{{ person.email ?? '—' }}</dd>
+        <dt>{{ i18n.t('auth.role') }}</dt><dd>{{ person.role ?? '—' }}</dd>
         <dt>{{ i18n.t('per.userId') }}</dt><dd class="font-mono">{{ person.user_id }}</dd>
       </dl>
     }

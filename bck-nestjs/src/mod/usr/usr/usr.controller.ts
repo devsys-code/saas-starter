@@ -2,24 +2,16 @@ import {
   Body,
   Controller,
   DefaultValuePipe,
-  Delete,
   Get,
-  HttpCode,
-  HttpStatus,
   ParseBoolPipe,
   Patch,
-  Post,
   Query,
 } from '@nestjs/common';
 import { Can } from '@nestjs/authorization';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ApiActiveQuery, UuidParam } from '../../../utl/decorator.util.js';
 import { AppPolicy } from '../../uth/uth/uth.policy.js';
-import {
-  CreateUserDto,
-  FilterUserDto,
-  UpdateUserDto,
-} from './user.dto.js';
+import { FilterUserDto, UpdateUserDto } from './user.dto.js';
 import { UsrService } from './usr.service.js';
 
 @ApiTags('user')
@@ -46,24 +38,8 @@ export class UsrController {
     return this.usrService.detailUser(id, isActive);
   }
 
-  @Post('create')
-  createUser(@Body() dto: CreateUserDto) {
-    return this.usrService.createUser(dto);
-  }
-
   @Patch('update/:id')
   updateUser(@UuidParam() id: string, @Body() dto: UpdateUserDto) {
     return this.usrService.updateUser(id, dto);
-  }
-
-  @Delete('delete/:id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  deleteUser(@UuidParam() id: string) {
-    return this.usrService.deleteUser(id);
-  }
-
-  @Patch('restore/:id')
-  restoreUser(@UuidParam() id: string) {
-    return this.usrService.restoreUser(id);
   }
 }

@@ -56,7 +56,13 @@ def _create_body(entity, foreign_id):
     if entity == "user":
         return {"email": "new@a.test", "password": "pass123*", "tenant_id": str(foreign_id), "role": "member"}
     if entity == "person":
-        return {"user_id": str(foreign_id), "first_name": "X", "last_name": "Y"}
+        return {
+            "first_name": "X",
+            "last_name": "Y",
+            "email": "new-person@a.test",
+            "password": "pass123*",
+            "tenant_id": str(foreign_id),
+        }
     if entity == "tenant":
         return {"name": "Nope", "slug": "nope-tenant"}
     if entity == "subscription":
@@ -88,15 +94,15 @@ def test_tenant_a_cannot_touch_tenant_b(api, world, entity, method, action, _):
         assert response.status_code == 200
         ids = {row["id"] for row in response.data["results"]}
         assert str(foreign) not in ids
-    elif action == "create" and entity == "user":
-        # El admin puede crear en SU tenant; el tenant_id ajeno se ignora.
-        assert response.status_code == 201
-        assert response.data["tenant_id"] == str(world.tenant_a.id)
+    elif action in ("create", "delete", "restore") and entity == "user":
+        assert response.status_code == 404
     elif action == "create" and entity == "task":
         assert response.status_code == 400
         assert response.data["errorCode"] == "bad_request"
     elif action == "create" and entity == "person":
-        assert response.status_code == 400
+        # El admin puede crear en SU tenant; el tenant_id ajeno se ignora.
+        assert response.status_code == 201
+        assert response.data["tenant_id"] == str(world.tenant_a.id)
     else:
         assert response.status_code == 404
         assert response.data["statusCode"] == 404
@@ -161,9 +167,10 @@ def test_filters_pagination_and_unknown_params(api, world):
         ("member_a", "task", "create", 201),
         ("member_a", "task", "delete", 403),
         ("admin_a", "task", "delete", 204),
-        ("admin_a", "user", "create", 201),
-        ("member_a", "user", "create", 403),
+        ("admin_a", "person", "create", 201),
+        ("member_a", "person", "create", 403),
         ("viewer_a", "user", "list", 200),
+        ("admin_a", "user", "update", 200),
         ("admin_a", "tenant", "list", 403),
         ("super", "tenant", "list", 200),
         ("super", "payment", "list", 200),
@@ -175,16 +182,22 @@ def test_role_matrix(api, world, role, entity, action, expected):
     if action == "create" and entity == "task":
         body = {"title": f"from-{role}"}
         response = api.post("/task/create", body, format="json")
-    elif action == "create" and entity == "user":
+    elif action == "create" and entity == "person":
         response = api.post(
-            "/user/create",
-            {"email": f"{role}-new@a.test", "password": "pass123*"},
+            "/person/create",
+            {
+                "first_name": "Ana",
+                "last_name": "Demo",
+                "email": f"{role}-person@a.test",
+                "password": "pass123*",
+            },
             format="json",
         )
     elif action == "delete":
         response = api.delete(f"/{entity}/delete/{target}")
     elif action == "update":
-        response = api.patch(f"/{entity}/update/{target}", {"title": "x"}, format="json")
+        body = {"email": "upd@a.test"} if entity == "user" else {"title": "x"}
+        response = api.patch(f"/{entity}/update/{target}", body, format="json")
     else:
         response = api.get(f"/{entity}")
     assert response.status_code == expected
@@ -197,8 +210,14 @@ def test_superadmin_hidden_from_admin_and_role_escalation(api, world):
     listing = api.get("/user")
     assert str(world.users["super"].id) not in {row["id"] for row in listing.data["results"]}
     escalate = api.post(
-        "/user/create",
-        {"email": "root@a.test", "password": "pass123*", "role": "tenant"},
+        "/person/create",
+        {
+            "first_name": "Root",
+            "last_name": "Hack",
+            "email": "root@a.test",
+            "password": "pass123*",
+            "role": "tenant",
+        },
         format="json",
     )
     assert escalate.status_code == 403
@@ -207,8 +226,13 @@ def test_superadmin_hidden_from_admin_and_role_escalation(api, world):
 def test_duplicate_email_is_409(api, world):
     auth(api, world.users["admin_a"])
     response = api.post(
-        "/user/create",
-        {"email": "admin@a.test", "password": "pass123*"},
+        "/person/create",
+        {
+            "first_name": "Dup",
+            "last_name": "Email",
+            "email": "admin@a.test",
+            "password": "pass123*",
+        },
         format="json",
     )
     assert response.status_code == 409
@@ -232,8 +256,13 @@ def test_suspended_tenant_cannot_login(api, world):
 def test_password_length_cap(api, world):
     auth(api, world.users["admin_a"])
     response = api.post(
-        "/user/create",
-        {"email": "long@a.test", "password": "x" * 129},
+        "/person/create",
+        {
+            "first_name": "Long",
+            "last_name": "Pass",
+            "email": "long@a.test",
+            "password": "x" * 129,
+        },
         format="json",
     )
     assert response.status_code == 400

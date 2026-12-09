@@ -56,7 +56,7 @@ import { FormModal } from './uix/modal';
           [selectedCount]="table().selectedIds().size"
           [idFilterActive]="table().idFilterActive()"
           [isLoading]="table().list.isLoading()"
-          [canWrite]="canWrite()"
+          [canWrite]="canCreate() ?? canWrite()"
           [entityName]="entityName()"
           [canExport]="true"
           [isExporting]="exporting()"
@@ -180,7 +180,7 @@ import { FormModal } from './uix/modal';
                       <div class="flex items-center justify-center whitespace-nowrap">
                         <app-crud-action-buttons
                           [isActive]="table().isActive()"
-                          [canWrite]="canWrite()"
+                          [canWrite]="canCreate() ?? canWrite()"
                           [canDelete]="canDelete()"
                           [canRestore]="effectiveCanRestore()"
                           [recordLabel]="recordLabel(row)"
@@ -273,6 +273,7 @@ export class CrudModulePage<T extends { id: string }, TCreate, TUpdate> {
   readonly columns = input.required<ColumnDef<T>[]>();
   readonly table = input.required<CrudTable<T>>();
   readonly service = input.required<CrudApi<T, TCreate, TUpdate>>();
+  readonly canCreate = input<boolean | undefined>(undefined);
   readonly canWrite = input(false);
   readonly canDelete = input(false);
   readonly canRestore = input<boolean | undefined>(undefined);

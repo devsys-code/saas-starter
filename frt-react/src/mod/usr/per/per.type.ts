@@ -1,8 +1,12 @@
+import type { UserRole } from '../../../cor/ser/auth.ts';
 import type { BaseFilterParams } from '../../../cor/ser/http.ts';
 
 export interface Person {
   id: string;
   user_id: string;
+  tenant_id?: string;
+  email?: string;
+  role?: UserRole;
   first_name: string;
   last_name: string;
   phone: string | null;
@@ -13,13 +17,23 @@ export interface Person {
 }
 
 export interface CreatePersonDto {
-  user_id: string;
   first_name: string;
   last_name: string;
   phone?: string | null;
+  email: string;
+  password: string;
+  role?: UserRole;
+  tenant_id?: string;
 }
 
-export type UpdatePersonDto = Partial<CreatePersonDto>;
+export interface UpdatePersonDto {
+  first_name?: string;
+  last_name?: string;
+  phone?: string | null;
+  email?: string;
+  password?: string;
+  role?: UserRole;
+}
 
 export interface FilterPersonDto extends BaseFilterParams {
   user_id?: string;

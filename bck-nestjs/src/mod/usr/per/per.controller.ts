@@ -46,13 +46,13 @@ export class PerController {
   }
 
   @Post('create')
-  @Can(AppPolicy, 'write')
+  @Can(AppPolicy, 'adminOnly')
   createPerson(@Body() dto: CreatePersonDto) {
     return this.perService.createPerson(dto);
   }
 
   @Patch('update/:id')
-  @Can(AppPolicy, 'write')
+  @Can(AppPolicy, 'adminOnly')
   updatePerson(@UuidParam() id: string, @Body() dto: UpdatePersonDto) {
     return this.perService.updatePerson(id, dto);
   }

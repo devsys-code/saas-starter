@@ -11,7 +11,6 @@ import type { CreatePersonDto, Person, UpdatePersonDto } from './per.type.ts';
 export const PersonPage = () => {
   const { t } = useI18n();
   const { user } = useAuth();
-  const canWrite = hasAllowedRole(user?.role, APP_POLICY.write);
   const canAdmin = hasAllowedRole(user?.role, APP_POLICY.adminOnly);
 
   return (
@@ -21,7 +20,7 @@ export const PersonPage = () => {
       exportFilename="people"
       columns={getPersonColumns(t)}
       service={personService}
-      canWrite={canWrite}
+      canWrite={canAdmin}
       canDelete={canAdmin}
       canRestore={canAdmin}
       getRecordLabel={(row) => `${row.first_name} ${row.last_name}`}

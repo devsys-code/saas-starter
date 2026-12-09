@@ -20,9 +20,10 @@ export const UserPage = () => {
       exportFilename="users"
       columns={getUserColumns(t)}
       service={userService}
+      canCreate={false}
       canWrite={canManage}
-      canDelete={canManage}
-      canRestore={canManage}
+      canDelete={false}
+      canRestore={false}
       getRecordLabel={(row) => row.email}
       renderForm={(props) => <UserForm {...props} />}
       renderDetail={(row) => <UserDetail user={row} />}

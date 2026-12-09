@@ -20,7 +20,7 @@ import type { Person, PersonWrite } from './per.type';
       [columns]="columns()"
       [table]="table"
       [service]="service"
-      [canWrite]="canWrite()"
+      [canWrite]="canAdmin()"
       [canDelete]="canAdmin()"
       [formTemplate]="form"
       [detailTemplate]="detail"
@@ -39,7 +39,6 @@ export class PersonPage {
   readonly service = inject(PersonService);
   readonly table = createCrudTable<Person, PersonWrite, Partial<PersonWrite>>(this.service);
   readonly columns = computed(() => personColumns(this.i18n));
-  readonly canWrite = computed(() => hasAllowedRole(this.auth.user()?.role, APP_POLICY.write));
   readonly canAdmin = computed(() => hasAllowedRole(this.auth.user()?.role, APP_POLICY.adminOnly));
   private readonly page = viewChild(CrudModulePage);
   readonly close = (): void => this.page()?.close();

@@ -1,4 +1,9 @@
-from apps.usr.usr.views import UserViewSet
-from apps.utl.urls import crud_paths
+from django.urls import path
 
-urlpatterns = crud_paths("user", UserViewSet)
+from apps.usr.usr.views import UserViewSet
+
+urlpatterns = [
+    path("user", UserViewSet.as_view({"get": "list"}), name="user-list"),
+    path("user/detail/<str:id>", UserViewSet.as_view({"get": "retrieve"}), name="user-detail"),
+    path("user/update/<str:id>", UserViewSet.as_view({"patch": "update"}), name="user-update"),
+]

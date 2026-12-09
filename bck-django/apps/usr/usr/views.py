@@ -12,10 +12,7 @@ from apps.utl.views import CrudMixin, CrudModelViewSet
 @extend_schema_view(
     list=extend_schema(operation_id="user_list", tags=["user"]),
     retrieve=extend_schema(operation_id="user_detail", tags=["user"]),
-    create=extend_schema(operation_id="user_create", tags=["user"]),
     update=extend_schema(operation_id="user_update", tags=["user"]),
-    destroy=extend_schema(operation_id="user_delete", tags=["user"]),
-    restore=extend_schema(operation_id="user_restore", tags=["user"]),
 )
 class UserViewSet(CrudMixin, CrudModelViewSet):
     queryset = User.objects.all()
@@ -25,10 +22,7 @@ class UserViewSet(CrudMixin, CrudModelViewSet):
     policies = {
         "list": "read",
         "retrieve": "read",
-        "create": "adminOnly",
         "update": "adminOnly",
-        "destroy": "adminOnly",
-        "restore": "adminOnly",
     }
     order_fields = ("id", "tenant_id", "email", "role", "is_active", "created_at", "updated_at", "deleted_at")
     string_fields = ("email",)

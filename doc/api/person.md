@@ -14,6 +14,9 @@
 export interface Person {
   id: string; // UUID
   user_id: string; // UUID (FK única -> User.id)
+  tenant_id?: string; // UUID del usuario vinculado
+  email?: string; // email del usuario vinculado
+  role?: 'tenant' | 'admin' | 'member' | 'viewer';
   first_name: string; // max 80
   last_name: string; // max 80
   phone: string | null; // max 30 | null
@@ -33,8 +36,8 @@ export interface Person {
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/person` | `read` (`tenant`, `admin`, `member`, `viewer`) | Query: `FilterPersonDto` | `200` | `PaginatedResult<Person>` |
 | `GET` | `/person/detail/:id` | `read` (`tenant`, `admin`, `member`, `viewer`) | Path: `id` (UUID), Query: `is_active` (`boolean`, default `true`) | `200` | `Person` |
-| `POST` | `/person/create` | `write` (`tenant`, `admin`, `member`) | Body: `CreatePersonDto` | `201` | `Person` |
-| `PATCH` | `/person/update/:id` | `write` (`tenant`, `admin`, `member`) | Path: `id` (UUID), Body: `UpdatePersonDto` | `200` | `Person` |
+| `POST` | `/person/create` | `adminOnly` (`tenant`, `admin`) | Body: `CreatePersonDto` (crea `User` + `Person` en transacción) | `201` | `Person` |
+| `PATCH` | `/person/update/:id` | `adminOnly` (`tenant`, `admin`) | Path: `id` (UUID), Body: `UpdatePersonDto` (actualiza `Person` y `User`) | `200` | `Person` |
 | `DELETE` | `/person/delete/:id` | `adminOnly` (`tenant`, `admin`) | Path: `id` (UUID) | `204` | Sin cuerpo (soft-delete) |
 | `PATCH` | `/person/restore/:id` | `adminOnly` (`tenant`, `admin`) | Path: `id` (UUID) | `200` | `Person` |
 
@@ -44,15 +47,21 @@ En `PATCH /person/update/:id` todos los campos son opcionales (`PartialType(Crea
 
 | Campo | Tipo | Requerido (Create) | Reglas de validación | Ejemplo |
 | :--- | :--- | :--- | :--- | :--- |
-| `user_id` | `string` (UUID) | Sí | UUID v4 válido, único por usuario | `"660e8400-e29b-41d4-a716-446655440001"` |
 | `first_name` | `string` | Sí | Máx. `80` caracteres | `"Ana"` |
 | `last_name` | `string` | Sí | Máx. `80` caracteres | `"García"` |
 | `phone` | `string \| null` | No | Máx. `30` caracteres o `null` | `"+591 70000000"` |
+| `email` | `string` (email) | Sí | Email válido, máx. `150` caracteres, único por tenant (`409`) | `"ana@empresa.com"` |
+| `password` | `string` | Sí | `6..128` caracteres (se hashea en backend) | `"Secret123*"` |
+| `role` | `UserRole` | No | `'tenant' \| 'admin' \| 'member' \| 'viewer'` (default `'member'`) | `"member"` |
+| `tenant_id` | `string` (UUID) | Solo rol `tenant` | UUID v4; ignorado para otros roles | `"550e8400-..."` |
 
 ```json
 // POST /person/create
 {
-  "user_id": "660e8400-e29b-41d4-a716-446655440001",
+  "first_name": "Ana",
+  "last_name": "García",
+  "email": "ana@empresa.com",
+  "password": "Secret123*",
   "first_name": "Ana",
   "last_name": "García",
   "phone": "+591 70000000"

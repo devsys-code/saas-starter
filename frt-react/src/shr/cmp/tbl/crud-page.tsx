@@ -42,6 +42,7 @@ export interface CrudModulePageProps<TRow extends { id: string }, TCreate, TUpda
   exportFilename: string;
   columns: ColumnDef<TRow>[];
   service: CrudService<TRow, TCreate, TUpdate>;
+  canCreate?: boolean;
   canWrite: boolean;
   canDelete: boolean;
   canRestore: boolean;
@@ -57,6 +58,7 @@ export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
   exportFilename,
   columns,
   service,
+  canCreate,
   canWrite,
   canDelete,
   canRestore,
@@ -247,7 +249,7 @@ export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
             table.refresh();
           }}
           isLoading={table.isLoading}
-          canWrite={canWrite}
+          canWrite={canCreate ?? canWrite}
           entityName={entityName}
           onAdd={openCreateModal}
           canExport={csvColumns.length > 0}
@@ -282,7 +284,7 @@ export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
             renderActions={(row) => (
               <CrudActionButtons
                 isActive={table.isActive}
-                canWrite={canWrite}
+                canWrite={canCreate ?? canWrite}
                 canDelete={canDelete}
                 canRestore={canRestore}
                 recordLabel={getRecordLabel?.(row) ?? row.id}

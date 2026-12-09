@@ -39,10 +39,9 @@ export interface SafeUser {
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/user` | `read` (`tenant`, `admin`, `member`, `viewer`) | Query: `FilterUserDto` | `200` | `PaginatedResult<SafeUser>` |
 | `GET` | `/user/detail/:id` | `read` (`tenant`, `admin`, `member`, `viewer`) | Path: `id` (UUID), Query: `is_active` (`boolean`, default `true`) | `200` | `SafeUser` |
-| `POST` | `/user/create` | `adminOnly` (`tenant`, `admin`) | Body: `CreateUserDto` | `201` | `SafeUser` |
 | `PATCH` | `/user/update/:id` | `adminOnly` (`tenant`, `admin`) | Path: `id` (UUID), Body: `UpdateUserDto` | `200` | `SafeUser` |
-| `DELETE` | `/user/delete/:id` | `adminOnly` (`tenant`, `admin`) | Path: `id` (UUID) | `204` | Sin cuerpo (soft-delete) |
-| `PATCH` | `/user/restore/:id` | `adminOnly` (`tenant`, `admin`) | Path: `id` (UUID) | `200` | `SafeUser` |
+
+> **Nota**: El alta, borrado lógico y restauración se gestionan desde `/person` (que crea/sincroniza el `User` automáticamente). `/user` solo expone consulta y actualización (`email`, `password`, `role`).
 
 ## 4. Payloads (`CreateUserDto` / `UpdateUserDto`)
 

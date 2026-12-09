@@ -20,8 +20,9 @@ import type { UserRecord, UserWrite } from './usr.type';
       [columns]="columns()"
       [table]="table"
       [service]="service"
+      [canCreate]="false"
       [canWrite]="canAdmin()"
-      [canDelete]="canAdmin()"
+      [canDelete]="false"
       [formTemplate]="form"
       [detailTemplate]="detail"
     />
