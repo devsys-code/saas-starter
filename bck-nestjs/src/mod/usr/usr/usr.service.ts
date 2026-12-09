@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
   AuthenticationContext,
   PasswordHasher,
@@ -10,7 +10,7 @@ import { BaseCrudService } from '../../../utl/crud.service.js';
 import { isTenantRole } from '../../../utl/tenant-ref.util.js';
 import type { PaginationQueryDto } from '../../../utl/table.util.js';
 import { CreateUserDto, FilterUserDto, UpdateUserDto } from './user.dto.js';
-import { mapUserPassword, userSelect } from './usr.util.js';
+import { assertSelfUserUpdate, mapUserPassword, userSelect } from './usr.util.js';
 
 type SafeUser = Omit<User, 'password'>;
 
@@ -54,14 +54,7 @@ export class UsrService extends BaseCrudService<SafeUser, FilterUserDto> {
   createUser = (dto: CreateUserDto) => this.create(dto);
 
   updateUser = (id: string, dto: UpdateUserDto) => {
-    const caller = this.auth.user;
-    if (!caller) throw new UnauthorizedException();
-    if (id !== caller.id) {
-      throw new ForbiddenException('You can only update your own user');
-    }
-    if (dto.role !== undefined && dto.role !== caller.role && !isTenantRole(caller.role)) {
-      throw new ForbiddenException('You cannot change your own role');
-    }
+    assertSelfUserUpdate(this.auth, id, dto);
     return this.update(id, dto);
   };
 
