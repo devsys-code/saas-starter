@@ -1,4 +1,5 @@
-import { http, type PaginatedResult } from '../../../cor/ser/http.ts';
+import { http } from '../../../cor/ser/http.ts';
+import { createCrudService } from '../../../shr/utl/crud.service.ts';
 import { currencyService } from '../../fin/cur/cur.service.ts';
 import { exchangeRateService } from '../../fin/fxr/fxr.service.ts';
 import { tenantService } from '../../tnt/tnt/tnt.service.ts';
@@ -27,41 +28,21 @@ export const formatTaskPrice = (
   return { primary, converted };
 };
 
+const base = createCrudService<Task, CreateTaskDto, UpdateTaskDto>('/task');
+
 export const taskService = {
-  list: async (
-    params: Record<string, unknown>,
-    signal?: AbortSignal,
-  ): Promise<PaginatedResult<Task>> => {
-    const { data } = await http.get<PaginatedResult<Task>>('/task', { params, signal });
-    return data;
-  },
+  list: (params: Record<string, unknown>, signal?: AbortSignal) => base.list(params, signal),
 
-  detail: async (id: string, isActive = true, signal?: AbortSignal): Promise<Task> => {
-    const { data } = await http.get<Task>(`/task/detail/${id}`, {
-      params: { is_active: isActive },
-      signal,
-    });
-    return data;
-  },
+  detail: (id: string, isActive = true, signal?: AbortSignal) =>
+    base.detail(id, isActive, signal),
 
-  create: async (payload: CreateTaskDto): Promise<Task> => {
-    const { data } = await http.post<Task>('/task/create', payload);
-    return data;
-  },
+  create: (payload: CreateTaskDto) => base.create(payload),
 
-  update: async (id: string, payload: UpdateTaskDto): Promise<Task> => {
-    const { data } = await http.patch<Task>(`/task/update/${id}`, payload);
-    return data;
-  },
+  update: (id: string, payload: UpdateTaskDto) => base.update(id, payload),
 
-  remove: async (id: string): Promise<void> => {
-    await http.delete(`/task/delete/${id}`);
-  },
+  remove: (id: string) => base.remove(id),
 
-  restore: async (id: string): Promise<Task> => {
-    const { data } = await http.patch<Task>(`/task/restore/${id}`);
-    return data;
-  },
+  restore: (id: string) => base.restore(id),
 
   loadPricingMap: async (
     isTenantRole: boolean,

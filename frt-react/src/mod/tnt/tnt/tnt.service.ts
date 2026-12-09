@@ -1,39 +1,19 @@
-import { http, type PaginatedResult } from '../../../cor/ser/http.ts';
+import { createCrudService } from '../../../shr/utl/crud.service.ts';
 import type { CreateTenantDto, Tenant, UpdateTenantDto } from './tnt.type.ts';
 
+const base = createCrudService<Tenant, CreateTenantDto, UpdateTenantDto>('/tenant');
+
 export const tenantService = {
-  list: async (
-    params: Record<string, unknown>,
-    signal?: AbortSignal,
-  ): Promise<PaginatedResult<Tenant>> => {
-    const { data } = await http.get<PaginatedResult<Tenant>>('/tenant', { params, signal });
-    return data;
-  },
+  list: (params: Record<string, unknown>, signal?: AbortSignal) => base.list(params, signal),
 
-  detail: async (id: string, isActive = true, signal?: AbortSignal): Promise<Tenant> => {
-    const { data } = await http.get<Tenant>(`/tenant/detail/${id}`, {
-      params: { is_active: isActive },
-      signal,
-    });
-    return data;
-  },
+  detail: (id: string, isActive = true, signal?: AbortSignal) =>
+    base.detail(id, isActive, signal),
 
-  create: async (payload: CreateTenantDto): Promise<Tenant> => {
-    const { data } = await http.post<Tenant>('/tenant/create', payload);
-    return data;
-  },
+  create: (payload: CreateTenantDto) => base.create(payload),
 
-  update: async (id: string, payload: UpdateTenantDto): Promise<Tenant> => {
-    const { data } = await http.patch<Tenant>(`/tenant/update/${id}`, payload);
-    return data;
-  },
+  update: (id: string, payload: UpdateTenantDto) => base.update(id, payload),
 
-  remove: async (id: string): Promise<void> => {
-    await http.delete(`/tenant/delete/${id}`);
-  },
+  remove: (id: string) => base.remove(id),
 
-  restore: async (id: string): Promise<Tenant> => {
-    const { data } = await http.patch<Tenant>(`/tenant/restore/${id}`);
-    return data;
-  },
+  restore: (id: string) => base.restore(id),
 };

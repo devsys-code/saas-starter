@@ -1,17 +1,11 @@
-import { http } from '../../../cor/ser/http.ts';
+import { createCrudService } from '../../../shr/utl/crud.service.ts';
 import type { UpdateUserDto, UserRecord } from './usr.type.ts';
 
-export const userService = {
-  detail: async (id: string, isActive = true, signal?: AbortSignal): Promise<UserRecord> => {
-    const { data } = await http.get<UserRecord>(`/user/detail/${id}`, {
-      params: { is_active: isActive },
-      signal,
-    });
-    return data;
-  },
+const base = createCrudService<UserRecord, never, UpdateUserDto>('/user');
 
-  update: async (id: string, payload: UpdateUserDto): Promise<UserRecord> => {
-    const { data } = await http.patch<UserRecord>(`/user/update/${id}`, payload);
-    return data;
-  },
+export const userService = {
+  detail: (id: string, isActive = true, signal?: AbortSignal) =>
+    base.detail(id, isActive, signal),
+
+  update: (id: string, payload: UpdateUserDto) => base.update(id, payload),
 };

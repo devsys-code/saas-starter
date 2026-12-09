@@ -1,39 +1,19 @@
-import { http, type PaginatedResult } from '../../../cor/ser/http.ts';
+import { createCrudService } from '../../../shr/utl/crud.service.ts';
 import type { CreateCurrencyDto, Currency, UpdateCurrencyDto } from './cur.type.ts';
 
+const base = createCrudService<Currency, CreateCurrencyDto, UpdateCurrencyDto>('/currency');
+
 export const currencyService = {
-  list: async (
-    params: Record<string, unknown>,
-    signal?: AbortSignal,
-  ): Promise<PaginatedResult<Currency>> => {
-    const { data } = await http.get<PaginatedResult<Currency>>('/currency', { params, signal });
-    return data;
-  },
+  list: (params: Record<string, unknown>, signal?: AbortSignal) => base.list(params, signal),
 
-  detail: async (id: string, isActive = true, signal?: AbortSignal): Promise<Currency> => {
-    const { data } = await http.get<Currency>(`/currency/detail/${id}`, {
-      params: { is_active: isActive },
-      signal,
-    });
-    return data;
-  },
+  detail: (id: string, isActive = true, signal?: AbortSignal) =>
+    base.detail(id, isActive, signal),
 
-  create: async (payload: CreateCurrencyDto): Promise<Currency> => {
-    const { data } = await http.post<Currency>('/currency/create', payload);
-    return data;
-  },
+  create: (payload: CreateCurrencyDto) => base.create(payload),
 
-  update: async (id: string, payload: UpdateCurrencyDto): Promise<Currency> => {
-    const { data } = await http.patch<Currency>(`/currency/update/${id}`, payload);
-    return data;
-  },
+  update: (id: string, payload: UpdateCurrencyDto) => base.update(id, payload),
 
-  remove: async (id: string): Promise<void> => {
-    await http.delete(`/currency/delete/${id}`);
-  },
+  remove: (id: string) => base.remove(id),
 
-  restore: async (id: string): Promise<Currency> => {
-    const { data } = await http.patch<Currency>(`/currency/restore/${id}`);
-    return data;
-  },
+  restore: (id: string) => base.restore(id),
 };

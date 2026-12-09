@@ -1,39 +1,19 @@
-import { http, type PaginatedResult } from '../../../cor/ser/http.ts';
+import { createCrudService } from '../../../shr/utl/crud.service.ts';
 import type { CreatePaymentDto, Payment, UpdatePaymentDto } from './pay.type.ts';
 
+const base = createCrudService<Payment, CreatePaymentDto, UpdatePaymentDto>('/payment');
+
 export const paymentService = {
-  list: async (
-    params: Record<string, unknown>,
-    signal?: AbortSignal,
-  ): Promise<PaginatedResult<Payment>> => {
-    const { data } = await http.get<PaginatedResult<Payment>>('/payment', { params, signal });
-    return data;
-  },
+  list: (params: Record<string, unknown>, signal?: AbortSignal) => base.list(params, signal),
 
-  detail: async (id: string, isActive = true, signal?: AbortSignal): Promise<Payment> => {
-    const { data } = await http.get<Payment>(`/payment/detail/${id}`, {
-      params: { is_active: isActive },
-      signal,
-    });
-    return data;
-  },
+  detail: (id: string, isActive = true, signal?: AbortSignal) =>
+    base.detail(id, isActive, signal),
 
-  create: async (payload: CreatePaymentDto): Promise<Payment> => {
-    const { data } = await http.post<Payment>('/payment/create', payload);
-    return data;
-  },
+  create: (payload: CreatePaymentDto) => base.create(payload),
 
-  update: async (id: string, payload: UpdatePaymentDto): Promise<Payment> => {
-    const { data } = await http.patch<Payment>(`/payment/update/${id}`, payload);
-    return data;
-  },
+  update: (id: string, payload: UpdatePaymentDto) => base.update(id, payload),
 
-  remove: async (id: string): Promise<void> => {
-    await http.delete(`/payment/delete/${id}`);
-  },
+  remove: (id: string) => base.remove(id),
 
-  restore: async (id: string): Promise<Payment> => {
-    const { data } = await http.patch<Payment>(`/payment/restore/${id}`);
-    return data;
-  },
+  restore: (id: string) => base.restore(id),
 };

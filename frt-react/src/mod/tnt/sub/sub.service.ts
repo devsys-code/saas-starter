@@ -1,46 +1,27 @@
-import { http, type PaginatedResult } from '../../../cor/ser/http.ts';
+import { createCrudService } from '../../../shr/utl/crud.service.ts';
 import type {
   CreateSubscriptionDto,
   Subscription,
   UpdateSubscriptionDto,
 } from './sub.type.ts';
 
+const base = createCrudService<
+  Subscription,
+  CreateSubscriptionDto,
+  UpdateSubscriptionDto
+>('/subscription');
+
 export const subscriptionService = {
-  list: async (
-    params: Record<string, unknown>,
-    signal?: AbortSignal,
-  ): Promise<PaginatedResult<Subscription>> => {
-    const { data } = await http.get<PaginatedResult<Subscription>>('/subscription', {
-      params,
-      signal,
-    });
-    return data;
-  },
+  list: (params: Record<string, unknown>, signal?: AbortSignal) => base.list(params, signal),
 
-  detail: async (id: string, isActive = true, signal?: AbortSignal): Promise<Subscription> => {
-    const { data } = await http.get<Subscription>(`/subscription/detail/${id}`, {
-      params: { is_active: isActive },
-      signal,
-    });
-    return data;
-  },
+  detail: (id: string, isActive = true, signal?: AbortSignal) =>
+    base.detail(id, isActive, signal),
 
-  create: async (payload: CreateSubscriptionDto): Promise<Subscription> => {
-    const { data } = await http.post<Subscription>('/subscription/create', payload);
-    return data;
-  },
+  create: (payload: CreateSubscriptionDto) => base.create(payload),
 
-  update: async (id: string, payload: UpdateSubscriptionDto): Promise<Subscription> => {
-    const { data } = await http.patch<Subscription>(`/subscription/update/${id}`, payload);
-    return data;
-  },
+  update: (id: string, payload: UpdateSubscriptionDto) => base.update(id, payload),
 
-  remove: async (id: string): Promise<void> => {
-    await http.delete(`/subscription/delete/${id}`);
-  },
+  remove: (id: string) => base.remove(id),
 
-  restore: async (id: string): Promise<Subscription> => {
-    const { data } = await http.patch<Subscription>(`/subscription/restore/${id}`);
-    return data;
-  },
+  restore: (id: string) => base.restore(id),
 };
