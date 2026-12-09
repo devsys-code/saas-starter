@@ -5,9 +5,17 @@ from mod.tnt.sub.models import Subscription
 from mod.tnt.sub.serializers import SubscriptionSerializer
 from mod.tnt.tnt.models import Tenant
 from utl.choices import TrafficStatus
+from utl.views import (
+    BaseCreateView,
+    BaseDeleteView,
+    BaseDetailView,
+    BaseListView,
+    BaseRestoreView,
+    BaseUpdateView,
+)
 
 
-class SubscriptionViewSet:
+class _SubscriptionConfig:
     queryset = Subscription.objects.all()
     serializer_class = SubscriptionSerializer
     filterset_class = SubscriptionFilter
@@ -42,3 +50,27 @@ class SubscriptionViewSet:
             Tenant.objects.filter(id=instance.tenant_id).update(is_active=False, deleted_at=now, updated_at=now)
         elif status == TrafficStatus.GREEN:
             Tenant.objects.filter(id=instance.tenant_id).update(is_active=True, deleted_at=None, updated_at=now)
+
+
+class SubscriptionListView(_SubscriptionConfig, BaseListView):
+    pass
+
+
+class SubscriptionDetailView(_SubscriptionConfig, BaseDetailView):
+    pass
+
+
+class SubscriptionCreateView(_SubscriptionConfig, BaseCreateView):
+    pass
+
+
+class SubscriptionUpdateView(_SubscriptionConfig, BaseUpdateView):
+    pass
+
+
+class SubscriptionDeleteView(_SubscriptionConfig, BaseDeleteView):
+    pass
+
+
+class SubscriptionRestoreView(_SubscriptionConfig, BaseRestoreView):
+    pass

@@ -11,9 +11,17 @@ from mod.usr.per.services import (
     update_person_with_user,
 )
 from mod.usr.usr.services import with_connected_annotation
+from utl.views import (
+    BaseCreateView,
+    BaseDeleteView,
+    BaseDetailView,
+    BaseListView,
+    BaseRestoreView,
+    BaseUpdateView,
+)
 
 
-class PersonViewSet:
+class _PersonConfig:
     queryset = Person.objects.select_related("user")
     serializer_class = PersonSerializer
     filterset_class = PersonFilter
@@ -80,3 +88,27 @@ class PersonViewSet:
             pk,
         )
         return Response(self.get_serializer(obj).data)
+
+
+class PersonListView(_PersonConfig, BaseListView):
+    pass
+
+
+class PersonDetailView(_PersonConfig, BaseDetailView):
+    pass
+
+
+class PersonCreateView(_PersonConfig, BaseCreateView):
+    pass
+
+
+class PersonUpdateView(_PersonConfig, BaseUpdateView):
+    pass
+
+
+class PersonDeleteView(_PersonConfig, BaseDeleteView):
+    pass
+
+
+class PersonRestoreView(_PersonConfig, BaseRestoreView):
+    pass

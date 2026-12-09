@@ -11,7 +11,15 @@ from mod.fin.fxr.filters import ExchangeRateFilter
 from mod.fin.fxr.models import ExchangeRate
 from mod.fin.fxr.serializers import ExchangeRateSerializer
 from mod.fin.fxr.services import resolve_latest_exchange_rate
-from utl.views import CrudMixin
+from utl.views import (
+    BaseCreateView,
+    BaseDeleteView,
+    BaseDetailView,
+    BaseListView,
+    BaseRestoreView,
+    BaseUpdateView,
+    CrudMixin,
+)
 
 
 def _parse_uuid(value: str | None, name: str) -> str:
@@ -35,7 +43,7 @@ def _parse_at(value: str | None):
     raise ValidationError("at must be a valid ISO date or datetime")
 
 
-class ExchangeRateViewSet:
+class _ExchangeRateConfig:
     queryset = ExchangeRate.objects.all()
     serializer_class = ExchangeRateSerializer
     filterset_class = ExchangeRateFilter
@@ -68,7 +76,31 @@ class ExchangeRateViewSet:
     tenant_field = None
 
 
-class ExchangeRateLatestView(ExchangeRateViewSet, CrudMixin, GenericAPIView):
+class ExchangeRateListView(_ExchangeRateConfig, BaseListView):
+    pass
+
+
+class ExchangeRateDetailView(_ExchangeRateConfig, BaseDetailView):
+    pass
+
+
+class ExchangeRateCreateView(_ExchangeRateConfig, BaseCreateView):
+    pass
+
+
+class ExchangeRateUpdateView(_ExchangeRateConfig, BaseUpdateView):
+    pass
+
+
+class ExchangeRateDeleteView(_ExchangeRateConfig, BaseDeleteView):
+    pass
+
+
+class ExchangeRateRestoreView(_ExchangeRateConfig, BaseRestoreView):
+    pass
+
+
+class ExchangeRateLatestView(_ExchangeRateConfig, CrudMixin, GenericAPIView):
     """DRF GenericAPIView resolving the latest exchange rate for a currency pair."""
 
     action = "latest"

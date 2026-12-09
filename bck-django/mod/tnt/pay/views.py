@@ -6,9 +6,17 @@ from mod.tnt.pay.serializers import PaymentSerializer
 from mod.tnt.sub.models import Subscription
 from mod.tnt.tnt.models import Tenant
 from utl.choices import TrafficStatus
+from utl.views import (
+    BaseCreateView,
+    BaseDeleteView,
+    BaseDetailView,
+    BaseListView,
+    BaseRestoreView,
+    BaseUpdateView,
+)
 
 
-class PaymentViewSet:
+class _PaymentConfig:
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
     filterset_class = PaymentFilter
@@ -50,3 +58,27 @@ class PaymentViewSet:
             subscription = Subscription.objects.select_for_update().get(id=instance.subscription_id)
             Subscription.objects.filter(id=subscription.id).update(status=TrafficStatus.RED, updated_at=now)
             Tenant.objects.filter(id=subscription.tenant_id).update(is_active=False, deleted_at=now, updated_at=now)
+
+
+class PaymentListView(_PaymentConfig, BaseListView):
+    pass
+
+
+class PaymentDetailView(_PaymentConfig, BaseDetailView):
+    pass
+
+
+class PaymentCreateView(_PaymentConfig, BaseCreateView):
+    pass
+
+
+class PaymentUpdateView(_PaymentConfig, BaseUpdateView):
+    pass
+
+
+class PaymentDeleteView(_PaymentConfig, BaseDeleteView):
+    pass
+
+
+class PaymentRestoreView(_PaymentConfig, BaseRestoreView):
+    pass

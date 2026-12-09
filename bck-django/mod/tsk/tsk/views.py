@@ -2,9 +2,17 @@ from mod.tsk.tsk.filters import TaskFilter
 from mod.tsk.tsk.models import Task
 from mod.tsk.tsk.serializers import TaskSerializer
 from utl.refs import assert_user_in_tenant
+from utl.views import (
+    BaseCreateView,
+    BaseDeleteView,
+    BaseDetailView,
+    BaseListView,
+    BaseRestoreView,
+    BaseUpdateView,
+)
 
 
-class TaskViewSet:
+class _TaskConfig:
     queryset = Task.objects.all()
     serializer_class = TaskSerializer
     filterset_class = TaskFilter
@@ -49,3 +57,27 @@ class TaskViewSet:
                 user_id = instance.user_id
         if user_id and tenant_id:
             assert_user_in_tenant(user_id, tenant_id, "Task")
+
+
+class TaskListView(_TaskConfig, BaseListView):
+    pass
+
+
+class TaskDetailView(_TaskConfig, BaseDetailView):
+    pass
+
+
+class TaskCreateView(_TaskConfig, BaseCreateView):
+    pass
+
+
+class TaskUpdateView(_TaskConfig, BaseUpdateView):
+    pass
+
+
+class TaskDeleteView(_TaskConfig, BaseDeleteView):
+    pass
+
+
+class TaskRestoreView(_TaskConfig, BaseRestoreView):
+    pass
