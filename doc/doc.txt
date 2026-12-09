@@ -1,0 +1,113 @@
+src
+  mod/
+    tnt/*
+    usr/*
+    uth/*
+    tsk/
+      tsk/
+        tsk.service.ts
+        tsk.type.ts
+        tsk.form.tsx
+        tsk.detail.tsx
+        tsk.list.tsx
+        tsk.page.tsx
+
+  cor/
+    rtr/
+      base.tsx
+      admin.tsx
+      guard.tsx
+    ser/*
+  
+  shr/
+    cmp/
+      frm/* esto es componente de formulario como input
+      tbl/*
+      uix/*
+      lyt/
+        adm/
+          header.tsx
+          sidebar.tsx
+          main.tsx
+          page.tsx
+        bse/
+          header.tsx
+          main.tsx
+          page.tsx
+      utl/*
+        hks/* esto es hooks
+        ::::
+
+Nota:
+-----------------------------------------------------------------------------------
+para frm analizar como se hizo:
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\button.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\checkbox.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\date-input.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\file-input.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\form-actions.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\index.ts
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\input.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\radio.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\select-filter.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\select.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\switch.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\form\textarea.tsx
+
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\button.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\checkbox.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\date-input.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\field.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\file-input.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\form-actions.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\input.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\password-input.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\radio.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\select-filter.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\select.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\switch.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\frm\textarea.tsx
+
+-----------------------------------------------------------------------------------
+para tbl esto es tabla analizar como se hizo:
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\tbl\crud-action-buttons.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\tbl\crud-page.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\tbl\table-filter-popover.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\tbl\table-footer.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\tbl\table-header.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\tbl\table-tbody.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\tbl\table-thead.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\tbl\table.tsx
+
+alguna comonente de uix:
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\alert.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\badge.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\card.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\detail-field.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\detail-list.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\divider.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\header-actions.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\icon.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\link-row.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\link.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\loading.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\metadata-box.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\modal.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\pending-notice.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\status-badge.tsx
+C:\PROYECTO\DOC\CRUD\frt\src\shr\cmp\uix\tooltip.tsx
+
+
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\alert.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\badge.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\card.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\cargando.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\detail-field.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\header-actions.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\icon.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\index.ts
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\link.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\metadata-box.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\modal.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\status-badge.tsx
+C:\PROYECTO\LOGISTIC\CRUD_SAAS\frt\src\shared\components\uix\tooltip.tsx

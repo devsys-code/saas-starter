@@ -17,9 +17,8 @@ logs/
 *.log
 npm-debug.log*
 
-# Local junctions & docs
+# Local junctions
 .grok/
-doc/
 
 # OS & Editors
 .DS_Store
