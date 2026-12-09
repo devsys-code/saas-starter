@@ -7,7 +7,10 @@ import type { Payment } from './pay.type';
   template: `
     @if (row(); as item) {
       <dl class="grid grid-cols-2 gap-2 text-xs">
-        <dt>{{ i18n.t('pay.amount') }}</dt><dd>{{ item.amount }} {{ item.currency }}</dd>
+        <dt>{{ i18n.t('pay.amount') }}</dt><dd class="font-mono">{{ item.amount }}</dd>
+        <dt>{{ i18n.t('pay.currency') }}</dt><dd class="font-mono">{{ item.currency_id }}</dd>
+        <dt>{{ i18n.t('pay.exchangeRate') }}</dt><dd class="font-mono">{{ item.exchange_rate }}</dd>
+        <dt>{{ i18n.t('pay.baseAmount') }}</dt><dd class="font-mono">{{ item.base_amount }}</dd>
         <dt>{{ i18n.t('common.status') }}</dt><dd>{{ item.status }}</dd>
         <dt>{{ i18n.t('pay.paidAt') }}</dt><dd>{{ item.paid_at }}</dd>
         <dt>{{ i18n.t('pay.subscriptionId') }}</dt><dd class="font-mono">{{ item.subscription_id }}</dd>

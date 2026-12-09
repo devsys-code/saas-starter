@@ -13,7 +13,7 @@ def format_datetime(value: datetime) -> str:
         value = timezone.make_aware(value, timezone.utc)
     value = value.astimezone(tz=UTC())
     millis = value.microsecond // 1000
-    return value.strftime('%Y-%m-%dT%H:%M:%S.') + f'{millis:03d}Z'
+    return value.strftime("%Y-%m-%dT%H:%M:%S.") + f"{millis:03d}Z"
 
 
 def UTC():
@@ -28,7 +28,7 @@ def normalize(value):
     if isinstance(value, date):
         return value.isoformat()
     if isinstance(value, Decimal):
-        return f'{value.quantize(Decimal("0.01"))}'
+        return f"{value.quantize(Decimal('0.01'))}"
     if isinstance(value, UUID):
         return str(value)
     if isinstance(value, dict):
@@ -41,5 +41,5 @@ def normalize(value):
 class ApiJSONRenderer(JSONRenderer):
     def render(self, data, accepted_media_type=None, renderer_context=None):
         if data is None:
-            return b''
-        return json.dumps(normalize(data), ensure_ascii=False).encode('utf-8')
+            return b""
+        return json.dumps(normalize(data), ensure_ascii=False).encode("utf-8")

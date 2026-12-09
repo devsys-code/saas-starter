@@ -5,41 +5,49 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
-        ('usr', '0001_initial'),
+        ("usr", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='RefreshTokenFamilyRevoked',
+            name="RefreshTokenFamilyRevoked",
             fields=[
-                ('family_id', models.CharField(max_length=64, primary_key=True, serialize=False)),
-                ('family_expires_at', models.DateTimeField()),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
+                ("family_id", models.CharField(max_length=64, primary_key=True, serialize=False)),
+                ("family_expires_at", models.DateTimeField()),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
             ],
             options={
-                'db_table': 'refresh_token_family_revoked',
-                'indexes': [models.Index(fields=['family_expires_at'], name='refresh_tok_family__e882ae_idx')],
+                "db_table": "refresh_token_family_revoked",
+                "indexes": [models.Index(fields=["family_expires_at"], name="refresh_tok_family__e882ae_idx")],
             },
         ),
         migrations.CreateModel(
-            name='RefreshTokenRecord',
+            name="RefreshTokenRecord",
             fields=[
-                ('id', models.CharField(max_length=64, primary_key=True, serialize=False)),
-                ('family_id', models.CharField(max_length=64)),
-                ('claims', models.JSONField(blank=True, null=True)),
-                ('created_at', models.DateTimeField()),
-                ('expires_at', models.DateTimeField()),
-                ('family_expires_at', models.DateTimeField()),
-                ('used_at', models.DateTimeField(blank=True, null=True)),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='refresh_tokens', to='usr.user')),
+                ("id", models.CharField(max_length=64, primary_key=True, serialize=False)),
+                ("family_id", models.CharField(max_length=64)),
+                ("claims", models.JSONField(blank=True, null=True)),
+                ("created_at", models.DateTimeField()),
+                ("expires_at", models.DateTimeField()),
+                ("family_expires_at", models.DateTimeField()),
+                ("used_at", models.DateTimeField(blank=True, null=True)),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, related_name="refresh_tokens", to="usr.user"
+                    ),
+                ),
             ],
             options={
-                'db_table': 'refresh_token',
-                'indexes': [models.Index(fields=['family_id'], name='refresh_tok_family__6ba358_idx'), models.Index(fields=['user'], name='refresh_tok_user_id_79bd41_idx'), models.Index(fields=['family_expires_at'], name='refresh_tok_family__d6b693_idx')],
+                "db_table": "refresh_token",
+                "indexes": [
+                    models.Index(fields=["family_id"], name="refresh_tok_family__6ba358_idx"),
+                    models.Index(fields=["user"], name="refresh_tok_user_id_79bd41_idx"),
+                    models.Index(fields=["family_expires_at"], name="refresh_tok_family__d6b693_idx"),
+                ],
             },
         ),
     ]

@@ -1,6 +1,8 @@
 import {
+  ArrowLeftRight,
   Building2,
   CheckSquare,
+  Coins,
   CreditCard,
   FileSpreadsheet,
   ShieldCheck,
@@ -40,6 +42,13 @@ const NAV_GROUPS: NavGroup[] = [
         allowedRoles: APP_POLICY.tenantOnly,
       },
       { to: '/payments', labelKey: 'nav.payments', icon: CreditCard, allowedRoles: APP_POLICY.tenantOnly },
+      { to: '/currencies', labelKey: 'nav.currencies', icon: Coins, allowedRoles: APP_POLICY.read },
+      {
+        to: '/exchange-rates',
+        labelKey: 'nav.exchangeRates',
+        icon: ArrowLeftRight,
+        allowedRoles: APP_POLICY.read,
+      },
     ],
   },
   {

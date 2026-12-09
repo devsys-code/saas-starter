@@ -26,7 +26,7 @@ class ResetResponseSerializer(serializers.Serializer):
 
 class SeedEnabledMixin(GenericAPIView):
     def initial(self, request, *args, **kwargs):
-        if os.environ.get('ENABLE_SEED') != 'true':
+        if os.environ.get("ENABLE_SEED") != "true":
             raise NotFound()
         super().initial(request, *args, **kwargs)
 

@@ -16,6 +16,15 @@ export const getTaskColumns = (t: TranslateFn): ColumnDef<Task>[] => [
     csvAccessor: (row) => row.title,
   },
   {
+    key: 'price',
+    header: t('tsk.price'),
+    sortable: true,
+    align: 'right',
+    filter: { type: 'numberRange', minKey: 'price_min', maxKey: 'price_max' },
+    render: (row) => <span className="font-mono font-medium">{row.price}</span>,
+    csvAccessor: (row) => row.price,
+  },
+  {
     key: 'status',
     header: t('common.status'),
     sortable: true,

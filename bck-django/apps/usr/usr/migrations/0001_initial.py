@@ -8,31 +8,47 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
-        ('tnt', '0001_initial'),
+        ("tnt", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='User',
+            name="User",
             fields=[
-                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
-                ('is_active', models.BooleanField(default=True)),
-                ('created_at', models.DateTimeField(default=django.utils.timezone.now)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('deleted_at', models.DateTimeField(blank=True, null=True)),
-                ('email', models.CharField(max_length=150)),
-                ('password', models.CharField(max_length=255)),
-                ('role', models.CharField(choices=[('tenant', 'tenant'), ('admin', 'admin'), ('member', 'member'), ('viewer', 'viewer')], default='member', max_length=20)),
-                ('tenant', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='users', to='tnt.tenant')),
+                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ("is_active", models.BooleanField(default=True)),
+                ("created_at", models.DateTimeField(default=django.utils.timezone.now)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("deleted_at", models.DateTimeField(blank=True, null=True)),
+                ("email", models.CharField(max_length=150)),
+                ("password", models.CharField(max_length=255)),
+                (
+                    "role",
+                    models.CharField(
+                        choices=[("tenant", "tenant"), ("admin", "admin"), ("member", "member"), ("viewer", "viewer")],
+                        default="member",
+                        max_length=20,
+                    ),
+                ),
+                (
+                    "tenant",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, related_name="users", to="tnt.tenant"
+                    ),
+                ),
             ],
             options={
-                'db_table': 'user',
-                'indexes': [models.Index(fields=['tenant', 'is_active', 'created_at', 'deleted_at'], name='user_tenant__110ea6_idx'), models.Index(fields=['email'], name='user_email_7bbb4c_idx')],
-                'constraints': [models.UniqueConstraint(fields=('tenant', 'email'), name='user_tenant_id_email_key')],
+                "db_table": "user",
+                "indexes": [
+                    models.Index(
+                        fields=["tenant", "is_active", "created_at", "deleted_at"], name="user_tenant__110ea6_idx"
+                    ),
+                    models.Index(fields=["email"], name="user_email_7bbb4c_idx"),
+                ],
+                "constraints": [models.UniqueConstraint(fields=("tenant", "email"), name="user_tenant_id_email_key")],
             },
         ),
     ]

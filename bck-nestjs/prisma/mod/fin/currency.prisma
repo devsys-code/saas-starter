@@ -1,0 +1,21 @@
+model Currency {
+  id                  String         @id @default(uuid()) @db.Uuid
+  code                String         @unique @db.VarChar(10)
+  name                String         @db.VarChar(80)
+  symbol              String         @db.VarChar(10)
+  decimals            Int            @default(2)
+  is_base             Boolean        @default(false)
+  allows_subscription Boolean        @default(true)
+  is_active           Boolean        @default(true)
+  created_at          DateTime       @default(now()) @db.Timestamptz()
+  updated_at          DateTime       @updatedAt @db.Timestamptz()
+  deleted_at          DateTime?      @db.Timestamptz()
+  rates_from          ExchangeRate[] @relation("FromCurrency")
+  rates_to            ExchangeRate[] @relation("ToCurrency")
+  ref_tenants         Tenant[]       @relation("TenantReferenceCurrency")
+  tenants             Tenant[]       @relation("TenantCurrency")
+  subscriptions       Subscription[]
+  payments            Payment[]
+
+  @@map("currency")
+}

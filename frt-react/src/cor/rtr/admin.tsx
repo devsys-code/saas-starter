@@ -25,6 +25,12 @@ const PersonPage = lazy(() =>
 const TaskPage = lazy(() =>
   import('../../mod/tsk/tsk/tsk.page.tsx').then((m) => ({ default: m.TaskPage })),
 );
+const CurrencyPage = lazy(() =>
+  import('../../mod/fin/cur/cur.page.tsx').then((m) => ({ default: m.CurrencyPage })),
+);
+const ExchangeRatePage = lazy(() =>
+  import('../../mod/fin/fxr/fxr.page.tsx').then((m) => ({ default: m.ExchangeRatePage })),
+);
 
 const withSuspense = (node: ReactNode) => (
   <Suspense fallback={<PageLoading />}>{node}</Suspense>
@@ -57,6 +63,8 @@ export const adminRoutes: RouteObject[] = [
           { path: '/users', element: withSuspense(<UserPage />) },
           { path: '/people', element: withSuspense(<PersonPage />) },
           { path: '/tasks', element: withSuspense(<TaskPage />) },
+          { path: '/currencies', element: withSuspense(<CurrencyPage />) },
+          { path: '/exchange-rates', element: withSuspense(<ExchangeRatePage />) },
           { path: '/profile', element: <ProfilePage /> },
           { path: '*', element: <RoleHomeRedirect /> },
         ],

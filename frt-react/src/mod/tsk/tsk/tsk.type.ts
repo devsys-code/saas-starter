@@ -7,6 +7,7 @@ export interface Task {
   user_id: string | null;
   title: string;
   description: string | null;
+  price: string | number;
   status: TrafficStatus;
   due_date: string | null;
   is_active: boolean;
@@ -20,6 +21,7 @@ export interface CreateTaskDto {
   user_id?: string | null;
   title: string;
   description?: string | null;
+  price?: number;
   status?: TrafficStatus;
   due_date?: string | null;
 }
@@ -36,6 +38,8 @@ export interface FilterTaskDto extends BaseFilterParams {
   description_ends?: string;
   description_contains?: string;
   status?: TrafficStatus;
+  price_min?: number;
+  price_max?: number;
   due_date?: string;
   due_date_from?: string;
   due_date_to?: string;

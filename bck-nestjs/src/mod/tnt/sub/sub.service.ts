@@ -3,7 +3,12 @@ import type { Subscription } from '../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { BaseCrudService } from '../../../utl/crud.service.js';
 import type { PaginationQueryDto } from '../../../utl/table.util.js';
-import { mapSubscriptionDates, syncTenantBySubscription } from './sub.util.js';
+import { validateSubscriptionCurrency } from '../../fin/cur/cur.util.js';
+import {
+  mapSubscriptionDates,
+  prepareSubscriptionCreate,
+  syncTenantBySubscription,
+} from './sub.util.js';
 import {
   CreateSubscriptionDto,
   FilterSubscriptionDto,
@@ -21,13 +26,29 @@ export class SubService extends BaseCrudService<
       modelName: 'subscription',
       prisma,
       delegate: prisma.subscription,
-      idFields: ['tenant_id'],
+      idFields: ['tenant_id', 'currency_id'],
       stringFields: ['plan_name'],
+      numberFields: ['amount'],
       exactFields: ['status'],
       dateFields: ['start_date', 'end_date'],
-      orderFields: ['id', 'tenant_id', 'plan_name', 'status', 'start_date', 'end_date', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
-      transformCreate: mapSubscriptionDates,
+      orderFields: [
+        'id',
+        'tenant_id',
+        'currency_id',
+        'plan_name',
+        'amount',
+        'status',
+        'start_date',
+        'end_date',
+        'is_active',
+        'created_at',
+        'updated_at',
+        'deleted_at',
+      ],
+      transformCreate: (raw) => prepareSubscriptionCreate(prisma, raw),
       transformUpdate: mapSubscriptionDates,
+      validateWrite: (data) =>
+        validateSubscriptionCurrency(prisma, data.currency_id as string | undefined),
       afterWrite: syncTenantBySubscription,
     });
   }

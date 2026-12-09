@@ -2,6 +2,6 @@ from django.apps import AppConfig
 
 
 class SubConfig(AppConfig):
-    default_auto_field = 'django.db.models.BigAutoField'
-    name = 'apps.tnt.sub'
-    label = 'sub'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.tnt.sub"
+    label = "sub"

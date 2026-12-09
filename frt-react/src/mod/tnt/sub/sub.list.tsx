@@ -28,6 +28,26 @@ export const getSubscriptionColumns = (t: TranslateFn): ColumnDef<Subscription>[
     csvAccessor: (row) => row.tenant_id,
   },
   {
+    key: 'currency_id',
+    header: t('sub.currency'),
+    sortable: true,
+    render: (row) => (
+      <span className="font-mono text-[11px] text-muted-foreground" title={row.currency_id}>
+        {shortUuid(row.currency_id)}
+      </span>
+    ),
+    csvAccessor: (row) => row.currency_id,
+  },
+  {
+    key: 'amount',
+    header: t('sub.amount'),
+    sortable: true,
+    align: 'right',
+    filter: { type: 'numberRange', minKey: 'amount_min', maxKey: 'amount_max' },
+    render: (row) => <span className="font-mono font-medium">{row.amount}</span>,
+    csvAccessor: (row) => row.amount,
+  },
+  {
     key: 'status',
     header: t('common.status'),
     sortable: true,

@@ -1,8 +1,10 @@
 model Payment {
   id              String        @id @default(uuid()) @db.Uuid
   subscription_id String        @db.Uuid
+  currency_id     String        @db.Uuid
   amount          Decimal       @db.Decimal(10, 2)
-  currency        String        @default("USD") @db.VarChar(10)
+  exchange_rate   Decimal       @default(1) @db.Decimal(18, 6)
+  base_amount     Decimal       @db.Decimal(10, 2)
   status          TrafficStatus @default(green)
   paid_at         DateTime?     @db.Timestamptz()
   is_active       Boolean       @default(true)
@@ -10,7 +12,9 @@ model Payment {
   updated_at      DateTime      @updatedAt @db.Timestamptz()
   deleted_at      DateTime?     @db.Timestamptz()
   subscription    Subscription  @relation(fields: [subscription_id], references: [id], onDelete: Cascade)
+  currency        Currency      @relation(fields: [currency_id], references: [id], onDelete: Restrict)
 
   @@index([subscription_id])
+  @@index([currency_id])
   @@map("payment")
 }

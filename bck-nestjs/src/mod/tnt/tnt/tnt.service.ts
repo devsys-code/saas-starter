@@ -8,6 +8,7 @@ import {
   FilterTenantDto,
   UpdateTenantDto,
 } from './tenant.dto.js';
+import { prepareTenantCreate, validateTenantCurrencies } from './tnt.util.js';
 
 @Injectable()
 export class TntService extends BaseCrudService<Tenant, FilterTenantDto> {
@@ -16,8 +17,24 @@ export class TntService extends BaseCrudService<Tenant, FilterTenantDto> {
       entityName: 'Tenant',
       delegate: prisma.tenant,
       stringFields: ['name'],
-      exactFields: ['slug'],
-      orderFields: ['id', 'name', 'slug', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
+      idFields: ['reference_currency_id', 'currency_id'],
+      exactFields: ['slug', 'country_code'],
+      orderFields: [
+        'id',
+        'name',
+        'slug',
+        'country_code',
+        'is_active',
+        'created_at',
+        'updated_at',
+        'deleted_at',
+      ],
+      transformCreate: (raw) => prepareTenantCreate(prisma, raw),
+      transformUpdate: (raw) =>
+        typeof raw.country_code === 'string'
+          ? { ...raw, country_code: raw.country_code.trim().toUpperCase() }
+          : raw,
+      validateWrite: (data) => validateTenantCurrencies(prisma, data),
     });
   }
 

@@ -4,6 +4,8 @@ import { authGuard, guestGuard, roleGuard } from './cor/rtr/guards';
 import { AuthService } from './cor/ser/auth.service';
 import { APP_POLICY } from './cor/ser/models';
 import { Shell } from './shr/cmp/shell';
+import { CurrencyPage } from './mod/fin/cur/cur.page';
+import { ExchangeRatePage } from './mod/fin/fxr/fxr.page';
 import { PaymentPage } from './mod/tnt/pay/pay.page';
 import { SubscriptionPage } from './mod/tnt/sub/sub.page';
 import { TenantPage } from './mod/tnt/tnt/tnt.page';
@@ -45,6 +47,8 @@ export const routes: Routes = [
       { path: 'users', component: UserPage },
       { path: 'people', component: PersonPage },
       { path: 'tasks', component: TaskPage },
+      { path: 'currencies', component: CurrencyPage },
+      { path: 'exchange-rates', component: ExchangeRatePage },
       { path: 'profile', component: ProfilePage },
       { path: '**', component: HomeRedirect },
     ],

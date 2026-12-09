@@ -4,7 +4,6 @@ import {
   IsDateString,
   IsEnum,
   IsNumber,
-  IsString,
   Min,
   ValidateIf,
 } from 'class-validator';
@@ -17,11 +16,20 @@ export class CreatePaymentDto extends BaseDto {
   @DtoField({ type: 'uuid' })
   subscription_id: string;
 
-  @DtoField({ type: 'number', min: 0, example: 29.99 })
+  @DtoField({ type: 'uuid', optional: true })
+  currency_id?: string;
+
+  @DtoField({ type: 'number', min: 0, decimals: 2, example: 29.99 })
   amount: number;
 
-  @DtoField({ type: 'string', max: 10, optional: true, example: 'USD', default: 'USD' })
-  currency?: string;
+  @DtoField({
+    type: 'number',
+    min: 0.000001,
+    decimals: 6,
+    optional: true,
+    example: 1.08,
+  })
+  exchange_rate?: number;
 
   @DtoField({
     type: 'enum',
@@ -46,6 +54,9 @@ export class FilterPaymentDto extends BaseFilter {
   @UuidListFilter()
   subscription_id?: string[];
 
+  @UuidListFilter()
+  currency_id?: string[];
+
   @ApiPropertyOptional()
   @ValidateIf((_, value) => value !== undefined)
   @Type(() => Number)
@@ -62,18 +73,17 @@ export class FilterPaymentDto extends BaseFilter {
 
   @ApiPropertyOptional()
   @ValidateIf((_, value) => value !== undefined)
-  @IsString()
-  currency_starts?: string;
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  base_amount_min?: number;
 
   @ApiPropertyOptional()
   @ValidateIf((_, value) => value !== undefined)
-  @IsString()
-  currency_ends?: string;
-
-  @ApiPropertyOptional()
-  @ValidateIf((_, value) => value !== undefined)
-  @IsString()
-  currency_contains?: string;
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  base_amount_max?: number;
 
   @ApiPropertyOptional({ enum: TrafficStatus })
   @ValidateIf((_, value) => value !== undefined)

@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useI18n } from '../../../cor/i18n/i18n.context.tsx';
 import type { TrafficStatus } from '../../../cor/ser/auth.ts';
 import { DateInput } from '../../../shr/cmp/frm/date-input.tsx';
@@ -8,6 +8,8 @@ import { Select } from '../../../shr/cmp/frm/select.tsx';
 import { SelectFilter } from '../../../shr/cmp/frm/select-filter.tsx';
 import { Textarea } from '../../../shr/cmp/frm/textarea.tsx';
 import { fromDateInputValue, toDateInputValue } from '../../../shr/utl/format.utl.ts';
+import { currencyService } from '../../fin/cur/cur.service.ts';
+import { exchangeRateService } from '../../fin/fxr/fxr.service.ts';
 import { tenantService } from '../../tnt/tnt/tnt.service.ts';
 import type { Tenant } from '../../tnt/tnt/tnt.type.ts';
 import { userService } from '../../usr/usr/usr.service.ts';
@@ -38,10 +40,43 @@ export const TaskForm = ({
   const [userId, setUserId] = useState<string | null>(initialData?.user_id ?? null);
   const [title, setTitle] = useState(initialData?.title ?? '');
   const [description, setDescription] = useState(initialData?.description ?? '');
+  const [price, setPrice] = useState(
+    initialData !== null ? String(initialData.price) : '0',
+  );
+  const [localInfo, setLocalInfo] = useState<{ symbol: string; rate: number } | null>(null);
   const [status, setStatus] = useState<TrafficStatus>(initialData?.status ?? 'yellow');
   const [dueDate, setDueDate] = useState(() => toDateInputValue(initialData?.due_date));
   const [tenantError, setTenantError] = useState<string | undefined>();
-  const effectiveTenantId = initialData?.tenant_id ?? tenantId;
+  const effectiveTenantId = initialData?.tenant_id ?? tenantId ?? authUser?.tenant_id ?? null;
+
+  useEffect(() => {
+    if (!isTenantRole || !effectiveTenantId) return;
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const tenant = await tenantService.detail(effectiveTenantId, true, controller.signal);
+        if (tenant.reference_currency_id === tenant.currency_id) {
+          setLocalInfo(null);
+          return;
+        }
+        const [fx, localCur] = await Promise.all([
+          exchangeRateService.latest(
+            tenant.reference_currency_id,
+            tenant.currency_id,
+            undefined,
+            controller.signal,
+          ),
+          currencyService.detail(tenant.currency_id, true, controller.signal),
+        ]);
+        setLocalInfo({ symbol: localCur.symbol, rate: Number(fx.rate) });
+      } catch {
+        setLocalInfo(null);
+      }
+    })();
+    return () => controller.abort();
+  }, [isTenantRole, effectiveTenantId]);
+
+  const activeLocalInfo = isTenantRole && effectiveTenantId ? localInfo : null;
   const fetchTenantUsers = useCallback(
     (params: Record<string, unknown>, signal?: AbortSignal) =>
       userService.list(
@@ -61,12 +96,14 @@ export const TaskForm = ({
 
     const trimmedDesc = description.trim();
     const parsedDue = fromDateInputValue(dueDate);
+    const parsedPrice = Number(price || '0');
 
     if (initialData) {
       const payload: UpdateTaskDto = {
         user_id: userId,
         title: title.trim(),
         description: trimmedDesc ? trimmedDesc : null,
+        price: parsedPrice,
         status,
         due_date: parsedDue,
       };
@@ -76,6 +113,7 @@ export const TaskForm = ({
         user_id: userId,
         title: title.trim(),
         description: trimmedDesc ? trimmedDesc : null,
+        price: parsedPrice,
         status,
         due_date: parsedDue,
       };
@@ -139,7 +177,17 @@ export const TaskForm = ({
         clearable
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Input
+          label={t('tsk.price')}
+          type="number"
+          min={0}
+          step="0.01"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          placeholder="0.00"
+        />
+
         <Select
           label={t('common.status')}
           value={status}
@@ -158,6 +206,15 @@ export const TaskForm = ({
           clearable
         />
       </div>
+
+      {activeLocalInfo ? (
+        <p className="text-[11px] text-muted-foreground">
+          {t('tsk.localEquivalent')}:{' '}
+          <span className="font-mono font-semibold">
+            {activeLocalInfo.symbol} {(Number(price || '0') * activeLocalInfo.rate).toFixed(2)}
+          </span>
+        </p>
+      ) : null}
 
       <FormActions onCancel={onCancel} isSubmitting={isSubmitting} />
     </form>

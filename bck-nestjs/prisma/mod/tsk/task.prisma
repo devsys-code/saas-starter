@@ -4,6 +4,7 @@ model Task {
   user_id     String?       @db.Uuid
   title       String        @db.VarChar(150)
   description String?       @db.Text
+  price       Decimal       @default(0) @db.Decimal(10, 2)
   status      TrafficStatus @default(yellow)
   due_date    DateTime?     @db.Timestamptz()
   is_active   Boolean       @default(true)

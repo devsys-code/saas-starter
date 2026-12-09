@@ -43,21 +43,99 @@ export class SedService {
 
     const passwordHash = await this.passwordHasher.hash(DEFAULT_PASSWORD);
     const now = new Date();
+    const twoDaysAgo = new Date(now.getTime() - 2 * 86_400_000);
     const sampleEmails: string[] = [];
 
     await this.prisma.$transaction(async (tx) => {
+      const usd = await tx.currency.create({
+        data: {
+          code: 'USD',
+          name: 'US Dollar',
+          symbol: '$',
+          decimals: 2,
+          is_base: true,
+          allows_subscription: true,
+        },
+      });
+      const eur = await tx.currency.create({
+        data: {
+          code: 'EUR',
+          name: 'Euro',
+          symbol: '€',
+          decimals: 2,
+          is_base: false,
+          allows_subscription: true,
+        },
+      });
+      const ves = await tx.currency.create({
+        data: {
+          code: 'VES',
+          name: 'Bolívar',
+          symbol: 'Bs.',
+          decimals: 2,
+          is_base: false,
+          allows_subscription: false,
+        },
+      });
+
+      await tx.exchangeRate.createMany({
+        data: [
+          {
+            from_currency_id: usd.id,
+            to_currency_id: ves.id,
+            rate: 50.0,
+            effective_at: twoDaysAgo,
+            source: 'BCV',
+          },
+          {
+            from_currency_id: usd.id,
+            to_currency_id: ves.id,
+            rate: 52.0,
+            effective_at: now,
+            source: 'BCV',
+          },
+          {
+            from_currency_id: eur.id,
+            to_currency_id: usd.id,
+            rate: 1.08,
+            effective_at: now,
+            source: 'Stripe',
+          },
+          {
+            from_currency_id: eur.id,
+            to_currency_id: ves.id,
+            rate: 56.16,
+            effective_at: now,
+            source: 'BCV',
+          },
+        ],
+      });
+
+      const tenantProfiles = [
+        { country_code: 'US', ref: usd.id, cur: usd.id, payRate: 1 },
+        { country_code: 'VE', ref: usd.id, cur: ves.id, payRate: 1 },
+        { country_code: 'ES', ref: eur.id, cur: eur.id, payRate: 1.08 },
+      ] as const;
+
       for (let t = 1; t <= TENANT_COUNT; t++) {
+        const profile = tenantProfiles[t - 1];
         const tenant = await tx.tenant.create({
           data: {
             name: `Tenant ${t}`,
             slug: `tenant-${t}`,
+            country_code: profile.country_code,
+            reference_currency_id: profile.ref,
+            currency_id: profile.cur,
           },
         });
 
+        const planAmount = t === 1 ? 49.99 : 19.99;
         const subscription = await tx.subscription.create({
           data: {
             tenant_id: tenant.id,
+            currency_id: profile.ref,
             plan_name: t === 1 ? 'pro' : 'basic',
+            amount: planAmount,
             status: TrafficStatus.green,
             start_date: now,
           },
@@ -66,8 +144,10 @@ export class SedService {
         await tx.payment.create({
           data: {
             subscription_id: subscription.id,
-            amount: t === 1 ? 49.99 : 19.99,
-            currency: 'USD',
+            currency_id: profile.ref,
+            amount: planAmount,
+            exchange_rate: profile.payRate,
+            base_amount: Number((planAmount * profile.payRate).toFixed(2)),
             status: TrafficStatus.green,
             paid_at: now,
           },
@@ -114,6 +194,7 @@ export class SedService {
             user_id: createdUsers[k % createdUsers.length].id,
             title: `Tarea ${k + 1} - Tenant ${t}`,
             description: `Descripción de prueba para la tarea ${k + 1}`,
+            price: Number((((k % 10) + 1) * 10).toFixed(2)),
             status: STATUSES[k % STATUSES.length],
             due_date: new Date(now.getTime() + (k % 30) * 86_400_000),
           })),
@@ -145,6 +226,8 @@ export class SedService {
       await tx.payment.deleteMany();
       await tx.subscription.deleteMany();
       await tx.tenant.deleteMany();
+      await tx.exchangeRate.deleteMany();
+      await tx.currency.deleteMany();
     }, SEED_TX_OPTIONS);
 
     return { message: 'Database reset completed' };

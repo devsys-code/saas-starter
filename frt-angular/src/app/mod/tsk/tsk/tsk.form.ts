@@ -1,11 +1,13 @@
-import { Component, inject, input, linkedSignal, signal } from '@angular/core';
-import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import { form, FormField, maxLength, min, required, submit } from '@angular/forms/signals';
 import { I18nService } from '../../../cor/i18n/i18n.service';
 import { AuthService } from '../../../cor/ser/auth.service';
 import type { TrafficStatus } from '../../../cor/ser/models';
 import { FormActions } from '../../../shr/cmp/frm/form-actions';
 import { SelectFilter } from '../../../shr/cmp/frm/select-filter';
 import { fromDateInputValue, toDateInputValue } from '../../../shr/utl/format.utl';
+import { CurrencyService } from '../../fin/cur/cur.service';
+import { ExchangeRateService } from '../../fin/fxr/fxr.service';
 import { TenantService } from '../../tnt/tnt/tnt.service';
 import type { Tenant } from '../../tnt/tnt/tnt.type';
 import { UserService } from '../../usr/usr/usr.service';
@@ -72,7 +74,20 @@ import type { Task, TaskWrite } from './tsk.type';
         (valueChange)="onUserChange($event)"
       />
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="space-y-1">
+          <label for="tsk-price" class="block text-[11px] font-medium text-muted-foreground">
+            {{ i18n.t('tsk.price') }}
+          </label>
+          <input
+            id="tsk-price"
+            type="number"
+            step="0.01"
+            [formField]="taskForm.price"
+            class="h-[25px] w-full rounded border border-input bg-surface px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </div>
+
         <div class="space-y-1">
           <label for="tsk-status" class="block text-[11px] font-medium text-muted-foreground">
             {{ i18n.t('common.status') }}
@@ -101,6 +116,12 @@ import type { Task, TaskWrite } from './tsk.type';
         </div>
       </div>
 
+      @if (localEquivalent(); as eq) {
+        <p class="text-[11px] text-muted-foreground">
+          {{ i18n.t('tsk.localEquivalent') }}: <span class="font-mono font-semibold">{{ eq }}</span>
+        </p>
+      }
+
       <app-form-actions [isSubmitting]="isSubmitting()" (cancelled)="cancel()()" />
     </form>
   `,
@@ -109,6 +130,8 @@ export class TaskForm {
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthService);
   private readonly tenantService = inject(TenantService);
+  private readonly currencyService = inject(CurrencyService);
+  private readonly fxService = inject(ExchangeRateService);
   private readonly userService = inject(UserService);
 
   readonly row = input<Task | null>(null);
@@ -119,12 +142,14 @@ export class TaskForm {
   protected readonly tenantError = signal<string | undefined>(undefined);
   protected readonly tenantId = linkedSignal(() => this.row()?.tenant_id ?? null);
   protected readonly userId = linkedSignal(() => this.row()?.user_id ?? null);
+  private readonly localInfo = signal<{ symbol: string; rate: number } | null>(null);
 
   private readonly model = linkedSignal(() => {
     const row = this.row();
     return {
       title: row?.title ?? '',
       description: row?.description ?? '',
+      price: Number(row?.price ?? 0),
       status: (row?.status ?? 'yellow') as TrafficStatus,
       due_date: toDateInputValue(row?.due_date),
     };
@@ -134,7 +159,44 @@ export class TaskForm {
     required(path.title);
     maxLength(path.title, 150);
     maxLength(path.description, 2000);
+    min(path.price, 0);
   });
+
+  protected readonly localEquivalent = computed(() => {
+    const info = this.localInfo();
+    if (!info) return null;
+    const total = (Number(this.model().price || 0) * info.rate).toFixed(2);
+    return `${info.symbol} ${total}`;
+  });
+
+  constructor() {
+    effect(() => {
+      const isTenantRole = this.auth.user()?.role === 'tenant';
+      const tId = this.row()?.tenant_id ?? this.tenantId() ?? this.auth.user()?.tenant_id;
+      if (!isTenantRole || !tId) {
+        this.localInfo.set(null);
+        return;
+      }
+      this.tenantService.detail(tId, true).subscribe({
+        next: (tenant) => {
+          if (tenant.reference_currency_id === tenant.currency_id) {
+            this.localInfo.set(null);
+            return;
+          }
+          this.fxService.latest(tenant.reference_currency_id, tenant.currency_id).subscribe({
+            next: (fx) => {
+              this.currencyService.detail(tenant.currency_id, true).subscribe({
+                next: (cur) => this.localInfo.set({ symbol: cur.symbol, rate: Number(fx.rate) }),
+                error: () => this.localInfo.set(null),
+              });
+            },
+            error: () => this.localInfo.set(null),
+          });
+        },
+        error: () => this.localInfo.set(null),
+      });
+    });
+  }
 
   protected readonly fetchTenants = (params: Record<string, string>) =>
     this.tenantService.list(params);
@@ -176,6 +238,7 @@ export class TaskForm {
         user_id: this.userId(),
         title: value.title.trim(),
         description: trimmedDesc ? trimmedDesc : null,
+        price: Number(value.price || 0),
         status: value.status,
         due_date: fromDateInputValue(value.due_date),
       };

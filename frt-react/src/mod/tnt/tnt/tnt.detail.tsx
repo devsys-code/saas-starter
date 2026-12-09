@@ -11,6 +11,9 @@ export const TenantDetail = ({ tenant }: { tenant: Tenant }) => {
       <DetailList>
         <DetailField label={t('tnt.name')} value={tenant.name} />
         <DetailField label={t('tnt.slug')} value={tenant.slug} mono />
+        <DetailField label={t('tnt.countryCode')} value={tenant.country_code} mono />
+        <DetailField label={t('tnt.referenceCurrency')} value={tenant.reference_currency_id} mono />
+        <DetailField label={t('tnt.currency')} value={tenant.currency_id} mono />
       </DetailList>
       <MetadataBox record={tenant} />
     </div>

@@ -31,6 +31,8 @@ const NAV_GROUPS: NavGroup[] = [
         allowedRoles: APP_POLICY.tenantOnly,
       },
       { to: '/payments', labelKey: 'nav.payments', icon: 'credit-card', allowedRoles: APP_POLICY.tenantOnly },
+      { to: '/currencies', labelKey: 'nav.currencies', icon: 'layers', allowedRoles: APP_POLICY.read },
+      { to: '/exchange-rates', labelKey: 'nav.exchangeRates', icon: 'credit-card', allowedRoles: APP_POLICY.read },
     ],
   },
   {

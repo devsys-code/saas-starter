@@ -1,5 +1,13 @@
 import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { IsDateString, IsEnum, IsString, ValidateIf } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsDateString,
+  IsEnum,
+  IsNumber,
+  IsString,
+  Min,
+  ValidateIf,
+} from 'class-validator';
 import { TrafficStatus } from '../../../../generated/prisma/enums.js';
 import { BaseDto, DtoField } from '../../../utl/base.dto.js';
 import { BaseFilter } from '../../../utl/base.filter.js';
@@ -9,8 +17,14 @@ export class CreateSubscriptionDto extends BaseDto {
   @DtoField({ type: 'uuid' })
   tenant_id: string;
 
+  @DtoField({ type: 'uuid', optional: true })
+  currency_id?: string;
+
   @DtoField({ type: 'string', max: 50, example: 'pro' })
   plan_name: string;
+
+  @DtoField({ type: 'number', min: 0, decimals: 2, optional: true, default: 0, example: 29.99 })
+  amount?: number;
 
   @DtoField({
     type: 'enum',
@@ -38,6 +52,9 @@ export class FilterSubscriptionDto extends BaseFilter {
   @UuidListFilter()
   tenant_id?: string[];
 
+  @UuidListFilter()
+  currency_id?: string[];
+
   @ApiPropertyOptional()
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
@@ -52,6 +69,20 @@ export class FilterSubscriptionDto extends BaseFilter {
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
   plan_name_contains?: string;
+
+  @ApiPropertyOptional()
+  @ValidateIf((_, value) => value !== undefined)
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  amount_min?: number;
+
+  @ApiPropertyOptional()
+  @ValidateIf((_, value) => value !== undefined)
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  amount_max?: number;
 
   @ApiPropertyOptional({ enum: TrafficStatus })
   @ValidateIf((_, value) => value !== undefined)

@@ -12,6 +12,8 @@ export const SubscriptionDetail = ({ subscription }: { subscription: Subscriptio
     <div>
       <DetailList>
         <DetailField label={t('sub.plan')} value={subscription.plan_name} />
+        <DetailField label={t('sub.amount')} value={subscription.amount} mono />
+        <DetailField label={t('sub.currency')} value={subscription.currency_id} mono />
         <DetailField
           label={t('common.status')}
           value={<TrafficStatusBadge status={subscription.status} />}

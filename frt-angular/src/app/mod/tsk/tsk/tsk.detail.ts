@@ -15,6 +15,7 @@ import type { Task } from './tsk.type';
       <div>
         <app-detail-list>
           <app-detail-field [label]="i18n.t('tsk.titleCol')" [value]="task.title" [fullWidth]="true" />
+          <app-detail-field [label]="i18n.t('tsk.price')" [value]="task.price" [mono]="true" />
           <app-detail-field [label]="i18n.t('common.status')" [hasCustomContent]="true">
             <app-traffic-status-badge [status]="task.status" />
           </app-detail-field>

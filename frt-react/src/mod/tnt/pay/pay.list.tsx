@@ -1,12 +1,7 @@
 import type { TranslationKey } from '../../../cor/i18n/translations.ts';
 import type { ColumnDef } from '../../../shr/cmp/tbl/table.tsx';
 import { TrafficStatusBadge } from '../../../shr/cmp/uix/status-badge.tsx';
-import {
-  formatCurrency,
-  formatDateOnly,
-  formatIsoDate,
-  shortUuid,
-} from '../../../shr/utl/format.utl.ts';
+import { formatDateOnly, formatIsoDate, shortUuid } from '../../../shr/utl/format.utl.ts';
 import type { Payment } from './pay.type.ts';
 
 type TranslateFn = (key: TranslationKey, vars?: Record<string, string | number>) => string;
@@ -18,16 +13,36 @@ export const getPaymentColumns = (t: TranslateFn): ColumnDef<Payment>[] => [
     sortable: true,
     align: 'right',
     filter: { type: 'numberRange', minKey: 'amount_min', maxKey: 'amount_max' },
-    render: (row) => <span className="font-medium">{formatCurrency(row.amount, row.currency)}</span>,
+    render: (row) => <span className="font-mono font-medium">{row.amount}</span>,
     csvAccessor: (row) => row.amount,
   },
   {
-    key: 'currency',
+    key: 'exchange_rate',
+    header: t('pay.exchangeRate'),
+    sortable: true,
+    render: (row) => <span className="font-mono text-muted-foreground">{row.exchange_rate}</span>,
+    csvAccessor: (row) => row.exchange_rate,
+  },
+  {
+    key: 'base_amount',
+    header: t('pay.baseAmount'),
+    sortable: true,
+    align: 'right',
+    filter: { type: 'numberRange', minKey: 'base_amount_min', maxKey: 'base_amount_max' },
+    render: (row) => <span className="font-mono font-semibold">{row.base_amount}</span>,
+    csvAccessor: (row) => row.base_amount,
+  },
+  {
+    key: 'currency_id',
     header: t('pay.currency'),
     sortable: true,
-    filter: { type: 'text', keyPrefix: 'currency', placeholder: 'USD, EUR...' },
-    render: (row) => <span>{row.currency}</span>,
-    csvAccessor: (row) => row.currency,
+    filter: { type: 'exact', key: 'currency_id', placeholder: t('filter.exactPlaceholder') },
+    render: (row) => (
+      <span className="font-mono text-[11px] text-muted-foreground" title={row.currency_id}>
+        {shortUuid(row.currency_id)}
+      </span>
+    ),
+    csvAccessor: (row) => row.currency_id,
   },
   {
     key: 'subscription_id',

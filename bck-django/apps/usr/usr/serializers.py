@@ -14,19 +14,19 @@ class UserSerializer(StrictModelSerializer):
     class Meta:
         model = User
         fields = [
-            'id',
-            'tenant_id',
-            'email',
-            'password',
-            'role',
-            'is_active',
-            'created_at',
-            'updated_at',
-            'deleted_at',
+            "id",
+            "tenant_id",
+            "email",
+            "password",
+            "role",
+            "is_active",
+            "created_at",
+            "updated_at",
+            "deleted_at",
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at', 'deleted_at']
+        read_only_fields = ["id", "created_at", "updated_at", "deleted_at"]
 
     def validate(self, attrs):
-        if self.instance is None and 'password' not in attrs:
-            raise serializers.ValidationError({'password': 'This field is required.'})
+        if self.instance is None and "password" not in attrs:
+            raise serializers.ValidationError({"password": "This field is required."})
         return attrs

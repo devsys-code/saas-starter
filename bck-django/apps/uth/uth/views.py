@@ -30,7 +30,7 @@ class RefreshView(GenericAPIView):
     def post(self, request):
         serializer = RefreshSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return Response(rotate(serializer.validated_data['refresh_token']))
+        return Response(rotate(serializer.validated_data["refresh_token"]))
 
 
 class LogoutView(GenericAPIView):
@@ -41,7 +41,7 @@ class LogoutView(GenericAPIView):
     def post(self, request):
         serializer = RefreshSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        revoke(serializer.validated_data['refresh_token'])
+        revoke(serializer.validated_data["refresh_token"])
         return Response(status=204)
 
 

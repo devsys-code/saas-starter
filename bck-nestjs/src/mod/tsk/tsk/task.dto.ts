@@ -1,5 +1,13 @@
 import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { IsDateString, IsEnum, IsString, ValidateIf } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsDateString,
+  IsEnum,
+  IsNumber,
+  IsString,
+  Min,
+  ValidateIf,
+} from 'class-validator';
 import { TrafficStatus } from '../../../../generated/prisma/enums.js';
 import { BaseDto, DtoField } from '../../../utl/base.dto.js';
 import { BaseFilter } from '../../../utl/base.filter.js';
@@ -31,6 +39,16 @@ export class CreateTaskDto extends BaseDto {
     example: 'Ejecutar migración inicial con Prisma',
   })
   description?: string | null;
+
+  @DtoField({
+    type: 'number',
+    min: 0,
+    decimals: 2,
+    optional: true,
+    default: 0,
+    example: 30.0,
+  })
+  price?: number;
 
   @DtoField({
     type: 'enum',
@@ -92,6 +110,20 @@ export class FilterTaskDto extends BaseFilter {
   @ValidateIf((_, value) => value !== undefined)
   @IsEnum(TrafficStatus)
   status?: TrafficStatus;
+
+  @ApiPropertyOptional()
+  @ValidateIf((_, value) => value !== undefined)
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  price_min?: number;
+
+  @ApiPropertyOptional()
+  @ValidateIf((_, value) => value !== undefined)
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  price_max?: number;
 
   @ApiPropertyOptional({ example: '2026-12-10' })
   @ValidateIf((_, value) => value !== undefined)

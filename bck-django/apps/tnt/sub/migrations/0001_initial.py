@@ -8,31 +8,47 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
-        ('tnt', '0001_initial'),
+        ("tnt", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Subscription',
+            name="Subscription",
             fields=[
-                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
-                ('is_active', models.BooleanField(default=True)),
-                ('created_at', models.DateTimeField(default=django.utils.timezone.now)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('deleted_at', models.DateTimeField(blank=True, null=True)),
-                ('plan_name', models.CharField(max_length=50)),
-                ('status', models.CharField(choices=[('green', 'green'), ('yellow', 'yellow'), ('red', 'red')], default='green', max_length=10)),
-                ('start_date', models.DateTimeField()),
-                ('end_date', models.DateTimeField(blank=True, null=True)),
-                ('tenant', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='subscription', to='tnt.tenant')),
+                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                ("is_active", models.BooleanField(default=True)),
+                ("created_at", models.DateTimeField(default=django.utils.timezone.now)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("deleted_at", models.DateTimeField(blank=True, null=True)),
+                ("plan_name", models.CharField(max_length=50)),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[("green", "green"), ("yellow", "yellow"), ("red", "red")],
+                        default="green",
+                        max_length=10,
+                    ),
+                ),
+                ("start_date", models.DateTimeField()),
+                ("end_date", models.DateTimeField(blank=True, null=True)),
+                (
+                    "tenant",
+                    models.OneToOneField(
+                        on_delete=django.db.models.deletion.CASCADE, related_name="subscription", to="tnt.tenant"
+                    ),
+                ),
             ],
             options={
-                'db_table': 'subscription',
-                'indexes': [models.Index(fields=['tenant', 'is_active', 'created_at', 'deleted_at'], name='subscriptio_tenant__27bcb5_idx')],
+                "db_table": "subscription",
+                "indexes": [
+                    models.Index(
+                        fields=["tenant", "is_active", "created_at", "deleted_at"],
+                        name="subscriptio_tenant__27bcb5_idx",
+                    )
+                ],
             },
         ),
     ]

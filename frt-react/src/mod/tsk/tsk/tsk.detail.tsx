@@ -12,6 +12,7 @@ export const TaskDetail = ({ task }: { task: Task }) => {
     <div>
       <DetailList>
         <DetailField label={t('tsk.titleCol')} value={task.title} fullWidth />
+        <DetailField label={t('tsk.price')} value={task.price} mono />
         <DetailField label={t('common.status')} value={<TrafficStatusBadge status={task.status} />} />
         <DetailField label={t('tsk.dueDate')} value={formatDateOnly(task.due_date)} />
         <DetailField label="Tenant ID" value={task.tenant_id} mono />

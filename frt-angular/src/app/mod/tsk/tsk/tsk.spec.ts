@@ -27,6 +27,7 @@ const sampleTask = (): Task => ({
   user_id: null,
   title: 'Revisar deploy',
   description: null,
+  price: '0.00',
   status: 'yellow',
   due_date: '2026-12-31T00:00:00.000Z',
   is_active: true,
@@ -169,6 +170,7 @@ describe('TaskForm payload', () => {
       user_id: null,
       title: 'Nueva tarea',
       description: null,
+      price: 0,
       status: 'yellow',
       due_date: '2026-12-31',
     });

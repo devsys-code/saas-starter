@@ -1,7 +1,7 @@
 import type { TranslationKey } from '../../../cor/i18n/translations.ts';
 import type { ColumnDef } from '../../../shr/cmp/tbl/table.tsx';
 import { ActiveStatusBadge } from '../../../shr/cmp/uix/status-badge.tsx';
-import { formatIsoDate } from '../../../shr/utl/format.utl.ts';
+import { formatIsoDate, shortUuid } from '../../../shr/utl/format.utl.ts';
 import type { Tenant } from './tnt.type.ts';
 
 type TranslateFn = (key: TranslationKey, vars?: Record<string, string | number>) => string;
@@ -22,6 +22,34 @@ export const getTenantColumns = (t: TranslateFn): ColumnDef<Tenant>[] => [
     filter: { type: 'exact', key: 'slug', placeholder: t('filter.exactPlaceholder') },
     render: (row) => <span className="font-mono text-[11px] text-muted-foreground">{row.slug}</span>,
     csvAccessor: (row) => row.slug,
+  },
+  {
+    key: 'country_code',
+    header: t('tnt.countryCode'),
+    sortable: true,
+    filter: { type: 'exact', key: 'country_code', placeholder: 'US' },
+    render: (row) => <span className="font-mono">{row.country_code}</span>,
+    csvAccessor: (row) => row.country_code,
+  },
+  {
+    key: 'reference_currency_id',
+    header: t('tnt.referenceCurrency'),
+    render: (row) => (
+      <span className="font-mono text-[11px] text-muted-foreground" title={row.reference_currency_id}>
+        {shortUuid(row.reference_currency_id)}
+      </span>
+    ),
+    csvAccessor: (row) => row.reference_currency_id,
+  },
+  {
+    key: 'currency_id',
+    header: t('tnt.currency'),
+    render: (row) => (
+      <span className="font-mono text-[11px] text-muted-foreground" title={row.currency_id}>
+        {shortUuid(row.currency_id)}
+      </span>
+    ),
+    csvAccessor: (row) => row.currency_id,
   },
   {
     key: 'is_active',

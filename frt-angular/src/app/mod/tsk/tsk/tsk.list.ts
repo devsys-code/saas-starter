@@ -34,6 +34,13 @@ export const taskColumns = (
     cellTemplate: templates.title,
   },
   {
+    key: 'price',
+    header: i18n.t('tsk.price'),
+    sortable: true,
+    filter: { type: 'numberRange', minKey: 'price_min', maxKey: 'price_max' },
+    cell: (row) => String(row.price),
+  },
+  {
     key: 'status',
     header: i18n.t('common.status'),
     sortable: true,

@@ -1,6 +1,8 @@
 import type { Subscription } from '../../../../generated/prisma/client.js';
 import { TrafficStatus } from '../../../../generated/prisma/enums.js';
+import type { PrismaService } from '../../../prisma/prisma.service.js';
 import type { PrismaTx } from '../../../utl/crud.service.js';
+import { resolveBaseCurrencyId } from '../../fin/cur/cur.util.js';
 
 export const syncTenantBySubscription = async (
   tx: PrismaTx,
@@ -29,4 +31,14 @@ export const mapSubscriptionDates = (raw: Record<string, unknown>) => ({
     ? { start_date: new Date(raw.start_date as string) }
     : {}),
   ...(raw.end_date ? { end_date: new Date(raw.end_date as string) } : {}),
+});
+
+export const prepareSubscriptionCreate = async (
+  prisma: PrismaService,
+  raw: Record<string, unknown>,
+): Promise<Record<string, unknown>> => ({
+  ...mapSubscriptionDates(raw),
+  currency_id:
+    (raw.currency_id as string | undefined) ??
+    (await resolveBaseCurrencyId(prisma)),
 });

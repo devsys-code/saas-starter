@@ -4,7 +4,9 @@ import type { BaseFilterParams } from '../../../cor/ser/http.ts';
 export interface Subscription {
   id: string;
   tenant_id: string;
+  currency_id: string;
   plan_name: string;
+  amount: string | number;
   status: TrafficStatus;
   start_date: string;
   end_date: string | null;
@@ -16,7 +18,9 @@ export interface Subscription {
 
 export interface CreateSubscriptionDto {
   tenant_id: string;
+  currency_id?: string;
   plan_name: string;
+  amount?: number;
   status?: TrafficStatus;
   start_date?: string;
   end_date?: string | null;
@@ -26,9 +30,12 @@ export type UpdateSubscriptionDto = Partial<CreateSubscriptionDto>;
 
 export interface FilterSubscriptionDto extends BaseFilterParams {
   tenant_id?: string;
+  currency_id?: string;
   plan_name_starts?: string;
   plan_name_ends?: string;
   plan_name_contains?: string;
+  amount_min?: number;
+  amount_max?: number;
   status?: TrafficStatus;
   start_date?: string;
   start_date_from?: string;

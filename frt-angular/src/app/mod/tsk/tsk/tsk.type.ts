@@ -5,6 +5,7 @@ export interface Task extends BaseRecord {
   user_id: string | null;
   title: string;
   description: string | null;
+  price: string | number;
   status: TrafficStatus;
   due_date: string | null;
 }
@@ -14,6 +15,7 @@ export interface TaskWrite {
   user_id?: string | null;
   title: string;
   description?: string | null;
+  price?: number;
   status?: TrafficStatus;
   due_date?: string | null;
 }

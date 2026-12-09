@@ -23,7 +23,7 @@ export const PaymentPage = () => {
       canWrite={canManage}
       canDelete={canManage}
       canRestore={canManage}
-      getRecordLabel={(row) => `${row.amount} ${row.currency}`}
+      getRecordLabel={(row) => `${row.amount} (${row.status})`}
       renderForm={(props) => <PaymentForm {...props} />}
       renderDetail={(row) => <PaymentDetail payment={row} />}
     />

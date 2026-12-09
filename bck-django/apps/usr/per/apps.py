@@ -2,6 +2,6 @@ from django.apps import AppConfig
 
 
 class PerConfig(AppConfig):
-    default_auto_field = 'django.db.models.BigAutoField'
-    name = 'apps.usr.per'
-    label = 'per'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.usr.per"
+    label = "per"

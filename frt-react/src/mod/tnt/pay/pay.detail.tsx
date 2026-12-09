@@ -3,7 +3,7 @@ import { DetailField } from '../../../shr/cmp/uix/detail-field.tsx';
 import { DetailList } from '../../../shr/cmp/uix/detail-list.tsx';
 import { MetadataBox } from '../../../shr/cmp/uix/metadata-box.tsx';
 import { TrafficStatusBadge } from '../../../shr/cmp/uix/status-badge.tsx';
-import { formatCurrency, formatDateOnly } from '../../../shr/utl/format.utl.ts';
+import { formatDateOnly } from '../../../shr/utl/format.utl.ts';
 import type { Payment } from './pay.type.ts';
 
 export const PaymentDetail = ({ payment }: { payment: Payment }) => {
@@ -11,8 +11,10 @@ export const PaymentDetail = ({ payment }: { payment: Payment }) => {
   return (
     <div>
       <DetailList>
-        <DetailField label={t('pay.amount')} value={formatCurrency(payment.amount, payment.currency)} />
-        <DetailField label={t('pay.currency')} value={payment.currency} />
+        <DetailField label={t('pay.amount')} value={payment.amount} mono />
+        <DetailField label={t('pay.currency')} value={payment.currency_id} mono />
+        <DetailField label={t('pay.exchangeRate')} value={payment.exchange_rate} mono />
+        <DetailField label={t('pay.baseAmount')} value={payment.base_amount} mono />
         <DetailField label={t('common.status')} value={<TrafficStatusBadge status={payment.status} />} />
         <DetailField label={t('pay.paidAt')} value={formatDateOnly(payment.paid_at)} />
         <DetailField
