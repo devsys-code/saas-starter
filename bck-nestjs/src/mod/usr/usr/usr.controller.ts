@@ -16,7 +16,6 @@ import { UsrService } from './usr.service.js';
 
 @ApiTags('user')
 @ApiBearerAuth()
-@Can(AppPolicy, 'adminOnly')
 @Controller('user')
 export class UsrController {
   constructor(private readonly usrService: UsrService) {}
@@ -39,6 +38,7 @@ export class UsrController {
   }
 
   @Patch('update/:id')
+  @Can(AppPolicy, 'read')
   updateUser(@UuidParam() id: string, @Body() dto: UpdateUserDto) {
     return this.usrService.updateUser(id, dto);
   }

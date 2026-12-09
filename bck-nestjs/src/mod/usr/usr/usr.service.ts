@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import {
   AuthenticationContext,
   PasswordHasher,
@@ -19,12 +19,12 @@ export class UsrService extends BaseCrudService<SafeUser, FilterUserDto> {
   constructor(
     prisma: PrismaService,
     passwordHasher: PasswordHasher,
-    authContext: AuthenticationContext,
+    private readonly auth: AuthenticationContext,
   ) {
     super({
       entityName: 'User',
       delegate: prisma.user,
-      authContext,
+      authContext: auth,
       tenantScope: true,
       // admin/member/viewer no ven ni modifican usuarios con rol global `tenant`.
       tenantWhere: (user) => ({
@@ -53,7 +53,17 @@ export class UsrService extends BaseCrudService<SafeUser, FilterUserDto> {
 
   createUser = (dto: CreateUserDto) => this.create(dto);
 
-  updateUser = (id: string, dto: UpdateUserDto) => this.update(id, dto);
+  updateUser = (id: string, dto: UpdateUserDto) => {
+    const caller = this.auth.user;
+    if (!caller) throw new UnauthorizedException();
+    if (id !== caller.id) {
+      throw new ForbiddenException('You can only update your own user');
+    }
+    if (dto.role !== undefined && dto.role !== caller.role && !isTenantRole(caller.role)) {
+      throw new ForbiddenException('You cannot change your own role');
+    }
+    return this.update(id, dto);
+  };
 
   deleteUser = (id: string) => this.delete(id);
 

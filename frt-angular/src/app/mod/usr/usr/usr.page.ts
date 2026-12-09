@@ -1,7 +1,5 @@
 import { Component, computed, inject, viewChild } from '@angular/core';
 import { I18nService } from '../../../cor/i18n/i18n.service';
-import { AuthService } from '../../../cor/ser/auth.service';
-import { APP_POLICY, hasAllowedRole } from '../../../cor/ser/models';
 import { CrudModulePage } from '../../../shr/cmp/crud-module-page';
 import { createCrudTable } from '../../../shr/tbl/crud-table';
 import { UserDetail } from './usr.detail';
@@ -21,7 +19,7 @@ import type { UserRecord, UserWrite } from './usr.type';
       [table]="table"
       [service]="service"
       [canCreate]="false"
-      [canWrite]="canAdmin()"
+      [canWrite]="false"
       [canDelete]="false"
       [formTemplate]="form"
       [detailTemplate]="detail"
@@ -36,11 +34,9 @@ import type { UserRecord, UserWrite } from './usr.type';
 })
 export class UserPage {
   readonly i18n = inject(I18nService);
-  private readonly auth = inject(AuthService);
   readonly service = inject(UserService);
   readonly table = createCrudTable<UserRecord, UserWrite, Partial<UserWrite>>(this.service);
   readonly columns = computed(() => userColumns(this.i18n));
-  readonly canAdmin = computed(() => hasAllowedRole(this.auth.user()?.role, APP_POLICY.adminOnly));
   private readonly page = viewChild(CrudModulePage);
   readonly close = (): void => this.page()?.close();
 }

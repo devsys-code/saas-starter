@@ -170,7 +170,7 @@ def test_filters_pagination_and_unknown_params(api, world):
         ("admin_a", "person", "create", 201),
         ("member_a", "person", "create", 403),
         ("viewer_a", "user", "list", 200),
-        ("admin_a", "user", "update", 200),
+        ("admin_a", "user", "update", 403),
         ("admin_a", "tenant", "list", 403),
         ("super", "tenant", "list", 200),
         ("super", "payment", "list", 200),
@@ -201,6 +201,22 @@ def test_role_matrix(api, world, role, entity, action, expected):
     else:
         response = api.get(f"/{entity}")
     assert response.status_code == expected
+
+
+def test_user_update_only_self_allowed(api, world):
+    auth(api, world.users["member_a"])
+    own = api.patch(
+        f"/user/update/{world.users['member_a'].id}",
+        {"password": "NewPassword123*"},
+        format="json",
+    )
+    assert own.status_code == 200
+    other = api.patch(
+        f"/user/update/{world.users['admin_a'].id}",
+        {"password": "HackPassword123*"},
+        format="json",
+    )
+    assert other.status_code == 403
 
 
 def test_superadmin_hidden_from_admin_and_role_escalation(api, world):

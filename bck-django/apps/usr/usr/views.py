@@ -22,7 +22,7 @@ class UserViewSet(CrudMixin, CrudModelViewSet):
     policies = {
         "list": "read",
         "retrieve": "read",
-        "update": "adminOnly",
+        "update": "read",
     }
     order_fields = ("id", "tenant_id", "email", "role", "is_active", "created_at", "updated_at", "deleted_at")
     string_fields = ("email",)
@@ -33,8 +33,10 @@ class UserViewSet(CrudMixin, CrudModelViewSet):
     hide_tenant_users = True
 
     def validate_write(self, attrs, *, is_create, instance=None):
-        if attrs.get("role") == "tenant" and self.request.user.role != "tenant":
-            raise PermissionDenied("Only tenant role can assign the tenant role")
+        if instance is None or str(instance.id) != str(self.request.user.id):
+            raise PermissionDenied("You can only update your own user")
+        if "role" in attrs and attrs["role"] != self.request.user.role and self.request.user.role != "tenant":
+            raise PermissionDenied("You cannot change your own role")
         if "password" in attrs:
             raw = attrs["password"]
             if not isinstance(raw, str) or len(raw) > PASSWORD_MAX:
