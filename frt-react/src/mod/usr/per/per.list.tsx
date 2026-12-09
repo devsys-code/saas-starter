@@ -45,6 +45,16 @@ export const getPersonColumns = (t: TranslateFn): ColumnDef<Person>[] => [
     csvAccessor: (row) => row.role ?? '',
   },
   {
+    key: 'is_connected',
+    header: t('usr.connected'),
+    render: (row) => (
+      <Badge variant={row.is_connected ? 'success' : 'outline'}>
+        {row.is_connected ? t('usr.connectedYes') : t('usr.connectedNo')}
+      </Badge>
+    ),
+    csvAccessor: (row) => (row.is_connected ? t('usr.connectedYes') : t('usr.connectedNo')),
+  },
+  {
     key: 'tenant_id',
     header: t('tnt.entity'),
     render: (row) => (

@@ -4,6 +4,7 @@ import { PrismaService } from '../../../prisma/prisma.service.js';
 import { BaseCrudService } from '../../../utl/crud.service.js';
 import type { PaginationQueryDto } from '../../../utl/table.util.js';
 import {
+  attachConnectedToPersons,
   flattenPerson,
   getPersonTenantWhere,
   personSelect,
@@ -35,6 +36,7 @@ export class PerService extends BaseCrudService<PersonWithUser, FilterPersonDto>
       tenantWhere: getPersonTenantWhere,
       select: { ...personSelect },
       mapResult: flattenPerson,
+      mapResults: (rows) => attachConnectedToPersons(prisma, rows),
       stringFields: ['first_name', 'last_name', 'phone'],
       idFields: ['user_id'],
       orderFields: [

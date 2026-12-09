@@ -16,9 +16,6 @@ const SubscriptionPage = lazy(() =>
 const PaymentPage = lazy(() =>
   import('../../mod/tnt/pay/pay.page.tsx').then((m) => ({ default: m.PaymentPage })),
 );
-const UserPage = lazy(() =>
-  import('../../mod/usr/usr/usr.page.tsx').then((m) => ({ default: m.UserPage })),
-);
 const PersonPage = lazy(() =>
   import('../../mod/usr/per/per.page.tsx').then((m) => ({ default: m.PersonPage })),
 );
@@ -60,7 +57,6 @@ export const adminRoutes: RouteObject[] = [
               { path: '/payments', element: withSuspense(<PaymentPage />) },
             ],
           },
-          { path: '/users', element: withSuspense(<UserPage />) },
           { path: '/people', element: withSuspense(<PersonPage />) },
           { path: '/tasks', element: withSuspense(<TaskPage />) },
           { path: '/currencies', element: withSuspense(<CurrencyPage />) },

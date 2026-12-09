@@ -12,6 +12,7 @@ import type { Person } from './per.type';
         <dt>{{ i18n.t('per.phone') }}</dt><dd>{{ person.phone ?? '—' }}</dd>
         <dt>{{ i18n.t('usr.email') }}</dt><dd>{{ person.email ?? '—' }}</dd>
         <dt>{{ i18n.t('auth.role') }}</dt><dd>{{ person.role ?? '—' }}</dd>
+        <dt>{{ i18n.t('usr.connected') }}</dt><dd>{{ person.is_connected ? i18n.t('usr.connectedYes') : i18n.t('usr.connectedNo') }}</dd>
         <dt>Tenant ID</dt><dd class="font-mono">{{ person.tenant_id ?? '—' }}</dd>
         <dt>{{ i18n.t('per.userId') }}</dt><dd class="font-mono">{{ person.user_id }}</dd>
       </dl>

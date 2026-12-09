@@ -44,6 +44,16 @@ export const getUserColumns = (t: TranslateFn): ColumnDef<UserRecord>[] => [
     csvAccessor: (row) => row.tenant_id,
   },
   {
+    key: 'is_connected',
+    header: t('usr.connected'),
+    render: (row) => (
+      <Badge variant={row.is_connected ? 'success' : 'outline'}>
+        {row.is_connected ? t('usr.connectedYes') : t('usr.connectedNo')}
+      </Badge>
+    ),
+    csvAccessor: (row) => (row.is_connected ? t('usr.connectedYes') : t('usr.connectedNo')),
+  },
+  {
     key: 'is_active',
     header: t('common.status'),
     sortable: true,

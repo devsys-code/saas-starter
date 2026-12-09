@@ -44,6 +44,7 @@ export interface CrudModulePageProps<TRow extends { id: string }, TCreate, TUpda
   service: CrudService<TRow, TCreate, TUpdate>;
   canCreate?: boolean;
   canWrite: boolean;
+  canEdit?: (row: TRow) => boolean;
   canDelete: boolean;
   canRestore: boolean;
   getRecordLabel?: (row: TRow) => string;
@@ -60,6 +61,7 @@ export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
   service,
   canCreate,
   canWrite,
+  canEdit,
   canDelete,
   canRestore,
   getRecordLabel,
@@ -284,7 +286,7 @@ export const CrudModulePage = <TRow extends { id: string }, TCreate, TUpdate>({
             renderActions={(row) => (
               <CrudActionButtons
                 isActive={table.isActive}
-                canWrite={canCreate ?? canWrite}
+                canWrite={canEdit ? canEdit(row) : canWrite}
                 canDelete={canDelete}
                 canRestore={canRestore}
                 recordLabel={getRecordLabel?.(row) ?? row.id}

@@ -7,15 +7,18 @@ import {
 import type { PasswordHasher } from '@nestjs/authentication';
 import type { Person } from '../../../../generated/prisma/client.js';
 import { UserRole } from '../../../../generated/prisma/enums.js';
+import type { PrismaService } from '../../../prisma/prisma.service.js';
 import type { AuthUser } from '../../uth/uth/uth.provider.js';
 import type { PrismaTx, WriteContext } from '../../../utl/crud.service.js';
 import { isTenantRole } from '../../../utl/tenant-ref.util.js';
+import { resolveConnectedUserIds } from '../usr/usr.util.js';
 
 export type PersonWithUser = Person & {
   user?: { email: string; role: UserRole; tenant_id: string };
   email?: string;
   role?: UserRole;
   tenant_id?: string;
+  is_connected?: boolean;
 };
 
 /** Prisma projection returning person columns plus summary user fields. */
@@ -56,6 +59,18 @@ export const flattenPerson = (row: PersonWithUser): PersonWithUser => {
     role: user.role,
     tenant_id: user.tenant_id,
   };
+};
+
+/** Attaches `is_connected` status for each person's linked user in one batch query. */
+export const attachConnectedToPersons = async (
+  prisma: PrismaService,
+  rows: PersonWithUser[],
+): Promise<PersonWithUser[]> => {
+  const connected = await resolveConnectedUserIds(
+    prisma,
+    rows.map((r) => r.user_id),
+  );
+  return rows.map((r) => ({ ...r, is_connected: connected.has(r.user_id) }));
 };
 
 /** Strips user fields and trims person text fields before `Person` creation. */

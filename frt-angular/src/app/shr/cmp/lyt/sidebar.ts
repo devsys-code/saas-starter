@@ -38,7 +38,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: 'nav.groupAdmin',
     items: [
-      { to: '/users', labelKey: 'nav.users', icon: 'shield-check', allowedRoles: APP_POLICY.read },
       { to: '/people', labelKey: 'nav.people', icon: 'users', allowedRoles: APP_POLICY.read },
       { to: '/tasks', labelKey: 'nav.tasks', icon: 'check-square', allowedRoles: APP_POLICY.read },
     ],

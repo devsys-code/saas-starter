@@ -9,6 +9,7 @@ import type { UserRecord } from './usr.type';
       <dl class="grid grid-cols-2 gap-2 text-xs">
         <dt>{{ i18n.t('usr.email') }}</dt><dd>{{ user.email }}</dd>
         <dt>{{ i18n.t('auth.role') }}</dt><dd>{{ user.role }}</dd>
+        <dt>{{ i18n.t('usr.connected') }}</dt><dd>{{ user.is_connected ? i18n.t('usr.connectedYes') : i18n.t('usr.connectedNo') }}</dd>
         <dt>{{ i18n.t('auth.tenantId') }}</dt><dd class="font-mono">{{ user.tenant_id }}</dd>
       </dl>
     }

@@ -11,7 +11,7 @@ import { Can } from '@nestjs/authorization';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ApiActiveQuery, UuidParam } from '../../../utl/decorator.util.js';
 import { AppPolicy } from '../../uth/uth/uth.policy.js';
-import { FilterUserDto, UpdateUserDto } from './user.dto.js';
+import { UpdateUserDto } from './user.dto.js';
 import { UsrService } from './usr.service.js';
 
 @ApiTags('user')
@@ -19,12 +19,6 @@ import { UsrService } from './usr.service.js';
 @Controller('user')
 export class UsrController {
   constructor(private readonly usrService: UsrService) {}
-
-  @Get()
-  @Can(AppPolicy, 'read')
-  listUser(@Query() query: FilterUserDto) {
-    return this.usrService.listUser(query, query);
-  }
 
   @Get('detail/:id')
   @ApiActiveQuery()

@@ -3,15 +3,17 @@ import {
   AuthenticationContext,
   PasswordHasher,
 } from '@nestjs/authentication';
-import type { User } from '../../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { UserRole } from '../../../../generated/prisma/enums.js';
 import { BaseCrudService } from '../../../utl/crud.service.js';
-import type { PaginationQueryDto } from '../../../utl/table.util.js';
-import { CreateUserDto, FilterUserDto, UpdateUserDto } from './user.dto.js';
-import { mapUserPassword, userSelect, validateUserWrite } from './usr.util.js';
-
-type SafeUser = Omit<User, 'password'>;
+import { FilterUserDto, UpdateUserDto } from './user.dto.js';
+import {
+  attachConnectedToUsers,
+  mapUserPassword,
+  type SafeUser,
+  userSelect,
+  validateUserWrite,
+} from './usr.util.js';
 
 @Injectable()
 export class UsrService extends BaseCrudService<SafeUser, FilterUserDto> {
@@ -35,22 +37,14 @@ export class UsrService extends BaseCrudService<SafeUser, FilterUserDto> {
       exactFields: ['role'],
       orderFields: ['id', 'tenant_id', 'email', 'role', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
       select: { ...userSelect },
+      mapResults: (rows) => attachConnectedToUsers(prisma, rows),
       transformCreate: (raw) => mapUserPassword(raw, passwordHasher),
       transformUpdate: (raw) => mapUserPassword(raw, passwordHasher),
       validateWrite: validateUserWrite,
     });
   }
 
-  listUser = (query: PaginationQueryDto, filter?: FilterUserDto) =>
-    this.list(query, filter);
-
   detailUser = (id: string, isActive = true) => this.detail(id, isActive);
 
-  createUser = (dto: CreateUserDto) => this.create(dto);
-
   updateUser = (id: string, dto: UpdateUserDto) => this.update(id, dto);
-
-  deleteUser = (id: string) => this.delete(id);
-
-  restoreUser = (id: string) => this.restore(id);
 }

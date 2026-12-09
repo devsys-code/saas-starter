@@ -12,6 +12,7 @@ from apps.usr.per.services import (
     restore_person_with_user,
     update_person_with_user,
 )
+from apps.usr.usr.services import with_connected_annotation
 from apps.utl.views import CrudMixin, CrudModelViewSet
 
 
@@ -51,6 +52,9 @@ class PersonViewSet(CrudMixin, CrudModelViewSet):
     id_fields = ("user_id",)
     tenant_field = "user__tenant_id"
     select_related_fields = ("user",)
+
+    def get_queryset(self):
+        return with_connected_annotation(super().get_queryset(), "user_id")
 
     def scope_queryset(self, qs):
         qs = super().scope_queryset(qs)

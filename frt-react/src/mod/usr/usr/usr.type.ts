@@ -1,7 +1,7 @@
 import type { SafeUser, UserRole } from '../../../cor/ser/auth.ts';
 import type { BaseFilterParams } from '../../../cor/ser/http.ts';
 
-export type UserRecord = SafeUser;
+export type UserRecord = SafeUser & { is_connected?: boolean };
 
 export interface CreateUserDto {
   tenant_id?: string;

@@ -11,7 +11,6 @@ import { SubscriptionPage } from './mod/tnt/sub/sub.page';
 import { TenantPage } from './mod/tnt/tnt/tnt.page';
 import { TaskPage } from './mod/tsk/tsk/tsk.page';
 import { PersonPage } from './mod/usr/per/per.page';
-import { UserPage } from './mod/usr/usr/usr.page';
 import { LoginPage } from './mod/uth/login';
 import { ProfilePage } from './mod/uth/profile';
 import { RegisterTenantPage } from './mod/uth/register-tenant';
@@ -44,7 +43,6 @@ export const routes: Routes = [
       { path: 'tenants', component: TenantPage, canActivate: [roleGuard(APP_POLICY.tenantOnly)] },
       { path: 'subscriptions', component: SubscriptionPage, canActivate: [roleGuard(APP_POLICY.tenantOnly)] },
       { path: 'payments', component: PaymentPage, canActivate: [roleGuard(APP_POLICY.tenantOnly)] },
-      { path: 'users', component: UserPage },
       { path: 'people', component: PersonPage },
       { path: 'tasks', component: TaskPage },
       { path: 'currencies', component: CurrencyPage },

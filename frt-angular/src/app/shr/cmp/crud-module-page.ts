@@ -180,7 +180,7 @@ import { FormModal } from './uix/modal';
                       <div class="flex items-center justify-center whitespace-nowrap">
                         <app-crud-action-buttons
                           [isActive]="table().isActive()"
-                          [canWrite]="canCreate() ?? canWrite()"
+                          [canWrite]="canEdit() ? canEdit()!(row) : canWrite()"
                           [canDelete]="canDelete()"
                           [canRestore]="effectiveCanRestore()"
                           [recordLabel]="recordLabel(row)"
@@ -275,6 +275,7 @@ export class CrudModulePage<T extends { id: string }, TCreate, TUpdate> {
   readonly service = input.required<CrudApi<T, TCreate, TUpdate>>();
   readonly canCreate = input<boolean | undefined>(undefined);
   readonly canWrite = input(false);
+  readonly canEdit = input<((row: T) => boolean) | undefined>(undefined);
   readonly canDelete = input(false);
   readonly canRestore = input<boolean | undefined>(undefined);
   readonly getRecordLabel = input<((row: T) => string) | undefined>(undefined);

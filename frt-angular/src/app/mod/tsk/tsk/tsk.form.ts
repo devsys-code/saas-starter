@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { form, FormField, maxLength, min, required, submit } from '@angular/forms/signals';
+import { map } from 'rxjs';
 import { I18nService } from '../../../cor/i18n/i18n.service';
 import { AuthService } from '../../../cor/ser/auth.service';
 import type { TrafficStatus } from '../../../cor/ser/models';
@@ -8,8 +9,9 @@ import { SelectFilter } from '../../../shr/cmp/frm/select-filter';
 import { fromDateInputValue, toDateInputValue } from '../../../shr/utl/format.utl';
 import { TenantService } from '../../tnt/tnt/tnt.service';
 import type { Tenant } from '../../tnt/tnt/tnt.type';
+import { PersonService } from '../../usr/per/per.service';
+import type { Person } from '../../usr/per/per.type';
 import { UserService } from '../../usr/usr/usr.service';
-import type { UserRecord } from '../../usr/usr/usr.type';
 import { formatTaskPrice } from './tsk.service';
 import type { Task, TaskPricingMap, TaskWrite } from './tsk.type';
 
@@ -129,6 +131,7 @@ export class TaskForm {
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthService);
   private readonly tenantService = inject(TenantService);
+  private readonly personService = inject(PersonService);
   private readonly userService = inject(UserService);
 
   readonly row = input<Task | null>(null);
@@ -176,11 +179,36 @@ export class TaskForm {
 
   protected readonly fetchUsers = (params: Record<string, string>) => {
     const tId = this.row()?.tenant_id ?? this.tenantId();
-    return this.userService.list(tId ? { ...params, tenant_id: tId } : params);
+    return this.personService.list(params).pipe(
+      map((res) => ({
+        ...res,
+        results: (tId ? res.results.filter((p) => p.tenant_id === tId) : res.results).map((p) => ({
+          ...p,
+          id: p.user_id,
+        })),
+      })),
+    );
   };
-  protected readonly fetchUserById = (id: string) => this.userService.detail(id, true);
-  protected readonly userLabel = (item: UserRecord) => item.email;
-  protected readonly userDesc = (item: UserRecord) => item.role;
+  protected readonly fetchUserById = (id: string) =>
+    this.userService.detail(id, true).pipe(
+      map((u): Person => ({
+        id: u.id,
+        user_id: u.id,
+        tenant_id: u.tenant_id,
+        email: u.email,
+        role: u.role,
+        first_name: u.email,
+        last_name: '',
+        phone: null,
+        is_active: u.is_active,
+        created_at: u.created_at,
+        updated_at: u.updated_at,
+        deleted_at: u.deleted_at,
+      })),
+    );
+  protected readonly userLabel = (item: Person) =>
+    item.last_name ? `${item.first_name} ${item.last_name}` : item.first_name;
+  protected readonly userDesc = (item: Person) => item.email ?? item.role ?? '';
 
   protected onTenantChange(val: string | null): void {
     this.tenantId.set(val);

@@ -10,8 +10,9 @@ import { Textarea } from '../../../shr/cmp/frm/textarea.tsx';
 import { fromDateInputValue, toDateInputValue } from '../../../shr/utl/format.utl.ts';
 import { tenantService } from '../../tnt/tnt/tnt.service.ts';
 import type { Tenant } from '../../tnt/tnt/tnt.type.ts';
+import { personService } from '../../usr/per/per.service.ts';
+import type { Person } from '../../usr/per/per.type.ts';
 import { userService } from '../../usr/usr/usr.service.ts';
-import type { UserRecord } from '../../usr/usr/usr.type.ts';
 import { useAuth } from '../../uth/uth.context.tsx';
 import { formatTaskPrice } from './tsk.service.ts';
 import type { CreateTaskDto, Task, TaskPricingMap, UpdateTaskDto } from './tsk.type.ts';
@@ -51,11 +52,16 @@ export const TaskForm = ({
   const pricingInfo = effectiveTenantId ? pricingMap[effectiveTenantId] : undefined;
   const formattedPrice = formatTaskPrice(price, pricingInfo);
   const fetchTenantUsers = useCallback(
-    (params: Record<string, unknown>, signal?: AbortSignal) =>
-      userService.list(
-        effectiveTenantId ? { ...params, tenant_id: effectiveTenantId } : params,
-        signal,
-      ),
+    async (params: Record<string, unknown>, signal?: AbortSignal) => {
+      const res = await personService.list(params, signal);
+      const filtered = effectiveTenantId
+        ? res.results.filter((p) => p.tenant_id === effectiveTenantId)
+        : res.results;
+      return {
+        ...res,
+        results: filtered.map((p) => ({ ...p, id: p.user_id })),
+      };
+    },
     [effectiveTenantId],
   );
 
@@ -137,14 +143,30 @@ export const TaskForm = ({
         placeholder={t('tsk.descriptionPlaceholder')}
       />
 
-      <SelectFilter<UserRecord>
+      <SelectFilter<Person>
         label={t('tsk.assignedUser')}
         value={userId}
         onChange={(val) => setUserId(val)}
         fetchList={fetchTenantUsers}
-        fetchById={(id, signal) => userService.detail(id, true, signal)}
-        getOptionLabel={(u) => u.email}
-        getOptionDescription={(u) => u.role}
+        fetchById={async (id, signal) => {
+          const u = await userService.detail(id, true, signal);
+          return {
+            id: u.id,
+            user_id: u.id,
+            tenant_id: u.tenant_id,
+            email: u.email,
+            role: u.role,
+            first_name: u.email,
+            last_name: '',
+            phone: null,
+            is_active: u.is_active,
+            created_at: u.created_at,
+            updated_at: u.updated_at,
+            deleted_at: u.deleted_at,
+          };
+        }}
+        getOptionLabel={(p) => (p.last_name ? `${p.first_name} ${p.last_name}` : p.first_name)}
+        getOptionDescription={(p) => p.email ?? p.role ?? ''}
         placeholder={t('tsk.unassigned')}
         searchPlaceholder={t('tsk.searchUser')}
         clearable

@@ -43,6 +43,7 @@ export interface CrudConfig<TModel> extends FilterConfig {
   orderFields: readonly string[];
   select?: Record<string, unknown>;
   mapResult?: (record: TModel) => TModel;
+  mapResults?: (records: TModel[]) => Promise<TModel[]> | TModel[];
   prisma?: PrismaService;
   authContext?: AuthenticationContext;
   tenantScope?: boolean;
@@ -173,14 +174,21 @@ export abstract class BaseCrudService<
       this.delegate.count({ where }),
     ]);
 
-    const mapped = this.cfg.mapResult
-      ? results.map((r) => this.cfg.mapResult!(r))
-      : results;
+    const mapped = await this.mapRecords(results);
     return buildPaginatedResult(mapped, count, page, size);
   }
 
   private mapRecord = (record: TModel): TModel =>
     this.cfg.mapResult ? this.cfg.mapResult(record) : record;
+
+  private mapRecords = async (records: TModel[]): Promise<TModel[]> => {
+    const syncMapped = this.cfg.mapResult
+      ? records.map((r) => this.mapRecord(r))
+      : records;
+    return this.cfg.mapResults
+      ? await this.cfg.mapResults(syncMapped)
+      : syncMapped;
+  };
 
   async detail(id: string, isActive = true): Promise<TModel> {
     const record = await this.delegate.findFirst({
@@ -194,7 +202,7 @@ export abstract class BaseCrudService<
     if (!record) {
       throw new NotFoundException(`${this.cfg.entityName} #${id} not found`);
     }
-    return this.mapRecord(record);
+    return (await this.mapRecords([record]))[0];
   }
 
   async create(dto: object): Promise<TModel> {
@@ -210,25 +218,32 @@ export abstract class BaseCrudService<
     const selectOpt = this.cfg.select ? { select: this.cfg.select } : {};
 
     try {
-      if ((this.cfg.beforeWriteTx || this.cfg.afterWrite) && this.cfg.prisma && this.cfg.modelName) {
-        const modelName = this.cfg.modelName;
-        return await this.cfg.prisma.$transaction(async (tx) => {
-          const txDelegate = tx[modelName] as unknown as CrudDelegate<TModel>;
-          const txData = this.cfg.beforeWriteTx
-            ? await this.cfg.beforeWriteTx(tx, data, {
-                user: this.cfg.authContext?.user ?? null,
-                isCreate: true,
-                rawDto: raw,
-              })
-            : data;
-          const record = await txDelegate.create({ data: txData, ...selectOpt });
-          if (this.cfg.afterWrite) {
-            await this.cfg.afterWrite(tx, record, raw);
-          }
-          return this.mapRecord(record);
-        });
-      }
-      return this.mapRecord(await this.delegate.create({ data, ...selectOpt }));
+      const record =
+        (this.cfg.beforeWriteTx || this.cfg.afterWrite) &&
+        this.cfg.prisma &&
+        this.cfg.modelName
+          ? await this.cfg.prisma.$transaction(async (tx) => {
+              const txDelegate = tx[
+                this.cfg.modelName!
+              ] as unknown as CrudDelegate<TModel>;
+              const txData = this.cfg.beforeWriteTx
+                ? await this.cfg.beforeWriteTx(tx, data, {
+                    user: this.cfg.authContext?.user ?? null,
+                    isCreate: true,
+                    rawDto: raw,
+                  })
+                : data;
+              const created = await txDelegate.create({
+                data: txData,
+                ...selectOpt,
+              });
+              if (this.cfg.afterWrite) {
+                await this.cfg.afterWrite(tx, created, raw);
+              }
+              return created;
+            })
+          : await this.delegate.create({ data, ...selectOpt });
+      return (await this.mapRecords([record]))[0];
     } catch (error) {
       return handlePrismaError(error, this.cfg.entityName);
     }
@@ -249,36 +264,38 @@ export abstract class BaseCrudService<
     });
 
     try {
-      if ((this.cfg.beforeWriteTx || this.cfg.afterWrite) && this.cfg.prisma && this.cfg.modelName) {
-        const modelName = this.cfg.modelName;
-        return await this.cfg.prisma.$transaction(async (tx) => {
-          const txDelegate = tx[modelName] as unknown as CrudDelegate<TModel>;
-          const txData = this.cfg.beforeWriteTx
-            ? await this.cfg.beforeWriteTx(tx, data, {
-                user: this.cfg.authContext?.user ?? null,
-                isCreate: false,
-                id,
-                rawDto: raw,
-              })
-            : data;
-          const record = await txDelegate.update({
-            where,
-            data: txData,
-            ...selectOpt,
-          });
-          if (this.cfg.afterWrite) {
-            await this.cfg.afterWrite(tx, record, raw);
-          }
-          return this.mapRecord(record);
-        });
-      }
-      return this.mapRecord(
-        await this.delegate.update({
-          where,
-          data,
-          ...selectOpt,
-        }),
-      );
+      const record =
+        (this.cfg.beforeWriteTx || this.cfg.afterWrite) &&
+        this.cfg.prisma &&
+        this.cfg.modelName
+          ? await this.cfg.prisma.$transaction(async (tx) => {
+              const txDelegate = tx[
+                this.cfg.modelName!
+              ] as unknown as CrudDelegate<TModel>;
+              const txData = this.cfg.beforeWriteTx
+                ? await this.cfg.beforeWriteTx(tx, data, {
+                    user: this.cfg.authContext?.user ?? null,
+                    isCreate: false,
+                    id,
+                    rawDto: raw,
+                  })
+                : data;
+              const updated = await txDelegate.update({
+                where,
+                data: txData,
+                ...selectOpt,
+              });
+              if (this.cfg.afterWrite) {
+                await this.cfg.afterWrite(tx, updated, raw);
+              }
+              return updated;
+            })
+          : await this.delegate.update({
+              where,
+              data,
+              ...selectOpt,
+            });
+      return (await this.mapRecords([record]))[0];
     } catch (error) {
       return handlePrismaError(error, this.cfg.entityName);
     }
@@ -319,19 +336,22 @@ export abstract class BaseCrudService<
     const data = { is_active: true, deleted_at: null };
     const selectOpt = this.cfg.select ? { select: this.cfg.select } : {};
     try {
-      if (this.cfg.afterRestore && this.cfg.prisma && this.cfg.modelName) {
-        const modelName = this.cfg.modelName;
-        const afterRestore = this.cfg.afterRestore;
-        return await this.cfg.prisma.$transaction(async (tx) => {
-          const txDelegate = tx[modelName] as unknown as CrudDelegate<TModel>;
-          const record = await txDelegate.update({ where, data, ...selectOpt });
-          await afterRestore(tx, record);
-          return this.mapRecord(record);
-        });
-      }
-      return this.mapRecord(
-        await this.delegate.update({ where, data, ...selectOpt }),
-      );
+      const record =
+        this.cfg.afterRestore && this.cfg.prisma && this.cfg.modelName
+          ? await this.cfg.prisma.$transaction(async (tx) => {
+              const txDelegate = tx[
+                this.cfg.modelName!
+              ] as unknown as CrudDelegate<TModel>;
+              const restored = await txDelegate.update({
+                where,
+                data,
+                ...selectOpt,
+              });
+              await this.cfg.afterRestore!(tx, restored);
+              return restored;
+            })
+          : await this.delegate.update({ where, data, ...selectOpt });
+      return (await this.mapRecords([record]))[0];
     } catch (error) {
       return handlePrismaError(error, this.cfg.entityName);
     }

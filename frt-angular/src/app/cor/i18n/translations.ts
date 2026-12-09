@@ -195,6 +195,9 @@ export const es = {
   'usr.title': 'Usuarios',
   'usr.entity': 'Usuario',
   'usr.email': 'Correo',
+  'usr.connected': 'Conexión',
+  'usr.connectedYes': 'Conectado',
+  'usr.connectedNo': 'Desconectado',
   'usr.newPasswordOptional': 'Nueva contraseña (opcional)',
   'usr.passwordKeepHint': 'Déjala vacía si no deseas cambiar la contraseña actual.',
 
@@ -453,6 +456,9 @@ export const en: Record<TranslationKey, string> = {
   'usr.title': 'Users',
   'usr.entity': 'User',
   'usr.email': 'Email',
+  'usr.connected': 'Connection',
+  'usr.connectedYes': 'Connected',
+  'usr.connectedNo': 'Disconnected',
   'usr.newPasswordOptional': 'New password (optional)',
   'usr.passwordKeepHint': 'Leave empty to keep the current password.',
 

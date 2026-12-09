@@ -5,7 +5,6 @@ import {
   Coins,
   CreditCard,
   FileSpreadsheet,
-  ShieldCheck,
   UserCircle,
   Users,
   type LucideIcon,
@@ -54,7 +53,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: 'nav.groupAdmin',
     items: [
-      { to: '/users', labelKey: 'nav.users', icon: ShieldCheck, allowedRoles: APP_POLICY.read },
       { to: '/people', labelKey: 'nav.people', icon: Users, allowedRoles: APP_POLICY.read },
       { to: '/tasks', labelKey: 'nav.tasks', icon: CheckSquare, allowedRoles: APP_POLICY.read },
     ],

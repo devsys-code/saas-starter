@@ -7,6 +7,7 @@ export interface Person {
   tenant_id?: string;
   email?: string;
   role?: UserRole;
+  is_connected?: boolean;
   first_name: string;
   last_name: string;
   phone: string | null;

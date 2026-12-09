@@ -90,7 +90,9 @@ def test_tenant_a_cannot_touch_tenant_b(api, world, entity, method, action, _):
     auth(api, world.users["admin_a"])
     foreign = _id_for(world, entity, "b")
     response = _hit(api, method, entity, action, foreign)
-    if action == "list":
+    if action == "list" and entity == "user":
+        assert response.status_code == 404
+    elif action == "list":
         assert response.status_code == 200
         ids = {row["id"] for row in response.data["results"]}
         assert str(foreign) not in ids
@@ -169,7 +171,7 @@ def test_filters_pagination_and_unknown_params(api, world):
         ("admin_a", "task", "delete", 204),
         ("admin_a", "person", "create", 201),
         ("member_a", "person", "create", 403),
-        ("viewer_a", "user", "list", 200),
+        ("viewer_a", "person", "list", 200),
         ("admin_a", "user", "update", 403),
         ("admin_a", "tenant", "list", 403),
         ("super", "tenant", "list", 200),
@@ -223,8 +225,8 @@ def test_superadmin_hidden_from_admin_and_role_escalation(api, world):
     auth(api, world.users["admin_a"])
     hidden = api.get(f"/user/detail/{world.users['super'].id}")
     assert hidden.status_code == 404
-    listing = api.get("/user")
-    assert str(world.users["super"].id) not in {row["id"] for row in listing.data["results"]}
+    listing = api.get("/person")
+    assert str(world.users["super"].id) not in {row["user_id"] for row in listing.data["results"]}
     escalate = api.post(
         "/person/create",
         {
