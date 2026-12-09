@@ -14,7 +14,8 @@ export const PersonDetail = ({ person }: { person: Person }) => {
         <DetailField label={t('per.phone')} value={person.phone} />
         <DetailField label={t('usr.email')} value={person.email ?? '—'} />
         <DetailField label={t('auth.role')} value={person.role ?? '—'} />
-        <DetailField label={t('per.userId')} value={person.user_id} mono fullWidth />
+        <DetailField label="Tenant ID" value={person.tenant_id ?? '—'} mono />
+        <DetailField label={t('per.userId')} value={person.user_id} mono />
       </DetailList>
       <MetadataBox record={person} />
     </div>

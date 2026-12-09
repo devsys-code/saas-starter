@@ -1,5 +1,6 @@
 import type { TranslationKey } from '../../../cor/i18n/translations.ts';
 import type { ColumnDef } from '../../../shr/cmp/tbl/table.tsx';
+import { Badge } from '../../../shr/cmp/uix/badge.tsx';
 import { ActiveStatusBadge } from '../../../shr/cmp/uix/status-badge.tsx';
 import { formatIsoDate, shortUuid } from '../../../shr/utl/format.utl.ts';
 import type { Person } from './per.type.ts';
@@ -30,6 +31,28 @@ export const getPersonColumns = (t: TranslateFn): ColumnDef<Person>[] => [
     filter: { type: 'text', keyPrefix: 'phone', placeholder: t('common.search') },
     render: (row) => <span className="text-muted-foreground">{row.phone ?? '—'}</span>,
     csvAccessor: (row) => row.phone,
+  },
+  {
+    key: 'email',
+    header: t('usr.email'),
+    render: (row) => <span className="font-medium">{row.email ?? '—'}</span>,
+    csvAccessor: (row) => row.email ?? '',
+  },
+  {
+    key: 'role',
+    header: t('auth.role'),
+    render: (row) => (row.role ? <Badge variant="primary">{row.role}</Badge> : <span>—</span>),
+    csvAccessor: (row) => row.role ?? '',
+  },
+  {
+    key: 'tenant_id',
+    header: t('tnt.entity'),
+    render: (row) => (
+      <span className="font-mono text-[11px] text-muted-foreground" title={row.tenant_id}>
+        {row.tenant_id ? shortUuid(row.tenant_id) : '—'}
+      </span>
+    ),
+    csvAccessor: (row) => row.tenant_id ?? '',
   },
   {
     key: 'user_id',
