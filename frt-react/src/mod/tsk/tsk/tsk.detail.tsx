@@ -4,7 +4,7 @@ import { DetailList } from '../../../shr/cmp/uix/detail-list.tsx';
 import { MetadataBox } from '../../../shr/cmp/uix/metadata-box.tsx';
 import { TrafficStatusBadge } from '../../../shr/cmp/uix/status-badge.tsx';
 import { formatDateOnly } from '../../../shr/utl/format.utl.ts';
-import { formatTaskPrice } from './tsk.service.ts';
+import { formatTaskPrice } from './tsk.util.ts';
 import type { Task, TaskPricingMap } from './tsk.type.ts';
 
 export const TaskDetail = ({

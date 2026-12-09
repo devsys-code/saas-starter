@@ -8,6 +8,7 @@ import { TaskForm } from './tsk.form.tsx';
 import { getTaskColumns } from './tsk.list.tsx';
 import { taskService } from './tsk.service.ts';
 import type { CreateTaskDto, Task, TaskPricingMap, UpdateTaskDto } from './tsk.type.ts';
+import { loadTaskPricingMap } from './tsk.util.ts';
 
 export const TaskPage = () => {
   const { t } = useI18n();
@@ -19,8 +20,7 @@ export const TaskPage = () => {
 
   useEffect(() => {
     const controller = new AbortController();
-    void taskService
-      .loadPricingMap(isTenantRole, controller.signal)
+    void loadTaskPricingMap(isTenantRole, controller.signal)
       .then(setPricingMap)
       .catch(() => undefined);
     return () => controller.abort();

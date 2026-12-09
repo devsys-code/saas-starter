@@ -2,7 +2,7 @@ import type { TranslationKey } from '../../../cor/i18n/translations.ts';
 import type { ColumnDef } from '../../../shr/cmp/tbl/table.tsx';
 import { TrafficStatusBadge } from '../../../shr/cmp/uix/status-badge.tsx';
 import { formatDateOnly, formatIsoDate, shortUuid } from '../../../shr/utl/format.utl.ts';
-import { formatTaskPrice } from './tsk.service.ts';
+import { formatTaskPrice } from './tsk.util.ts';
 import type { Task, TaskPricingMap } from './tsk.type.ts';
 
 type TranslateFn = (key: TranslationKey, vars?: Record<string, string | number>) => string;

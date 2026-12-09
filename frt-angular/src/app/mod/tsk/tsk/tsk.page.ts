@@ -9,7 +9,8 @@ import { formatDateOnly, formatIsoDate, shortUuid } from '../../../shr/utl/forma
 import { TaskDetail } from './tsk.detail';
 import { TaskForm } from './tsk.form';
 import { taskColumns } from './tsk.list';
-import { formatTaskPrice, TaskService } from './tsk.service';
+import { TaskService } from './tsk.service';
+import { formatTaskPrice, loadTaskPricingMap } from './tsk.util';
 import type { Task, TaskPricingMap, TaskWrite } from './tsk.type';
 
 @Component({
@@ -111,8 +112,7 @@ export class TaskPage {
 
   constructor() {
     const isTenant = this.auth.user()?.role === 'tenant';
-    void this.service
-      .loadPricingMap(isTenant)
+    void loadTaskPricingMap(isTenant)
       .then((m) => this.pricingMap.set(m))
       .catch(() => undefined);
   }

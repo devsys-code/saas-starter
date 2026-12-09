@@ -12,7 +12,7 @@ import type { Tenant } from '../../tnt/tnt/tnt.type';
 import { PersonService } from '../../usr/per/per.service';
 import type { Person } from '../../usr/per/per.type';
 import { UserService } from '../../usr/usr/usr.service';
-import { formatTaskPrice } from './tsk.service';
+import { formatTaskPrice } from './tsk.util';
 import type { Task, TaskPricingMap, TaskWrite } from './tsk.type';
 
 @Component({

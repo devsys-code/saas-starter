@@ -14,7 +14,7 @@ import { personService } from '../../usr/per/per.service.ts';
 import type { Person } from '../../usr/per/per.type.ts';
 import { userService } from '../../usr/usr/usr.service.ts';
 import { useAuth } from '../../uth/uth.context.tsx';
-import { formatTaskPrice } from './tsk.service.ts';
+import { formatTaskPrice } from './tsk.util.ts';
 import type { CreateTaskDto, Task, TaskPricingMap, UpdateTaskDto } from './tsk.type.ts';
 
 export interface TaskFormProps {

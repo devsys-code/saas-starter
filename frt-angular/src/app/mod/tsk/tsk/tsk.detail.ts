@@ -5,7 +5,7 @@ import { DetailList } from '../../../shr/cmp/uix/detail-list';
 import { MetadataBox } from '../../../shr/cmp/uix/metadata-box';
 import { TrafficStatusBadge } from '../../../shr/cmp/uix/status-badge';
 import { formatDateOnly } from '../../../shr/utl/format.utl';
-import { formatTaskPrice } from './tsk.service';
+import { formatTaskPrice } from './tsk.util';
 import type { Task, TaskPricingMap } from './tsk.type';
 
 @Component({

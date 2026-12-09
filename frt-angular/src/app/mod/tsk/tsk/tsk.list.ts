@@ -4,7 +4,7 @@ import type { TranslationKey } from '../../../cor/i18n/translations';
 import type { TrafficStatus } from '../../../cor/ser/models';
 import type { ColumnDef } from '../../../shr/tbl/crud-table';
 import { formatDateOnly, formatIsoDate, shortUuid } from '../../../shr/utl/format.utl';
-import { formatTaskPrice } from './tsk.service';
+import { formatTaskPrice } from './tsk.util';
 import type { Task, TaskPricingMap } from './tsk.type';
 
 const statusKey: Record<TrafficStatus, TranslationKey> = {
