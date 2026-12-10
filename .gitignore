@@ -1,0 +1,26 @@
+# Documentación local
+doc/
+
+# Entornos virtuales y dependencias
+env/
+venv/
+.venv/
+node_modules/
+
+# Variables de entorno
+.env
+.env.*
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operativo e IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
