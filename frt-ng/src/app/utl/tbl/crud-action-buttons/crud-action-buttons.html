@@ -1,0 +1,34 @@
+<div class="inline-flex items-center justify-center gap-0.5">
+  <app-icon-button
+    name="eye"
+    variant="info"
+    [size]="14"
+    [label]="detailLabel()"
+    (clicked)="detail.emit()"
+  />
+
+  @if (isActive()) {
+    <app-icon-button
+      name="edit"
+      variant="warning"
+      [size]="14"
+      [label]="editLabel()"
+      (clicked)="edit.emit()"
+    />
+    <app-icon-button
+      name="trash"
+      variant="danger"
+      [size]="14"
+      [label]="deleteLabel()"
+      (clicked)="remove.emit()"
+    />
+  } @else {
+    <app-icon-button
+      name="restore"
+      variant="success"
+      [size]="14"
+      [label]="restoreLabel()"
+      (clicked)="restore.emit()"
+    />
+  }
+</div>

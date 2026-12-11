@@ -1,0 +1,18 @@
+<button
+  [type]="type()"
+  [title]="label()"
+  [attr.aria-label]="label()"
+  [disabled]="disabled()"
+  [style.width.px]="size() + 8"
+  [style.height.px]="size() + 8"
+  class="group inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+  [class]="variantClass() + (extraClass() ? ' ' + extraClass() : '')"
+  (click)="clicked.emit($event)"
+>
+  <app-icon
+    [name]="name()"
+    [size]="size()"
+    [spin]="spin()"
+    extraClass="transition-transform duration-150 group-hover:scale-110"
+  />
+</button>

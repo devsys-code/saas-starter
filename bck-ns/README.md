@@ -117,3 +117,8 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## API Query Semantics
+
+- `GET /api/task/:id` (sin `is_active`) o con `?is_active=true` solo devuelve registros activos (`404` si fue eliminado lógicamente). Con `?is_active=false` devuelve registros eliminados (`404` si está activo). Valores inválidos o parámetros desconocidos devuelven `400`.
+- `GET /api/task` rechaza con `400` parámetros desconocidos, repetidos o campos inválidos en `ordering`.

@@ -1,0 +1,28 @@
+@if (open()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 backdrop-blur-[1px] sm:p-4"
+    (click)="onBackdropClick($event)"
+  >
+    <div
+      role="dialog"
+      aria-modal="true"
+      [class]="
+        'flex max-h-[90dvh] w-[calc(100%-1rem)] flex-col overflow-hidden rounded-lg border border-border bg-surface text-foreground shadow-2xl sm:w-[calc(100%-2rem)] ' +
+        maxWidthClass()
+      "
+    >
+      <div class="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-secondary px-3 py-1">
+        <div class="min-w-0">
+          <h2 class="truncate text-xs font-semibold leading-tight text-foreground">{{ title() }}</h2>
+          @if (subtitle()) {
+            <p class="truncate text-[11px] leading-tight text-muted-foreground">{{ subtitle() }}</p>
+          }
+        </div>
+        <app-icon-button name="close" label="Cerrar" [size]="13" (clicked)="closed.emit()" />
+      </div>
+      <div class="global-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2">
+        <ng-content />
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,117 @@
+<div class="relative inline-flex items-center">
+  <button
+    type="button"
+    [attr.aria-label]="'Filtrar ' + columnLabel()"
+    [class]="
+      'rounded p-0.5 transition-opacity hover:bg-accent ' +
+      (isActive() ? 'text-primary opacity-100' : 'text-muted opacity-0 group-hover/th:opacity-100 focus-visible:opacity-100')
+    "
+    (click)="toggle($event)"
+  >
+    <app-icon name="filter" [size]="11" />
+  </button>
+
+  @if (open()) {
+    <div
+      [style.top.px]="popoverTop()"
+      [style.left.px]="popoverLeft()"
+      class="fixed z-50 w-60 whitespace-normal rounded-xl border border-border bg-popover p-3 text-left font-normal text-popover-foreground shadow-xl"
+      (click)="$event.stopPropagation()"
+    >
+      @if (filter().type === 'text') {
+        <div class="flex flex-col gap-2">
+          <div class="grid grid-cols-2 gap-1">
+            @for (m of textModeOptions; track m.value) {
+              <label
+                [class]="
+                  'flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 text-[11px] transition-colors ' +
+                  (textMode() === m.value
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border text-foreground hover:bg-secondary')
+                "
+              >
+                <input
+                  type="radio"
+                  [name]="'filter-mode-' + columnLabel()"
+                  [value]="m.value"
+                  [checked]="textMode() === m.value"
+                  class="size-3 accent-primary"
+                  (change)="setTextMode(m.value)"
+                />
+                <span class="truncate">{{ m.label }}</span>
+              </label>
+            }
+          </div>
+          <input
+            type="text"
+            [value]="textDraft()"
+            placeholder="Valor..."
+            class="block h-[25px] w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+            (input)="onTextInput($event)"
+            (keydown.enter)="$event.preventDefault(); applyText()"
+          />
+          <div class="flex justify-end gap-1 pt-1">
+            <app-button variant="ghost" size="sm" (clicked)="clearText()">Limpiar</app-button>
+            <app-button variant="primary" size="sm" (clicked)="applyText()">Aplicar</app-button>
+          </div>
+        </div>
+      } @else if (filter(); as selFilter) {
+        @if (selFilter.type === 'select') {
+          <div class="flex flex-col gap-2">
+            <div class="space-y-1">
+              @for (opt of selFilter.options; track opt.value) {
+                <label class="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-xs hover:bg-secondary">
+                  <input
+                    type="checkbox"
+                    [checked]="selectedSet().has(opt.value)"
+                    class="size-3.5 rounded border-input accent-primary"
+                    (change)="toggleOption(opt.value)"
+                  />
+                  <span>{{ opt.label }}</span>
+                </label>
+              }
+            </div>
+            <div class="flex justify-end gap-1 pt-1">
+              <app-button variant="ghost" size="sm" (clicked)="clearSelect()">Limpiar</app-button>
+              <app-button variant="primary" size="sm" (clicked)="applySelect()">Aplicar</app-button>
+            </div>
+          </div>
+        } @else {
+          <div class="flex flex-col gap-2">
+            <div class="space-y-1">
+              <span class="text-[11px] text-muted">Fecha exacta</span>
+              <input
+                type="date"
+                [value]="dateExact()"
+                class="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+                (change)="onDateExact($event)"
+              />
+            </div>
+            <div class="space-y-1">
+              <span class="text-[11px] text-muted">Desde</span>
+              <input
+                type="date"
+                [value]="dateGte()"
+                class="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+                (change)="onDateGte($event)"
+              />
+            </div>
+            <div class="space-y-1">
+              <span class="text-[11px] text-muted">Hasta</span>
+              <input
+                type="date"
+                [value]="dateLte()"
+                class="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+                (change)="onDateLte($event)"
+              />
+            </div>
+            <div class="flex justify-end gap-1 pt-1">
+              <app-button variant="ghost" size="sm" (clicked)="clearDate()">Limpiar</app-button>
+              <app-button variant="primary" size="sm" (clicked)="applyDate()">Aplicar</app-button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

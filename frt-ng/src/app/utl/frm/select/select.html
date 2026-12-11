@@ -1,0 +1,86 @@
+<div class="relative">
+  <button
+    #trigger
+    [id]="inputId()"
+    type="button"
+    role="combobox"
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="listbox"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-invalid]="hasError() ? true : null"
+    [disabled]="disabled()"
+    [class]="
+      'flex h-[25px] w-full cursor-pointer items-center justify-between gap-1 rounded border bg-white px-2 text-left text-xs leading-none transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background ' +
+      (isOpen()
+        ? 'border-primary ring-1 ring-primary ' + (openUp() ? 'rounded-t-none ' : 'rounded-b-none ')
+        : hasError()
+          ? 'border-danger '
+          : 'border-input hover:border-muted ') +
+      (selectedOption() ? 'text-foreground ' : 'text-muted ') +
+      extraClass()
+    "
+    (click)="toggle(trigger)"
+  >
+    <span class="truncate">{{ displayLabel() }}</span>
+    <app-icon
+      [name]="isOpen() ? 'chevronUp' : 'chevronDown'"
+      [size]="13"
+      [extraClass]="isOpen() ? 'text-primary' : 'text-muted-foreground'"
+    />
+  </button>
+
+  @if (isOpen()) {
+    <div
+      style="position: fixed; z-index: 9999;"
+      [style.left.px]="leftPx()"
+      [style.width.px]="widthPx()"
+      [style.max-height.px]="maxHeightPx()"
+      [style.top.px]="topPx()"
+      [style.bottom.px]="bottomPx()"
+      [class]="
+        'table-scroll overflow-y-auto border border-primary bg-popover shadow-lg ' +
+        (openUp() ? 'rounded-t border-b-0' : 'rounded-b border-t-0')
+      "
+    >
+      <ul role="listbox" class="py-0.5">
+        @if (placeholder() !== undefined) {
+          <li role="presentation">
+            <button
+              type="button"
+              role="option"
+              [attr.aria-selected]="value() === ''"
+              class="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs text-muted transition-colors hover:bg-primary/10 hover:text-primary focus:outline-none"
+              (click)="selectValue('')"
+            >
+              <span class="truncate">{{ placeholder() }}</span>
+              @if (value() === '') {
+                <app-icon name="check" [size]="13" extraClass="text-primary" />
+              }
+            </button>
+          </li>
+        }
+        @for (opt of options(); track opt.value) {
+          <li role="presentation">
+            <button
+              type="button"
+              role="option"
+              [attr.aria-selected]="opt.value === value()"
+              [class]="
+                'flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs transition-colors focus:outline-none ' +
+                (opt.value === value()
+                  ? 'font-medium text-primary hover:bg-primary/10'
+                  : 'text-foreground hover:bg-primary/10 hover:text-primary')
+              "
+              (click)="selectValue(opt.value)"
+            >
+              <span class="truncate">{{ opt.label }}</span>
+              @if (opt.value === value()) {
+                <app-icon name="check" [size]="13" extraClass="text-primary" />
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

@@ -1,22 +1,43 @@
+import { existsSync } from 'node:fs';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
+import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
+import { AllExceptionsFilter } from './utl/all-exceptions.filter.js';
 
-async function bootstrap() {
-  const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule,
-    new FastifyAdapter(),
-  );
+const bootstrap = async (): Promise<void> => {
+  if (existsSync('.env')) process.loadEnvFile();
+
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter());
+  const corsOrigin = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(Boolean);
+  const defaultDevOrigins = ['http://localhost:4200', 'http://localhost:5173', 'http://127.0.0.1:4200', 'http://127.0.0.1:5173'];
+  app.enableCors({
+    origin: corsOrigin?.length ? corsOrigin : process.env.NODE_ENV === 'production' ? false : defaultDevOrigins,
+    methods: ['GET', 'HEAD', 'PATCH', 'POST', 'OPTIONS'],
+  });
+  app.useBodyParser('application/json', {}, (_req, body, done) => {
+    const text = body.toString('utf8');
+    if (text === '') return done(null, undefined);
+    try {
+      done(null, JSON.parse(text));
+    } catch {
+      done(new BadRequestException('Invalid JSON body'), undefined);
+    }
+  });
+  app.enableShutdownHooks();
+  app.useGlobalFilters(new AllExceptionsFilter());
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
 
   const config = new DocumentBuilder()
     .setTitle('NestJS Backend')
-    .setDescription('API básica con NestJS, Fastify y Swagger')
+    .setDescription('API modular con NestJS, Fastify, Prisma y Swagger')
     .setVersion('1.0')
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, documentFactory);
 
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
-}
+};
+
 await bootstrap();

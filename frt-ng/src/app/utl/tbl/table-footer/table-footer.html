@@ -1,0 +1,45 @@
+<div class="flex min-h-[26px] shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 sm:px-3">
+  <div class="flex items-center gap-1">
+    <span>{{ sizeLabel() }}:</span>
+    <app-select
+      [ariaLabel]="sizeLabel()"
+      [value]="'' + size()"
+      [options]="sizeOptions"
+      extraClass="h-[18px] w-16 rounded border border-border bg-surface px-1 text-[11px]"
+      (valueChange)="sizeChanged.emit(+$event)"
+    />
+  </div>
+
+  <span class="tabular-nums">{{ showingText() }}</span>
+
+  <div class="flex items-center gap-0.5">
+    <app-icon-button
+      name="chevronsLeft"
+      [size]="13"
+      [disabled]="page() <= 1 || count() === 0"
+      label="Primera página"
+      (clicked)="pageChanged.emit(1)"
+    />
+    <app-icon-button
+      name="chevronLeft"
+      [size]="13"
+      [disabled]="page() <= 1 || count() === 0"
+      [label]="prevLabel()"
+      (clicked)="pageChanged.emit(page() - 1)"
+    />
+    <app-icon-button
+      name="chevronRight"
+      [size]="13"
+      [disabled]="page() >= last() || count() === 0"
+      [label]="nextLabel()"
+      (clicked)="pageChanged.emit(page() + 1)"
+    />
+    <app-icon-button
+      name="chevronsRight"
+      [size]="13"
+      [disabled]="page() >= last() || count() === 0"
+      label="Última página"
+      (clicked)="pageChanged.emit(last())"
+    />
+  </div>
+</div>

@@ -1,20 +1,24 @@
 """
 URL configuration for cnf project.
 """
+from django.conf import settings
 from django.contrib import admin
-from django.urls import path
-from drf_spectacular.views import (
-  SpectacularAPIView,
-  SpectacularRedocView,
-  SpectacularSwaggerView,
-)
+from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from rest_framework.permissions import AllowAny, IsAdminUser
 
 from .views import welcome_view
+
+_docs_permissions = [AllowAny] if settings.DEBUG else [IsAdminUser]
 
 urlpatterns = [
   path('', welcome_view, name='welcome'),
   path('admin/', admin.site.urls),
-  path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
-  path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
-  path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
+  path('api/schema/', SpectacularAPIView.as_view(permission_classes=_docs_permissions), name='schema'),
+  path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema', permission_classes=_docs_permissions), name='swagger-ui'),
+  path('api/redoc/', SpectacularRedocView.as_view(url_name='schema', permission_classes=_docs_permissions), name='redoc'),
+  path('api/', include('mod.tsk.tsk.urls')),
 ]
+
+handler404 = 'utl.exceptions.json_404_handler'
+handler500 = 'utl.exceptions.json_500_handler'

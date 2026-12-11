@@ -1,0 +1,9 @@
+@if (empty()) {
+  <tr>
+    <td [attr.colspan]="colCount()" class="px-4 py-12 text-center text-xs text-muted-foreground">
+      {{ emptyText() }}
+    </td>
+  </tr>
+} @else {
+  <ng-content />
+}

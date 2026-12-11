@@ -2,6 +2,7 @@
 
 ## Stack
 - **Framework**: React 19.3 + TypeScript + Vite 8 + React Compiler (`babel-plugin-react-compiler`)
+- **Data Fetching**: `@tanstack/react-query` + `axios`
 - **Linter**: `oxlint`
 
 ## Scripts

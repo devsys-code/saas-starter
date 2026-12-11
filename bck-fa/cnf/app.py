@@ -1,0 +1,124 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy.exc import DataError, IntegrityError
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from cnf.config import settings
+from cnf.db import engine
+from mod.tsk.tsk.router import router as task_router
+
+
+class _BodyTooLarge(Exception):
+  pass
+
+
+class BodySizeLimitMiddleware:
+  """Pure ASGI middleware that enforces max_body_bytes on streaming/chunked and Content-Length requests."""
+
+  def __init__(self, app: ASGIApp, max_body_bytes: int) -> None:
+    self.app = app
+    self.max_body_bytes = max_body_bytes
+
+  async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    if scope['type'] != 'http':
+      await self.app(scope, receive, send)
+      return
+
+    for header_name, header_value in scope.get('headers', []):
+      if header_name.lower() == b'content-length':
+        try:
+          if int(header_value.decode('latin-1')) > self.max_body_bytes:
+            response = JSONResponse(
+              status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+              content={'detail': 'Request body too large'},
+            )
+            await response(scope, receive, send)
+            return
+        except ValueError:
+          pass
+        break
+
+    received_bytes = 0
+    body_too_large = False
+    response_started = False
+
+    async def limited_receive() -> Message:
+      nonlocal received_bytes, body_too_large
+      message = await receive()
+      if message['type'] == 'http.request':
+        received_bytes += len(message.get('body', b''))
+        if received_bytes > self.max_body_bytes:
+          body_too_large = True
+          raise _BodyTooLarge()
+      return message
+
+    async def tracking_send(message: Message) -> None:
+      nonlocal response_started
+      if body_too_large:
+        return
+      if message['type'] == 'http.response.start':
+        response_started = True
+      await send(message)
+
+    try:
+      await self.app(scope, limited_receive, tracking_send)
+    except _BodyTooLarge:
+      pass
+
+    if body_too_large and not response_started:
+      response = JSONResponse(
+        status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+        content={'detail': 'Request body too large'},
+      )
+      await response(scope, receive, send)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+  yield
+  engine.dispose()
+
+
+app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
+
+app.add_middleware(BodySizeLimitMiddleware, max_body_bytes=settings.max_body_bytes)
+
+allowed_origins = [origin.strip() for origin in settings.cors_allowed_origins.split(',') if origin.strip()]
+app.add_middleware(
+  CORSMiddleware,
+  allow_origins=allowed_origins,
+  allow_methods=['*'],
+  allow_headers=['*'],
+)
+
+
+@app.exception_handler(IntegrityError)
+def integrity_error_handler(_request: Request, _exc: IntegrityError):
+  return JSONResponse(
+    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+    content={'detail': 'Database integrity constraint violated'},
+  )
+
+
+@app.exception_handler(DataError)
+def data_error_handler(_request: Request, _exc: DataError):
+  return JSONResponse(
+    status_code=status.HTTP_400_BAD_REQUEST,
+    content={'detail': 'Invalid data for database column'},
+  )
+
+
+class WelcomeResponse(BaseModel):
+  message: str
+
+
+@app.get('/')
+def read_root() -> WelcomeResponse:
+  return WelcomeResponse(message='¡Bienvenido a la API de FastAPI!')
+
+
+app.include_router(task_router)

@@ -10,22 +10,40 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ns7*8wyzfkd47$8%c_jue&06xnksamsq-ku-y-y(3v73(e&ewn'
+SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+  raise RuntimeError('SECRET_KEY environment variable is required')
+
+def _env_bool(name: str, default: bool = False) -> bool:
+  raw = os.getenv(name)
+  if raw is None:
+    return default
+  return raw.strip().lower() in {'true', '1', 'yes'}
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = _env_bool('DEBUG', False)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+  host.strip()
+  for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+  if host.strip()
+]
 
 
 # Application definition
@@ -37,9 +55,11 @@ INSTALLED_APPS = [
   'django.contrib.sessions',
   'django.contrib.messages',
   'django.contrib.staticfiles',
+  'django.contrib.postgres',
   'rest_framework',
   'corsheaders',
   'drf_spectacular',
+  'mod.tsk.tsk',
 ]
 
 MIDDLEWARE = [
@@ -76,11 +96,42 @@ WSGI_APPLICATION = 'cnf.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-  'default': {
-    'ENGINE': 'django.db.backends.sqlite3',
-    'NAME': BASE_DIR / 'db.sqlite3',
+def _build_database_config() -> dict:
+  database_url = os.getenv('DATABASE_URL')
+  if not database_url:
+    return {
+      'ENGINE': 'django.db.backends.sqlite3',
+      'NAME': BASE_DIR / 'db.sqlite3',
+    }
+
+  parsed = urlparse(database_url)
+  schema = parse_qs(parsed.query).get('schema', ['public'])[0]
+  options = {'options': f'-c search_path={schema}'}
+  try:
+    import psycopg_pool  # noqa: F401
+    options['pool'] = {
+      'min_size': int(os.getenv('DB_POOL_MIN_SIZE', '2')),
+      'max_size': int(os.getenv('DB_POOL_MAX_SIZE', '20')),
+      'timeout': float(os.getenv('DB_POOL_TIMEOUT', '10')),
+    }
+  except ImportError:
+    pass
+
+  return {
+    'ENGINE': 'django.db.backends.postgresql',
+    'NAME': parsed.path.lstrip('/'),
+    'USER': parsed.username or '',
+    'PASSWORD': parsed.password or '',
+    'HOST': parsed.hostname or 'localhost',
+    'PORT': str(parsed.port or 5432),
+    'CONN_MAX_AGE': 0,
+    'CONN_HEALTH_CHECKS': True,
+    'OPTIONS': options,
   }
+
+
+DATABASES = {
+  'default': _build_database_config(),
 }
 
 
@@ -124,16 +175,49 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+DEFAULT_EMAIL_BACKEND = (
+  'django.core.mail.backends.console.EmailBackend'
+  if DEBUG
+  else 'django.core.mail.backends.smtp.EmailBackend'
+)
+
 MAILERS = {
   'default': {
-    'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    'BACKEND': os.getenv('EMAIL_BACKEND', DEFAULT_EMAIL_BACKEND),
+    'HOST': os.getenv('EMAIL_HOST', 'localhost'),
+    'PORT': int(os.getenv('EMAIL_PORT', '25')),
+    'USER': os.getenv('EMAIL_HOST_USER', ''),
+    'PASSWORD': os.getenv('EMAIL_HOST_PASSWORD', ''),
+    'USE_TLS': _env_bool('EMAIL_USE_TLS', False),
+    'USE_SSL': _env_bool('EMAIL_USE_SSL', False),
   },
 }
 
-CORS_ALLOW_ALL_ORIGINS = True
+if not DEBUG:
+  SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '31536000'))
+  SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool('SECURE_HSTS_INCLUDE_SUBDOMAINS', True)
+  SECURE_HSTS_PRELOAD = _env_bool('SECURE_HSTS_PRELOAD', True)
+  SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', True)
+  SESSION_COOKIE_SECURE = _env_bool('SESSION_COOKIE_SECURE', True)
+  CSRF_COOKIE_SECURE = _env_bool('CSRF_COOKIE_SECURE', True)
+  if _env_bool('SECURE_PROXY_SSL_HEADER', False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+CORS_ALLOWED_ORIGINS = [
+  origin.strip()
+  for origin in os.getenv(
+    'CORS_ALLOWED_ORIGINS',
+    'http://localhost:4200,http://localhost:5173,http://127.0.0.1:4200,http://127.0.0.1:5173',
+  ).split(',')
+  if origin.strip()
+]
 
 REST_FRAMEWORK = {
   'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+  'DEFAULT_PERMISSION_CLASSES': [
+    'rest_framework.permissions.AllowAny',
+  ],
+  'EXCEPTION_HANDLER': 'utl.exceptions.custom_exception_handler',
 }
 
 SPECTACULAR_SETTINGS = {

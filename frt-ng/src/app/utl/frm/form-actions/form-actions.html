@@ -1,0 +1,8 @@
+<div class="mt-2.5 flex items-center justify-end gap-2 border-t border-border pt-2.5">
+  <app-button type="submit" variant="primary" [disabled]="submitting()">
+    {{ submitLabel() }}
+  </app-button>
+  <app-button variant="danger" [disabled]="submitting()" (clicked)="cancelled.emit()">
+    {{ cancelLabel() }}
+  </app-button>
+</div>

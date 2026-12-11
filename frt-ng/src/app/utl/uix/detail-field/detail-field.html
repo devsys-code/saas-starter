@@ -1,0 +1,6 @@
+<div>
+  <dt class="text-[11px] font-medium text-muted-foreground">{{ label() }}</dt>
+  <dd [class]="'mt-0.5 text-xs text-foreground break-words ' + (mono() ? 'font-mono text-[11px]' : '')">
+    <ng-content />
+  </dd>
+</div>

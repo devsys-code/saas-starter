@@ -1,0 +1,61 @@
+import { Component, input } from '@angular/core';
+
+export type IconName =
+  | 'alert'
+  | 'archive'
+  | 'arrowDown'
+  | 'arrowUp'
+  | 'calendar'
+  | 'check'
+  | 'chevronDown'
+  | 'chevronLeft'
+  | 'chevronRight'
+  | 'chevronsLeft'
+  | 'chevronsRight'
+  | 'sort'
+  | 'chevronUp'
+  | 'download'
+  | 'eye'
+  | 'eyeOff'
+  | 'file'
+  | 'fileCode'
+  | 'fileSpreadsheet'
+  | 'fileText'
+  | 'filter'
+  | 'globe'
+  | 'info'
+  | 'keyRound'
+  | 'languages'
+  | 'layers'
+  | 'dashboard'
+  | 'listChecks'
+  | 'tasks'
+  | 'logOut'
+  | 'maximize'
+  | 'menu'
+  | 'minimize'
+  | 'moon'
+  | 'edit'
+  | 'plus'
+  | 'refresh'
+  | 'restore'
+  | 'search'
+  | 'sun'
+  | 'toggleLeft'
+  | 'toggleRight'
+  | 'trash'
+  | 'user'
+  | 'close';
+
+@Component({
+  selector: 'app-icon',
+  templateUrl: './icon.html',
+  styleUrl: './icon.css',
+})
+export class Icon {
+  readonly name = input.required<IconName>();
+  readonly size = input(14);
+  readonly strokeWidth = input(1.75);
+  readonly spin = input(false);
+  readonly extraClass = input('');
+}

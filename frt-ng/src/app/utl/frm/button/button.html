@@ -1,0 +1,9 @@
+<button
+  [type]="type()"
+  [disabled]="disabled()"
+  [attr.aria-label]="ariaLabel()"
+  [class]="classes()"
+  (click)="clicked.emit($event)"
+>
+  <ng-content />
+</button>

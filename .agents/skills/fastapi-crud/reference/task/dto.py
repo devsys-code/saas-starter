@@ -1,0 +1,57 @@
+from datetime import datetime
+from enum import Enum
+from typing import Annotated
+import uuid
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
+
+
+def _reject_nul(value: str) -> str:
+  if '\x00' in value:
+    raise ValueError('NUL characters are not allowed')
+  return value
+
+
+NoNulStr = Annotated[str, AfterValidator(_reject_nul)]
+
+
+class TaskStatus(str, Enum):
+  RED = 'red'
+  YELLOW = 'yellow'
+  GREEN = 'green'
+
+
+class TaskOut(BaseModel):
+  model_config = ConfigDict(from_attributes=True)
+
+  id: uuid.UUID
+  title: str
+  description: str | None
+  status: TaskStatus
+  is_active: bool
+  created_at: datetime
+  updated_at: datetime
+  deleted_at: datetime | None
+
+
+class TaskCreate(BaseModel):
+  model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+
+  title: NoNulStr = Field(min_length=1, max_length=200)
+  description: NoNulStr | None = Field(default=None, max_length=2000)
+  status: TaskStatus = TaskStatus.YELLOW
+
+
+class TaskUpdate(BaseModel):
+  model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+
+  title: NoNulStr | None = Field(default=None, min_length=1, max_length=200)
+  description: NoNulStr | None = Field(default=None, max_length=2000)
+  status: TaskStatus | None = None
+
+  @field_validator('title', 'status', mode='before')
+  @classmethod
+  def reject_explicit_null(cls, value):
+    if value is None:
+      raise ValueError('Field cannot be null')
+    return value

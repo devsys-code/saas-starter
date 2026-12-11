@@ -1,9 +1,9 @@
 <script setup lang="ts">
-const getWelcomeMessage = (): string => 'Bienvenido a SaaS Template'
+import LytPage from './utl/lyt/LytPage.vue';
 </script>
 
 <template>
-  <main>
-    <h1>{{ getWelcomeMessage() }}</h1>
-  </main>
+  <LytPage>
+    <RouterView />
+  </LytPage>
 </template>

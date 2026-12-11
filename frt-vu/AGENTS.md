@@ -2,6 +2,7 @@
 
 ## Stack
 - **Framework**: Vue 3.5 + TypeScript + Vite 8 + `vue-tsc`
+- **Data Fetching**: `@tanstack/vue-query` + `axios`
 
 ## Scripts
 - `npm run dev`: servidor de desarrollo con Vite

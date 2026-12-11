@@ -1,0 +1,24 @@
+enum TaskStatus {
+  red
+  yellow
+  green
+}
+
+model Task {
+  id          String     @id @db.Uuid
+  title       String     @db.VarChar(200)
+  description String?    @db.Text
+  status      TaskStatus @default(yellow)
+  is_active   Boolean    @default(true)
+  created_at  DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime   @updatedAt @db.Timestamptz(6)
+  deleted_at  DateTime?  @db.Timestamptz(6)
+
+  @@index([status])
+  @@index([is_active])
+  @@index([created_at(sort: Desc)])
+  @@index([is_active, created_at(sort: Desc)])
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "tsk_task_title_trgm_idx")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "tsk_task_description_trgm_idx")
+  @@map("tsk_task")
+}

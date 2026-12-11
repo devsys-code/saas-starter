@@ -1,0 +1,66 @@
+<tr class="h-[26px] border-b border-slate-200 dark:border-zinc-700">
+  @if (selectable()) {
+    <th scope="col" class="h-[26px] w-10 border-r border-slate-200 px-2 py-0 text-center dark:border-zinc-700">
+      <input
+        type="checkbox"
+        aria-label="Seleccionar todos"
+        [checked]="allSelected() && hasRows()"
+        [disabled]="!hasRows()"
+        class="size-3.5 cursor-pointer rounded border border-input bg-background accent-primary"
+        (change)="onToggleAll($event)"
+      />
+    </th>
+  }
+  @if (actionsLabel()) {
+    <th scope="col" class="h-[26px] w-20 whitespace-nowrap border-r border-slate-200 px-2 py-0 text-center dark:border-zinc-700">
+      {{ actionsLabel() }}
+    </th>
+  }
+  @for (col of columns(); track col.key; let last = $last) {
+    <th
+      scope="col"
+      [class]="
+        'group/th h-[26px] whitespace-nowrap border-slate-200 px-2 py-0 dark:border-zinc-700 ' +
+        (last ? '' : 'border-r ') +
+        (col.className ?? '')
+      "
+    >
+      <div class="flex items-center gap-1.5">
+        @if (col.sortable) {
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 hover:text-foreground"
+            (click)="sorted.emit(col.key)"
+          >
+            <span>{{ col.label }}</span>
+            <app-icon
+              [name]="
+                ordering() === col.key || ordering() === '-' + col.key
+                  ? (ordering() === '-' + col.key ? 'arrowDown' : 'arrowUp')
+                  : 'sort'
+              "
+              [size]="11"
+              [class]="
+                'transition-opacity ' +
+                (ordering() === col.key || ordering() === '-' + col.key
+                  ? 'text-primary opacity-100'
+                  : 'text-muted opacity-0 group-hover/th:opacity-100')
+              "
+            />
+          </button>
+        } @else {
+          <span>{{ col.label }}</span>
+        }
+
+        @if (col.filter) {
+          <app-table-filter-popover
+            [columnLabel]="col.label"
+            [filter]="col.filter"
+            [values]="filterValues()"
+            (applied)="filterApplied.emit($event)"
+          />
+        }
+      </div>
+    </th>
+  }
+</tr>

@@ -1,0 +1,123 @@
+<header class="z-20 flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-2.5">
+  <div class="flex min-w-0 items-center gap-2">
+    <app-icon-button
+      [name]="sidebarOpen() ? 'close' : 'menu'"
+      [size]="15"
+      [label]="sidebarOpen() ? 'Ocultar menú' : 'Mostrar menú'"
+      (clicked)="toggleSidebar.emit()"
+    />
+    <div class="flex min-w-0 select-none items-center gap-2">
+      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-xs">
+        <app-icon name="layers" [size]="13" />
+      </span>
+      <span class="truncate text-sm font-bold tracking-tight text-foreground">CoreOps</span>
+    </div>
+  </div>
+
+  <div class="flex shrink-0 items-center gap-3">
+    <div class="relative">
+      <app-icon-button
+        name="languages"
+        [size]="15"
+        [label]="i18n.t('common.language')"
+        (clicked)="toggleLangMenu()"
+      />
+      @if (langOpen()) {
+        <div
+          role="menu"
+          class="absolute right-0 z-50 mt-1.5 w-36 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg"
+        >
+          @for (opt of localeOptions; track opt.value) {
+            <button
+              type="button"
+              role="menuitem"
+              [class]="
+                'flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-1.5 text-left text-xs transition-colors ' +
+                (i18n.locale() === opt.value
+                  ? 'font-medium text-primary hover:bg-primary/10'
+                  : 'text-foreground hover:bg-accent')
+              "
+              (click)="selectLocale(opt.value)"
+            >
+              <span>{{ opt.label }}</span>
+              @if (i18n.locale() === opt.value) {
+                <app-icon name="check" [size]="13" extraClass="text-primary" />
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <app-icon-button
+      [name]="isFullscreen() ? 'minimize' : 'maximize'"
+      [size]="15"
+      [label]="isFullscreen() ? 'Salir de pantalla completa' : 'Pantalla completa'"
+      (clicked)="toggleFullscreen()"
+    />
+
+    <app-icon-button
+      [name]="theme.mode() === 'dark' ? 'sun' : 'moon'"
+      [size]="15"
+      [label]="i18n.t('common.theme')"
+      (clicked)="theme.toggle()"
+    />
+
+    <div class="relative">
+      <app-icon-button
+        name="user"
+        [size]="15"
+        label="Menú de cuenta"
+        (clicked)="toggleUserMenu()"
+      />
+      @if (userOpen()) {
+        <div
+          role="menu"
+          class="absolute right-0 z-50 mt-1.5 w-44 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg"
+        >
+          <div class="py-0.5">
+            <button
+              type="button"
+              role="menuitem"
+              class="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+              (click)="openUserModal('Información de cuenta')"
+            >
+              <app-icon name="info" [size]="14" extraClass="text-muted" />
+              <span>Información</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+              (click)="openUserModal('Cambiar contraseña')"
+            >
+              <app-icon name="keyRound" [size]="14" extraClass="text-muted" />
+              <span>Cambiar contraseña</span>
+            </button>
+          </div>
+          <div class="border-t border-border pt-1">
+            <button
+              type="button"
+              role="menuitem"
+              class="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-danger transition-colors hover:bg-danger/10"
+              (click)="handleLogout()"
+            >
+              <app-icon name="logOut" [size]="14" />
+              <span>Cerrar sesión</span>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</header>
+
+<app-modal
+  [open]="modalTitle() !== null"
+  [title]="modalTitle() ?? ''"
+  (closed)="modalTitle.set(null)"
+>
+  <p class="py-4 text-center text-xs text-muted">
+    Esta sección aún no está programada.
+  </p>
+</app-modal>

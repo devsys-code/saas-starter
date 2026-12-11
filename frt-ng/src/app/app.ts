@@ -1,18 +1,14 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Page } from './utl/lyt/page/page';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styles: [],
+  imports: [RouterOutlet, Page],
   template: `
-    <main>
-      <h1>{{ getWelcomeMessage() }}</h1>
-    </main>
-
-    <router-outlet />
+    <app-page-layout>
+      <router-outlet />
+    </app-page-layout>
   `,
 })
-export class App {
-  protected readonly getWelcomeMessage = (): string => 'Bienvenido a SaaS Template';
-}
+export class App {}
