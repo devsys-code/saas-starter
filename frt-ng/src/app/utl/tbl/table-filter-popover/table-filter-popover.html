@@ -1,7 +1,7 @@
 <div class="relative inline-flex items-center">
   <button
     type="button"
-    [attr.aria-label]="'Filtrar ' + columnLabel()"
+    [attr.aria-label]="i18n.t('table.filterColumn', { column: columnLabel() })"
     [class]="
       'rounded p-0.5 transition-opacity hover:bg-accent ' +
       (isActive() ? 'text-primary opacity-100' : 'text-muted opacity-0 group-hover/th:opacity-100 focus-visible:opacity-100')
@@ -15,16 +15,16 @@
     <div
       [style.top.px]="popoverTop()"
       [style.left.px]="popoverLeft()"
-      class="fixed z-50 w-60 whitespace-normal rounded-xl border border-border bg-popover p-3 text-left font-normal text-popover-foreground shadow-xl"
+      class="fixed z-50 mt-1 w-60 animate-scale-in whitespace-normal rounded-xl border border-border bg-popover p-3 text-left font-normal text-popover-foreground shadow-xl"
       (click)="$event.stopPropagation()"
     >
       @if (filter().type === 'text') {
         <div class="flex flex-col gap-2">
           <div class="grid grid-cols-2 gap-1">
-            @for (m of textModeOptions; track m.value) {
+            @for (m of textModeOptions(); track m.value) {
               <label
                 [class]="
-                  'flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 text-[11px] transition-colors ' +
+                  'flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 text-2xs transition-colors ' +
                   (textMode() === m.value
                     ? 'border-primary bg-primary/10 text-primary'
                     : 'border-border text-foreground hover:bg-secondary')
@@ -45,14 +45,14 @@
           <input
             type="text"
             [value]="textDraft()"
-            placeholder="Valor..."
-            class="block h-[25px] w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+            [placeholder]="i18n.t('table.filterValuePlaceholder')"
+            class="block h-6.25 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
             (input)="onTextInput($event)"
             (keydown.enter)="$event.preventDefault(); applyText()"
           />
           <div class="flex justify-end gap-1 pt-1">
-            <app-button variant="ghost" size="sm" (clicked)="clearText()">Limpiar</app-button>
-            <app-button variant="primary" size="sm" (clicked)="applyText()">Aplicar</app-button>
+            <app-button variant="ghost" size="sm" (clicked)="clearText()">{{ i18n.t('common.clear') }}</app-button>
+            <app-button variant="primary" size="sm" (clicked)="applyText()">{{ i18n.t('common.apply') }}</app-button>
           </div>
         </div>
       } @else if (filter(); as selFilter) {
@@ -72,42 +72,42 @@
               }
             </div>
             <div class="flex justify-end gap-1 pt-1">
-              <app-button variant="ghost" size="sm" (clicked)="clearSelect()">Limpiar</app-button>
-              <app-button variant="primary" size="sm" (clicked)="applySelect()">Aplicar</app-button>
+              <app-button variant="ghost" size="sm" (clicked)="clearSelect()">{{ i18n.t('common.clear') }}</app-button>
+              <app-button variant="primary" size="sm" (clicked)="applySelect()">{{ i18n.t('common.apply') }}</app-button>
             </div>
           </div>
         } @else {
           <div class="flex flex-col gap-2">
             <div class="space-y-1">
-              <span class="text-[11px] text-muted">Fecha exacta</span>
+              <span class="text-2xs text-muted">{{ i18n.t('table.dateExact') }}</span>
               <input
                 type="date"
                 [value]="dateExact()"
-                class="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+                [class]="dateInputClass"
                 (change)="onDateExact($event)"
               />
             </div>
             <div class="space-y-1">
-              <span class="text-[11px] text-muted">Desde</span>
+              <span class="text-2xs text-muted">{{ i18n.t('table.dateFrom') }}</span>
               <input
                 type="date"
                 [value]="dateGte()"
-                class="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+                [class]="dateInputClass"
                 (change)="onDateGte($event)"
               />
             </div>
             <div class="space-y-1">
-              <span class="text-[11px] text-muted">Hasta</span>
+              <span class="text-2xs text-muted">{{ i18n.t('table.dateTo') }}</span>
               <input
                 type="date"
                 [value]="dateLte()"
-                class="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+                [class]="dateInputClass"
                 (change)="onDateLte($event)"
               />
             </div>
             <div class="flex justify-end gap-1 pt-1">
-              <app-button variant="ghost" size="sm" (clicked)="clearDate()">Limpiar</app-button>
-              <app-button variant="primary" size="sm" (clicked)="applyDate()">Aplicar</app-button>
+              <app-button variant="ghost" size="sm" (clicked)="clearDate()">{{ i18n.t('common.clear') }}</app-button>
+              <app-button variant="primary" size="sm" (clicked)="applyDate()">{{ i18n.t('common.apply') }}</app-button>
             </div>
           </div>
         }

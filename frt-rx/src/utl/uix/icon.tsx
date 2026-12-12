@@ -1,104 +1,7 @@
-import type { LucideIcon } from 'lucide-react';
 import type { ButtonHTMLAttributes } from 'react';
-import {
-  AlertCircle,
-  Archive,
-  ArrowDown,
-  ArrowUp,
-  Calendar,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  ChevronsUpDown,
-  ChevronUp,
-  Download,
-  Eye,
-  EyeOff,
-  File,
-  FileCode,
-  FileSpreadsheet,
-  FileText,
-  Filter,
-  Globe,
-  Info,
-  KeyRound,
-  Languages,
-  Layers,
-  LayoutDashboard,
-  ListChecks,
-  ListTodo,
-  LogOut,
-  Maximize,
-  Menu,
-  Minimize,
-  Moon,
-  Pencil,
-  Plus,
-  RefreshCw,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-  Sun,
-  ToggleLeft,
-  ToggleRight,
-  Trash2,
-  User,
-  X,
-} from 'lucide-react';
+import { ICONS, type IconName } from './icon-map.ts';
 
-export const ICONS = {
-  alert: AlertCircle,
-  archive: Archive,
-  arrowDown: ArrowDown,
-  arrowUp: ArrowUp,
-  calendar: Calendar,
-  check: Check,
-  chevronDown: ChevronDown,
-  chevronLeft: ChevronLeft,
-  chevronRight: ChevronRight,
-  chevronsLeft: ChevronsLeft,
-  chevronsRight: ChevronsRight,
-  sort: ChevronsUpDown,
-  chevronUp: ChevronUp,
-  download: Download,
-  eye: Eye,
-  eyeOff: EyeOff,
-  file: File,
-  fileCode: FileCode,
-  fileSpreadsheet: FileSpreadsheet,
-  fileText: FileText,
-  filter: Filter,
-  globe: Globe,
-  info: Info,
-  keyRound: KeyRound,
-  languages: Languages,
-  layers: Layers,
-  dashboard: LayoutDashboard,
-  listChecks: ListChecks,
-  tasks: ListTodo,
-  logOut: LogOut,
-  maximize: Maximize,
-  menu: Menu,
-  minimize: Minimize,
-  moon: Moon,
-  edit: Pencil,
-  plus: Plus,
-  refresh: RefreshCw,
-  restore: RotateCcw,
-  search: Search,
-  sliders: SlidersHorizontal,
-  sun: Sun,
-  toggleLeft: ToggleLeft,
-  toggleRight: ToggleRight,
-  trash: Trash2,
-  user: User,
-  close: X,
-} as const satisfies Record<string, LucideIcon>;
-
-export type IconName = keyof typeof ICONS;
+export type { IconName };
 
 export interface IconProps {
   name: IconName;
@@ -164,7 +67,7 @@ export function IconButton({
       aria-label={label}
       style={{ width: size + 8, height: size + 8, ...style }}
       {...props}
-      className={`group inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md p-0 transition-colors duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${VARIANT_CLASSES[variant]} ${className}`.trim()}
+      className={`group inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md p-0 transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 ${VARIANT_CLASSES[variant]} ${className}`.trim()}
     >
       <Icon name={name} size={size} spin={spin} className="group-hover:scale-110" />
     </button>

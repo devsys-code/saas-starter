@@ -21,7 +21,7 @@ import UiIcon from '../../utl/uix/UiIcon.vue';
           <div class="pt-2">
             <RouterLink
               to="/task"
-              class="inline-flex h-[25px] items-center gap-1.5 rounded bg-primary px-2.5 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover"
+              class="inline-flex h-6.25 items-center gap-1.5 rounded bg-primary px-2.5 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover"
             >
               <UiIcon name="tasks" :size="13" />
               <span>Ir a Tarea</span>

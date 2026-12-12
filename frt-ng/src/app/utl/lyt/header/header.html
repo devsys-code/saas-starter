@@ -25,7 +25,7 @@
       @if (langOpen()) {
         <div
           role="menu"
-          class="absolute right-0 z-50 mt-1.5 w-36 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg"
+          class="animate-scale-in absolute right-0 z-50 mt-1.5 w-36 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg"
         >
           @for (opt of localeOptions; track opt.value) {
             <button
@@ -73,13 +73,13 @@
       @if (userOpen()) {
         <div
           role="menu"
-          class="absolute right-0 z-50 mt-1.5 w-44 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg"
+          class="animate-scale-in absolute right-0 z-50 mt-1.5 w-44 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg"
         >
           <div class="py-0.5">
             <button
               type="button"
               role="menuitem"
-              class="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+              [class]="menuItemClass"
               (click)="openUserModal('Información de cuenta')"
             >
               <app-icon name="info" [size]="14" extraClass="text-muted" />
@@ -88,7 +88,7 @@
             <button
               type="button"
               role="menuitem"
-              class="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+              [class]="menuItemClass"
               (click)="openUserModal('Cambiar contraseña')"
             >
               <app-icon name="keyRound" [size]="14" extraClass="text-muted" />
@@ -115,6 +115,7 @@
 <app-modal
   [open]="modalTitle() !== null"
   [title]="modalTitle() ?? ''"
+  maxWidthClass="max-w-sm"
   (closed)="modalTitle.set(null)"
 >
   <p class="py-4 text-center text-xs text-muted">

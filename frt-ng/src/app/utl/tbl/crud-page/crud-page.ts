@@ -1,14 +1,14 @@
 import { Component, input } from '@angular/core';
 import { Title } from '../../lyt/title/title';
+import { Card } from '../../uix/card/card';
 
 @Component({
   selector: 'app-crud-page',
-  imports: [Title],
+  imports: [Title, Card],
   host: {
-    class: 'flex min-h-0 flex-1 flex-col gap-1',
+    class: 'flex min-h-0 flex-1 flex-col gap-1 animate-slide-in',
   },
   templateUrl: './crud-page.html',
-  styleUrl: './crud-page.css',
 })
 export class CrudPage {
   readonly title = input.required<string>();

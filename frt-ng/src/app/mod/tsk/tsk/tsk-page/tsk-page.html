@@ -10,6 +10,7 @@
     [isLoading]="listQuery.isPending() || listQuery.isFetching()"
     [isExporting]="isExporting()"
     [params]="params()"
+    [selectionResetTick]="selectionResetTick()"
     (paramsChanged)="onParamsChange($event)"
     (cleared)="onClearFilters()"
     (refreshed)="listQuery.refetch()"
@@ -26,13 +27,15 @@
     [title]="editingTask() ? i18n.t('task.editTitle') : i18n.t('task.new')"
     (closed)="closeForm()"
   >
-    <app-tsk-form
-      [initial]="editingTask()"
-      [submitting]="createMutation.isPending() || updateMutation.isPending()"
-      [serverError]="formError()"
-      (submitted)="onSubmitForm($event)"
-      (cancelled)="closeForm()"
-    />
+    @defer (when formOpen()) {
+      <app-tsk-form
+        [initial]="editingTask()"
+        [submitting]="createMutation.isPending() || updateMutation.isPending()"
+        [serverError]="formError()"
+        (submitted)="onSubmitForm($event)"
+        (cancelled)="closeForm()"
+      />
+    }
   </app-modal>
 
   <app-modal
@@ -40,18 +43,47 @@
     [title]="i18n.t('task.detailTitle')"
     (closed)="detailTarget.set(null)"
   >
-    @if (detailQuery.isPending()) {
-      <app-loading [label]="i18n.t('common.loading')" />
-    } @else if (detailQuery.error()) {
-      <app-alert variant="danger">{{ extractError(detailQuery.error()) }}</app-alert>
-    } @else if (detailQuery.data(); as task) {
-      <app-tsk-detail
-        [task]="task"
-        [busy]="deleteMutation.isPending() || restoreMutation.isPending()"
-        (edited)="editFromDetail(task)"
-        (removed)="onDelete(task)"
-        (restored)="onRestore(task)"
-      />
+    @defer (when !!detailTarget()) {
+      @if (detailQuery.isPending()) {
+        <app-loading [label]="i18n.t('common.loading')" />
+      } @else if (detailQuery.error()) {
+        <app-alert variant="danger">{{ extractError(detailQuery.error()) }}</app-alert>
+      } @else if (detailQuery.data(); as task) {
+        <app-tsk-detail
+          [task]="task"
+          [busy]="deleteMutation.isPending() || restoreMutation.isPending()"
+          (edited)="editFromDetail(task)"
+          (removed)="onDelete(task)"
+          (restored)="onRestore(task)"
+        />
+      }
+    }
+  </app-modal>
+
+  <app-modal
+    [open]="!!confirmAction()"
+    [title]="i18n.t('common.confirmTitle')"
+    maxWidthClass="max-w-sm"
+    (closed)="closeConfirm()"
+  >
+    @if (confirmAction(); as action) {
+      <div class="flex flex-col gap-4 py-1">
+        <p class="text-sm text-foreground">
+          {{ action.type === 'delete' ? i18n.t('common.confirmDelete') : i18n.t('common.confirmRestore') }}
+        </p>
+        <div class="flex justify-end gap-2">
+          <app-button variant="ghost" size="sm" (clicked)="closeConfirm()">
+            {{ i18n.t('common.cancel') }}
+          </app-button>
+          <app-button
+            [variant]="action.type === 'delete' ? 'danger' : 'primary'"
+            size="sm"
+            (clicked)="executeConfirm()"
+          >
+            {{ i18n.t('common.confirm') }}
+          </app-button>
+        </div>
+      </div>
     }
   </app-modal>
 </app-crud-page>

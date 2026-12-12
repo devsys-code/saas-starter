@@ -1,7 +1,6 @@
-import { createContext, use, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { ENV } from './env.ts';
-
-export type Locale = 'es' | 'en';
+import { I18nContext, type I18nContextValue, type Locale } from './i18n-context.ts';
 
 const STORAGE_KEY = 'app_locale';
 
@@ -36,11 +35,42 @@ const MESSAGES: Record<Locale, Record<string, string>> = {
     'common.language': 'Idioma',
     'common.confirmDelete': '¿Deseas desactivar este registro?',
     'common.confirmRestore': '¿Deseas restaurar este registro?',
+    'common.clear': 'Limpiar',
+    'common.apply': 'Aplicar',
+    'common.close': 'Cerrar',
+    'common.confirm': 'Confirmar',
+    'common.confirmTitle': 'Confirmar acción',
+    'table.filterColumn': 'Filtrar {column}',
+    'table.filterMode.contains': 'Contiene',
+    'table.filterMode.startswith': 'Empieza por',
+    'table.filterMode.endswith': 'Termina en',
+    'table.filterMode.exact': 'Exacto',
+    'table.filterValuePlaceholder': 'Valor...',
+    'table.dateExact': 'Fecha exacta',
+    'table.dateFrom': 'Desde',
+    'table.dateTo': 'Hasta',
+    'table.viewDeleted': 'Ver eliminados',
+    'table.viewActive': 'Ver activos',
+    'table.selectedCount': '{count} seleccionados',
+    'table.allRecords': 'Todos los registros',
+    'table.closeExport': 'Cerrar exportación',
+    'table.downloadFiles': 'Descargar archivos',
+    'table.downloadSingle': 'Descargar individual',
+    'table.downloadZip': 'Descargar ZIP',
+    'table.compressZip': 'Comprimir en ZIP',
+    'table.filterSelected': 'Filtrar {count} seleccionados',
+    'table.clearIdFilter': 'Quitar filtro por selección',
+    'table.selectRowsToFilter': 'Selecciona filas para filtrar',
+    'table.selectRow': 'Seleccionar fila',
+    'table.exportLimitExceeded': 'La exportación supera el máximo de {max} registros ({total}). Aplica filtros para reducir el resultado.',
     'pagination.showing': 'Mostrando {from}-{to} de {total}',
+    'pagination.range': '{from}-{to} de {total}',
     'pagination.page': 'Página {page} de {last}',
     'pagination.size': 'Filas',
+    'pagination.first': 'Primera página',
     'pagination.prev': 'Anterior',
     'pagination.next': 'Siguiente',
+    'pagination.last': 'Última página',
     'task.module': 'Módulo TSK',
     'task.titlePage': 'Gestión de Tareas',
     'task.subtitle': 'Administra tareas, estados, filtros avanzados y borrado lógico.',
@@ -93,11 +123,42 @@ const MESSAGES: Record<Locale, Record<string, string>> = {
     'common.language': 'Language',
     'common.confirmDelete': 'Do you want to deactivate this record?',
     'common.confirmRestore': 'Do you want to restore this record?',
+    'common.clear': 'Clear',
+    'common.apply': 'Apply',
+    'common.close': 'Close',
+    'common.confirm': 'Confirm',
+    'common.confirmTitle': 'Confirm action',
+    'table.filterColumn': 'Filter {column}',
+    'table.filterMode.contains': 'Contains',
+    'table.filterMode.startswith': 'Starts with',
+    'table.filterMode.endswith': 'Ends with',
+    'table.filterMode.exact': 'Exact',
+    'table.filterValuePlaceholder': 'Value...',
+    'table.dateExact': 'Exact date',
+    'table.dateFrom': 'From',
+    'table.dateTo': 'To',
+    'table.viewDeleted': 'View deleted',
+    'table.viewActive': 'View active',
+    'table.selectedCount': '{count} selected',
+    'table.allRecords': 'All records',
+    'table.closeExport': 'Close export',
+    'table.downloadFiles': 'Download files',
+    'table.downloadSingle': 'Download individually',
+    'table.downloadZip': 'Download ZIP',
+    'table.compressZip': 'Compress as ZIP',
+    'table.filterSelected': 'Filter {count} selected',
+    'table.clearIdFilter': 'Clear selection filter',
+    'table.selectRowsToFilter': 'Select rows to filter',
+    'table.selectRow': 'Select row',
+    'table.exportLimitExceeded': 'Export exceeds the maximum of {max} records ({total}). Apply filters to narrow down the results.',
     'pagination.showing': 'Showing {from}-{to} of {total}',
+    'pagination.range': '{from}-{to} of {total}',
     'pagination.page': 'Page {page} of {last}',
     'pagination.size': 'Rows',
+    'pagination.first': 'First page',
     'pagination.prev': 'Previous',
     'pagination.next': 'Next',
+    'pagination.last': 'Last page',
     'task.module': 'TSK Module',
     'task.titlePage': 'Task Management',
     'task.subtitle': 'Manage tasks, statuses, advanced filters and soft deletes.',
@@ -121,15 +182,6 @@ const MESSAGES: Record<Locale, Record<string, string>> = {
     'error.generic': 'An error occurred while processing the request.',
   },
 };
-
-interface I18nContextValue {
-  locale: Locale;
-  setLocale: (locale: Locale) => void;
-  t: (key: string, params?: Record<string, string | number>) => string;
-  formatDate: (iso: string | null | undefined) => string;
-}
-
-const I18nContext = createContext<I18nContextValue | null>(null);
 
 function readInitialLocale(): Locale {
   try {
@@ -185,10 +237,4 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   );
 
   return <I18nContext value={value}>{children}</I18nContext>;
-}
-
-export function useI18n(): I18nContextValue {
-  const ctx = use(I18nContext);
-  if (!ctx) throw new Error('useI18n must be used within I18nProvider');
-  return ctx;
 }

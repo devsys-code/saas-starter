@@ -1,10 +1,11 @@
 <div class="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3">
   <div class="flex min-w-0 flex-1 items-center gap-2">
+    <label [attr.for]="searchId" class="sr-only">{{ searchPlaceholder() }}</label>
     <input
+      [id]="searchId"
       type="search"
-      [value]="search()"
+      [value]="draftSearch()"
       [placeholder]="searchPlaceholder()"
-      [attr.aria-label]="searchPlaceholder()"
       [class]="
         'h-7 rounded-md border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted transition-opacity duration-150 focus:outline-none focus:ring-1 focus:ring-primary ' +
         (showSearch() ? 'min-w-0 flex-1 opacity-100' : 'pointer-events-none w-0 flex-1 border-transparent opacity-0')
@@ -12,14 +13,14 @@
       (input)="onSearchInput($event)"
     />
 
-    @if (activeFilterCount() > 0 || search().trim().length > 0) {
+    @if (activeFilterCount() > 0 || draftSearch().trim().length > 0 || search().trim().length > 0) {
       <button
         type="button"
-        class="inline-flex h-6 shrink-0 items-center gap-1 rounded px-1.5 text-[11px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
-        (click)="filtersCleared.emit()"
+        class="inline-flex h-6 shrink-0 items-center gap-1 rounded px-1.5 text-2xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+        (click)="onClearFilters()"
       >
         <app-icon name="close" [size]="12" />
-        <span>Limpiar</span>
+        <span>{{ i18n.t('common.clear') }}</span>
         @if (activeFilterCount() > 0) {
           <app-badge variant="primary">{{ activeFilterCount() }}</app-badge>
         }
@@ -27,39 +28,43 @@
     }
   </div>
 
-  <div class="ml-auto flex shrink-0 items-center gap-0.5">
+  <div class="ml-auto flex shrink-0 items-center gap-2.5">
     <app-icon-button
       name="search"
       [size]="14"
       [label]="searchPlaceholder()"
-      [extraClass]="showSearch() ? 'bg-primary/10 text-primary' : ''"
+      [extraClass]="'bg-transparent hover:bg-transparent ' + (searchVisible() ? 'text-primary-hover' : 'text-primary hover:text-primary-hover')"
       (clicked)="searchVisible.set(!searchVisible())"
     />
 
     <app-icon-button
       [name]="isActive() ? 'toggleLeft' : 'toggleRight'"
-      [variant]="isActive() ? 'ghost' : 'danger'"
       [size]="14"
-      [label]="isActive() ? 'Ver eliminados' : 'Ver activos'"
+      [label]="isActive() ? i18n.t('table.viewDeleted') : i18n.t('table.viewActive')"
+      [extraClass]="'bg-transparent hover:bg-transparent ' + (!isActive() ? 'text-danger hover:text-danger' : 'text-primary hover:text-primary-hover')"
       (clicked)="isActiveChanged.emit(!isActive())"
     />
 
-    <div class="relative inline-flex items-center">
+    <div class="relative inline-flex items-center gap-1">
+      @if (selectedCount() > 0) {
+        <app-badge variant="primary">{{ selectedCount() }}</app-badge>
+      }
       <app-icon-button
         name="download"
         [size]="14"
         [disabled]="isExporting()"
-        label="Exportar"
+        [label]="i18n.t('common.export')"
+        [extraClass]="'bg-transparent hover:bg-transparent ' + (exportOpen() ? 'text-primary-hover' : 'text-primary hover:text-primary-hover')"
         (clicked)="toggleExport()"
       />
 
       @if (exportOpen()) {
         <div
           role="menu"
-          class="absolute top-full right-0 z-40 mt-1.5 w-52 rounded-xl border border-border bg-surface p-3 shadow-lg"
+          class="absolute top-full right-0 z-40 mt-1.5 w-52 animate-fade-in rounded-xl border border-border bg-surface p-3 shadow-lg"
         >
           <div class="mb-2 text-xs text-muted">
-            {{ selectedCount() > 0 ? selectedCount() + ' seleccionados' : 'Todos los registros' }}
+            {{ selectedCount() > 0 ? i18n.t('table.selectedCount', { count: selectedCount() }) : i18n.t('table.allRecords') }}
           </div>
 
           <div class="grid grid-cols-2 gap-1.5">
@@ -80,7 +85,7 @@
           <div class="mt-2.5 flex gap-1.5">
             <button
               type="button"
-              aria-label="Cerrar exportación"
+              [attr.aria-label]="i18n.t('table.closeExport')"
               class="inline-flex flex-1 items-center justify-center rounded-md border border-border px-2 py-1.5 text-muted hover:bg-secondary"
               (click)="closeExport()"
             >
@@ -89,9 +94,9 @@
             <button
               type="button"
               [disabled]="selectedFormats().size === 0 || isExporting()"
-              aria-label="Descargar archivos"
-              title="Descargar individual"
-              class="inline-flex flex-1 items-center justify-center rounded-md bg-primary px-2 py-1.5 text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+              [attr.aria-label]="i18n.t('table.downloadFiles')"
+              [title]="i18n.t('table.downloadSingle')"
+              [class]="exportPrimaryBtnClass"
               (click)="emitExport(false)"
             >
               <app-icon name="download" [size]="13" />
@@ -99,9 +104,9 @@
             <button
               type="button"
               [disabled]="selectedFormats().size === 0 || isExporting()"
-              aria-label="Descargar ZIP"
-              title="Comprimir en ZIP"
-              class="inline-flex flex-1 items-center justify-center rounded-md bg-primary px-2 py-1.5 text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+              [attr.aria-label]="i18n.t('table.downloadZip')"
+              [title]="i18n.t('table.compressZip')"
+              [class]="exportPrimaryBtnClass"
               (click)="emitExport(true)"
             >
               <app-icon name="archive" [size]="13" />
@@ -114,8 +119,8 @@
     <app-icon-button
       name="listChecks"
       [size]="14"
-      label="Filtrar seleccionados"
-      [extraClass]="idFilterActive() || selectedCount() > 0 ? 'bg-primary/10 text-primary-hover' : ''"
+      [label]="idFilterLabel()"
+      [extraClass]="'bg-transparent hover:bg-transparent ' + (idFilterActive() || selectedCount() > 0 ? 'text-primary-hover' : 'text-primary hover:text-primary-hover')"
       (clicked)="idFilterToggled.emit()"
     />
 
@@ -124,14 +129,16 @@
       [size]="14"
       [spin]="isLoading()"
       [disabled]="isLoading()"
-      label="Actualizar"
+      [label]="i18n.t('common.refresh')"
+      [extraClass]="toolbarPrimaryIconClass"
       (clicked)="refreshed.emit()"
     />
 
     <app-icon-button
       name="plus"
       [size]="14"
-      label="Crear"
+      [label]="i18n.t('common.create')"
+      [extraClass]="toolbarPrimaryIconClass"
       (clicked)="created.emit()"
     />
   </div>

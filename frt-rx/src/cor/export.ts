@@ -18,7 +18,9 @@ export interface XmlExportOptions {
 
 const FORMULA_PREFIX = /^[=+\-@\t\r]/;
 
-function escapeCsvCell(raw: unknown): string {
+export const MAX_EXPORT_ROWS = 10_000;
+
+export function escapeCsvCell(raw: unknown): string {
   if (raw === null || raw === undefined) return '';
   let str = String(raw);
   if (FORMULA_PREFIX.test(str)) {
@@ -71,18 +73,18 @@ export async function formatXml<T>(
 }
 
 export async function formatExcel<T>(rows: T[], columns: ExportColumn<T>[]): Promise<Uint8Array> {
-  const XLSX = await import('xlsx');
-  const data = rows.map((row) => {
-    const record: Record<string, unknown> = {};
-    for (const col of columns) {
-      record[col.header] = getCellValue(row, col) ?? '';
-    }
-    return record;
-  });
-  const ws = XLSX.utils.json_to_sheet(data);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Datos');
-  const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
+  const { default: writeXlsxFile } = await import('write-excel-file/browser');
+  const headerRow = columns.map((col) => ({
+    value: col.header,
+    fontWeight: 'bold' as const,
+  }));
+  const bodyRows = rows.map((row) =>
+    columns.map((col) => {
+      const val = getCellValue(row, col);
+      return { value: val ?? '' };
+    }),
+  );
+  const buf = await writeXlsxFile([headerRow, ...bodyRows], { sheet: 'Datos' }).toArrayBuffer();
   return new Uint8Array(buf);
 }
 
@@ -114,7 +116,7 @@ export function downloadBlob(blob: Blob, filename: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export async function exportRows<T>(

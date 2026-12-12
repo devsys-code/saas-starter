@@ -5,6 +5,7 @@ import { Theme } from '../../../cor/theme';
 import { Icon } from '../../uix/icon/icon';
 import { IconButton } from '../../uix/icon-button/icon-button';
 import { Modal } from '../../uix/modal/modal';
+import { MENU_ITEM_CLASS } from '../../ui/classes';
 
 const LOCALE_OPTIONS: ReadonlyArray<{ value: Locale; label: string }> = [
   { value: 'es', label: 'Español' },
@@ -19,7 +20,6 @@ const LOCALE_OPTIONS: ReadonlyArray<{ value: Locale; label: string }> = [
     '(window:mousedown)': 'onOutsideClick($event)',
   },
   templateUrl: './header.html',
-  styleUrl: './header.css',
 })
 export class Header {
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -31,6 +31,7 @@ export class Header {
   protected readonly i18n = inject(I18n);
   protected readonly theme = inject(Theme);
   protected readonly localeOptions = LOCALE_OPTIONS;
+  protected readonly menuItemClass = MENU_ITEM_CLASS;
 
   protected readonly isFullscreen = signal(false);
   protected readonly langOpen = signal(false);

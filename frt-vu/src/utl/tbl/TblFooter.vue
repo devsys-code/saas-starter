@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from '../../cor/i18n';
 import FrmSelect from '../frm/FrmSelect.vue';
 import UiIconButton from '../uix/UiIconButton.vue';
+
+const { t } = useI18n();
 
 const SIZE_OPTIONS = [
   { value: '10', label: '10' },
@@ -29,13 +32,14 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="flex min-h-[26px] shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 sm:px-3">
+  <div class="flex min-h-6.5 shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-100 px-2 py-0.5 text-2xs leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 sm:px-3">
     <div class="flex items-center gap-1">
       <span>{{ sizeLabel }}:</span>
       <FrmSelect
+        :aria-label="sizeLabel"
         :model-value="String(size)"
         :options="SIZE_OPTIONS"
-        class="h-[18px] w-16 rounded border border-border bg-surface px-1 text-[11px]"
+        extra-class="h-4.5 w-16 rounded border border-border bg-surface px-1 text-2xs"
         @update:model-value="emit('sizeChange', Number($event))"
       />
     </div>
@@ -45,7 +49,7 @@ const emit = defineEmits<{
     <div class="flex items-center gap-1">
       <UiIconButton
         name="chevronsLeft"
-        label="Primera página"
+        :label="t('pagination.first')"
         :size="13"
         :disabled="page <= 1 || count === 0"
         extra-class="text-foreground!"
@@ -69,7 +73,7 @@ const emit = defineEmits<{
       />
       <UiIconButton
         name="chevronsRight"
-        label="Última página"
+        :label="t('pagination.last')"
         :size="13"
         :disabled="page >= last || count === 0"
         extra-class="text-foreground!"

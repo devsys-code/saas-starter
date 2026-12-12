@@ -1,23 +1,24 @@
-<div class="flex min-h-[26px] shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 sm:px-3">
+<div class="flex min-h-6.5 shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-100 px-2 py-0.5 text-2xs leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 sm:px-3">
   <div class="flex items-center gap-1">
     <span>{{ sizeLabel() }}:</span>
     <app-select
       [ariaLabel]="sizeLabel()"
       [value]="'' + size()"
       [options]="sizeOptions"
-      extraClass="h-[18px] w-16 rounded border border-border bg-surface px-1 text-[11px]"
+      extraClass="h-4.5 w-16 rounded border border-border bg-surface px-1 text-2xs"
       (valueChange)="sizeChanged.emit(+$event)"
     />
   </div>
 
   <span class="tabular-nums">{{ showingText() }}</span>
 
-  <div class="flex items-center gap-0.5">
+  <div class="flex items-center gap-1">
     <app-icon-button
       name="chevronsLeft"
       [size]="13"
       [disabled]="page() <= 1 || count() === 0"
-      label="Primera página"
+      [label]="i18n.t('pagination.first')"
+      extraClass="text-foreground!"
       (clicked)="pageChanged.emit(1)"
     />
     <app-icon-button
@@ -25,6 +26,7 @@
       [size]="13"
       [disabled]="page() <= 1 || count() === 0"
       [label]="prevLabel()"
+      extraClass="text-foreground!"
       (clicked)="pageChanged.emit(page() - 1)"
     />
     <app-icon-button
@@ -32,13 +34,15 @@
       [size]="13"
       [disabled]="page() >= last() || count() === 0"
       [label]="nextLabel()"
+      extraClass="text-foreground!"
       (clicked)="pageChanged.emit(page() + 1)"
     />
     <app-icon-button
       name="chevronsRight"
       [size]="13"
       [disabled]="page() >= last() || count() === 0"
-      label="Última página"
+      [label]="i18n.t('pagination.last')"
+      extraClass="text-foreground!"
       (clicked)="pageChanged.emit(last())"
     />
   </div>

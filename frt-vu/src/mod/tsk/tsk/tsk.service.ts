@@ -31,7 +31,12 @@ export class TaskService extends BaseCrudService<Task, TaskFilter> {
 
   restoreTask = (id: string) => this.restore(id);
 
-  exportTasks = (params: TaskFilter, payload: ExportPayload, emptyMessage: string) =>
+  exportTasks = (
+    params: TaskFilter,
+    payload: ExportPayload,
+    emptyMessage: string,
+    limitMessage?: (max: number, total: number) => string,
+  ) =>
     this.exportAll(
       params,
       payload,
@@ -39,6 +44,7 @@ export class TaskService extends BaseCrudService<Task, TaskFilter> {
       { rootNodeName: 'tasks', itemNodeName: 'task' },
       'tasks',
       emptyMessage,
+      limitMessage,
     );
 }
 

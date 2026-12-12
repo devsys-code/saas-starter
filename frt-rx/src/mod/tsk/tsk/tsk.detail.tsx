@@ -1,4 +1,4 @@
-import { useI18n } from '../../../cor/i18n.tsx';
+import { useI18n } from '../../../cor/i18n-context.ts';
 import { Button } from '../../../utl/frm/button.tsx';
 import { Badge } from '../../../utl/uix/badge.tsx';
 import { DetailField } from '../../../utl/uix/detail-field.tsx';

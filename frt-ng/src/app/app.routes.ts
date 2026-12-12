@@ -11,7 +11,7 @@ export const routes: Routes = [
   {
     path: 'task',
     canActivate: [accessGuard],
-    loadComponent: () => import('./mod/tsk/tsk/tsk-page/tsk-page').then((m) => m.TskPage),
+    loadChildren: () => import('./mod/tsk/tsk/tsk.routes').then((m) => m.TSK_ROUTES),
   },
   { path: '**', redirectTo: 'task' },
 ];

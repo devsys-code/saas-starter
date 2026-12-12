@@ -20,7 +20,7 @@ defineProps<{
       v-for="(row, idx) in rows"
       :key="row.id ?? idx"
       :class="[
-        'h-[26px] border-b border-border transition-colors',
+        'h-6.5 border-b border-border transition-colors',
         row.id && selectedIds?.has(row.id)
           ? 'bg-primary/5 hover:bg-accent'
           : 'hover:bg-accent',

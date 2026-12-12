@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { Icon, type IconName } from '../icon/icon';
 
 export type AlertVariant = 'info' | 'danger' | 'success';
@@ -13,10 +13,11 @@ const ALERT_CLASSES: Record<AlertVariant, string> = {
   selector: 'app-alert',
   imports: [Icon],
   templateUrl: './alert.html',
-  styleUrl: './alert.css',
 })
 export class Alert {
   readonly variant = input<AlertVariant>('info');
+  readonly dismissible = input(false);
+  readonly dismissed = output<void>();
   protected readonly classes = computed(
     () => `flex items-start gap-2 rounded-md border px-3 py-2 text-xs ${ALERT_CLASSES[this.variant()]}`,
   );

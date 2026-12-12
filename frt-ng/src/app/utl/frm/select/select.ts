@@ -19,13 +19,13 @@ export interface SelectOption {
   selector: 'app-select',
   imports: [Icon],
   host: {
+    class: 'contents',
     '(window:mousedown)': 'onOutsideClick($event)',
     '(window:keydown.escape)': 'close()',
     '(window:resize)': 'reposition()',
     '(document:scroll)': 'reposition()',
   },
   templateUrl: './select.html',
-  styleUrl: './select.css',
 })
 export class Select {
   private readonly host = inject(ElementRef<HTMLElement>);

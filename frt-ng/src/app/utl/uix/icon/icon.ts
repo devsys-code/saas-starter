@@ -1,4 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+import { ICON_SVG } from './icon-data';
 
 export type IconName =
   | 'alert'
@@ -22,7 +24,6 @@ export type IconName =
   | 'fileSpreadsheet'
   | 'fileText'
   | 'filter'
-  | 'globe'
   | 'info'
   | 'keyRound'
   | 'languages'
@@ -50,12 +51,17 @@ export type IconName =
 @Component({
   selector: 'app-icon',
   templateUrl: './icon.html',
-  styleUrl: './icon.css',
 })
 export class Icon {
+  private readonly sanitizer = inject(DomSanitizer);
+
   readonly name = input.required<IconName>();
   readonly size = input(14);
   readonly strokeWidth = input(1.75);
   readonly spin = input(false);
   readonly extraClass = input('');
+
+  protected readonly svg = computed(() =>
+    this.sanitizer.bypassSecurityTrustHtml(ICON_SVG[this.name()] ?? ICON_SVG['info']),
+  );
 }

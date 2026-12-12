@@ -6,7 +6,6 @@ import { Component, input } from '@angular/core';
     class: 'bg-card',
   },
   templateUrl: './table-tbody.html',
-  styleUrl: './table-tbody.css',
 })
 export class TableTbody {
   readonly empty = input(false);

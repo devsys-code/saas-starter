@@ -1,3 +1,4 @@
+import { useI18n } from '../../cor/i18n-context.ts';
 import { Select } from '../frm/select.tsx';
 import { IconButton } from '../uix/icon.tsx';
 
@@ -35,8 +36,9 @@ export function TableFooter({
   prevLabel,
   nextLabel,
 }: TableFooterProps) {
+  const { t } = useI18n();
   return (
-    <div className="flex min-h-[26px] shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 sm:px-3">
+    <div className="flex min-h-6.5 shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-100 px-2 py-0.5 text-2xs leading-none text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 sm:px-3">
       <div className="flex items-center gap-1">
         <span>{sizeLabel}:</span>
         <Select
@@ -44,7 +46,7 @@ export function TableFooter({
           value={String(size)}
           onChange={(e) => onSizeChange(Number(e.target.value))}
           options={SIZE_OPTIONS}
-          className="h-[18px] w-16 rounded border border-border bg-surface px-1 text-[11px]"
+          className="h-4.5 w-16 rounded border border-border bg-surface px-1 text-2xs"
         />
       </div>
 
@@ -53,7 +55,7 @@ export function TableFooter({
       <div className="flex items-center gap-1">
         <IconButton
           name="chevronsLeft"
-          label="Primera página"
+          label={t('pagination.first')}
           size={13}
           disabled={page <= 1 || count === 0}
           onClick={() => onPageChange(1)}
@@ -77,7 +79,7 @@ export function TableFooter({
         />
         <IconButton
           name="chevronsRight"
-          label="Última página"
+          label={t('pagination.last')}
           size={13}
           disabled={page >= last || count === 0}
           onClick={() => onPageChange(last)}

@@ -1,13 +1,10 @@
 <div class="flex w-full flex-col gap-0.5">
-  <label [attr.for]="htmlFor()" class="block text-[11px] font-medium leading-tight text-muted-foreground">
-    {{ label() }}
-    @if (required()) {
-      <span class="ml-0.5 text-danger" aria-hidden="true">*</span>
-    }
+  <label [attr.for]="htmlFor()" class="block text-2xs font-medium leading-tight text-muted-foreground">
+    {{ label() }}@if (required()) {<span class="ml-0.5 text-danger" aria-hidden="true">*</span>}
   </label>
   <ng-content />
   @if (hint() && !error()) {
-    <p class="text-[11px] text-muted">{{ hint() }}</p>
+    <p class="text-2xs text-muted">{{ hint() }}</p>
   }
   @if (error()) {
     <p class="text-xs text-danger" role="alert">{{ error() }}</p>

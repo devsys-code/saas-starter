@@ -38,7 +38,8 @@ function computePlacement(el: HTMLElement | null): Placement {
     style: {
       position: 'fixed',
       left: rect.left,
-      width: rect.width,
+      minWidth: rect.width,
+      width: 'max-content',
       maxHeight,
       zIndex: 9999,
       ...(openUp ? { bottom: window.innerHeight - rect.top } : { top: rect.bottom }),
@@ -126,7 +127,7 @@ export function Select({
         aria-invalid={hasError ? true : undefined}
         disabled={disabled}
         onClick={handleToggle}
-        className={`flex h-[25px] w-full cursor-pointer items-center justify-between gap-1 rounded border bg-white px-2 text-left text-xs leading-none transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background ${
+        className={`flex h-6.25 w-full cursor-pointer items-center justify-between gap-1 rounded border bg-white px-2 text-left text-xs leading-none transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background ${
           isOpen
             ? `border-primary ring-1 ring-primary ${placement.openUp ? 'rounded-t-none' : 'rounded-b-none'}`
             : hasError

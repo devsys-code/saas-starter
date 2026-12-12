@@ -42,20 +42,20 @@
       @for (row of rows(); track row.id ?? $index) {
         <tr
           [class]="
-            'h-[26px] border-b border-border transition-colors ' +
+            'h-6.5 border-b border-border transition-colors ' +
             (selectedIds().has(row.id ?? '') ? 'bg-primary/5 hover:bg-accent' : 'hover:bg-accent')
           "
         >
-          <td class="h-[26px] w-10 border-r border-border px-2 py-0 text-center">
+          <td class="h-6.5 w-10 border-r border-border px-2 py-0 text-center">
             <input
               type="checkbox"
-              aria-label="Seleccionar fila"
+              [attr.aria-label]="i18n.t('table.selectRow')"
               [checked]="selectedIds().has(row.id ?? '')"
-              class="size-3.5 cursor-pointer rounded border border-input bg-background accent-primary"
+              [class]="rowCheckboxClass"
               (change)="onToggleRow(row.id ?? '', $event)"
             />
           </td>
-          <td class="h-[26px] w-20 whitespace-nowrap border-r border-border px-2 py-0 text-center align-middle">
+          <td class="h-6.5 w-20 whitespace-nowrap border-r border-border px-2 py-0 text-center align-middle">
             <app-crud-action-buttons
               [isActive]="row.is_active ?? true"
               [detailLabel]="i18n.t('common.detail')"
@@ -68,17 +68,29 @@
               (restore)="restore.emit(row)"
             />
           </td>
-          <td class="h-[26px] border-r border-border px-2 py-0 align-middle">
-            <span class="whitespace-nowrap font-mono text-[11px] text-foreground" [title]="row.id ?? ''">
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+            <span class="whitespace-nowrap font-mono text-2xs text-foreground" [title]="row.id ?? ''">
               {{ row.id ?? '—' }}
             </span>
           </td>
-          <td class="h-[26px] border-r border-border px-2 py-0 align-middle">
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
             <span class="whitespace-nowrap" [title]="i18n.formatDate(row.created_at)">
               {{ i18n.formatDate(row.created_at) }}
             </span>
           </td>
-          <td class="h-[26px] border-r border-border px-2 py-0 align-middle">
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+            <span class="whitespace-nowrap" [title]="i18n.formatDate(row.updated_at)">
+              {{ i18n.formatDate(row.updated_at) }}
+            </span>
+          </td>
+          @if (!isActiveView()) {
+            <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+              <span class="whitespace-nowrap" [title]="i18n.formatDate(row.deleted_at)">
+                {{ i18n.formatDate(row.deleted_at) }}
+              </span>
+            </td>
+          }
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
             <span
               [title]="row.title ?? ''"
               class="block max-w-xs overflow-x-auto whitespace-nowrap text-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -86,7 +98,7 @@
               {{ row.title }}
             </span>
           </td>
-          <td class="h-[26px] border-r border-border px-2 py-0 align-middle">
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
             <span
               [title]="row.description ?? ''"
               class="block max-w-xs overflow-x-auto whitespace-nowrap text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -94,13 +106,13 @@
               {{ row.description ?? '—' }}
             </span>
           </td>
-          <td class="h-[26px] border-r border-border px-2 py-0 text-center align-middle">
+          <td class="h-6.5 border-r border-border px-2 py-0 text-center align-middle">
             <app-status-badge
               [status]="row.status ?? 'yellow'"
               [label]="i18n.t('task.status.' + (row.status ?? 'yellow'))"
             />
           </td>
-          <td class="h-[26px] px-2 py-0 text-center align-middle">
+          <td class="h-6.5 px-2 py-0 text-center align-middle">
             <span
               role="img"
               [title]="(row.is_active ?? true) ? i18n.t('common.active') : i18n.t('common.inactive')"
@@ -125,7 +137,7 @@
   [page]="page()"
   [size]="size()"
   [last]="last()"
-  [showingText]="from() + '-' + to() + ' de ' + count()"
+  [showingText]="i18n.t('pagination.range', { from: from(), to: to(), total: count() })"
   [sizeLabel]="i18n.t('pagination.size')"
   [prevLabel]="i18n.t('pagination.prev')"
   [nextLabel]="i18n.t('pagination.next')"

@@ -12,15 +12,14 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  xs: 'h-[25px] px-2 py-0 text-[11px] gap-1',
-  sm: 'h-[25px] px-2.5 py-0 text-xs gap-1.5',
-  md: 'h-[25px] px-3.5 py-0 text-xs gap-1.5',
+  xs: 'h-6.25 px-2 py-0 text-2xs gap-1',
+  sm: 'h-6.25 px-2.5 py-0 text-xs gap-1.5',
+  md: 'h-6.25 px-3.5 py-0 text-xs gap-1.5',
 };
 
 @Component({
   selector: 'app-button',
   templateUrl: './button.html',
-  styleUrl: './button.css',
 })
 export class Button {
   readonly variant = input<ButtonVariant>('primary');

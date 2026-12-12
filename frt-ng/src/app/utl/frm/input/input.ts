@@ -2,8 +2,8 @@ import { Component, input, model } from '@angular/core';
 
 @Component({
   selector: 'app-input',
+  host: { class: 'contents' },
   templateUrl: './input.html',
-  styleUrl: './input.css',
 })
 export class Input {
   readonly inputId = input<string | undefined>(undefined);

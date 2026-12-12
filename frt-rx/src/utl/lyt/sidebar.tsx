@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { ENV } from '../../cor/env.ts';
-import { useI18n } from '../../cor/i18n.tsx';
+import { useI18n } from '../../cor/i18n-context.ts';
 import { Icon } from '../uix/icon.tsx';
 
 export interface AppSidebarProps {
@@ -36,9 +36,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <div className="rounded-lg border border-border/80 bg-secondary/50 px-2.5 py-2">
           <div className="flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">API</p>
+            <p className="text-3xs font-semibold uppercase tracking-wider text-muted-foreground">API</p>
           </div>
-          <p className="mt-1 truncate font-mono text-[11px] text-foreground/80" title={ENV.apiBaseUrl}>
+          <p className="mt-1 truncate font-mono text-2xs text-foreground/80" title={ENV.apiBaseUrl}>
             {ENV.apiBaseUrl || 'Relative /api'}
           </p>
         </div>
@@ -51,7 +51,7 @@ export function AppSidebar({ open, mobileOpen, onCloseMobile }: AppSidebarProps)
   return (
     <>
       <aside
-        className={`hidden shrink-0 overflow-hidden border-r border-border bg-sidebar text-sidebar-foreground transition-all duration-200 md:block ${
+        className={`hidden shrink-0 overflow-hidden border-r border-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 motion-reduce:transition-none md:block ${
           open ? 'w-48' : 'w-0 border-r-0'
         }`}
       >

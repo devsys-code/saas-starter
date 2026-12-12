@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { type Locale, useI18n } from '../../cor/i18n';
 import { useTheme } from '../../cor/theme';
+import { MENU_ITEM_CLASS } from '../ui/classes';
 import UiIcon from '../uix/UiIcon.vue';
 import UiIconButton from '../uix/UiIconButton.vue';
 import UiModal from '../uix/UiModal.vue';
@@ -107,7 +108,7 @@ function handleLogout() {
         <div
           v-if="langOpen"
           role="menu"
-          class="absolute right-0 z-50 mt-1.5 w-36 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg"
+          class="animate-scale-in absolute right-0 z-50 mt-1.5 w-36 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg"
         >
           <button
             v-for="opt in LOCALE_OPTIONS"
@@ -155,13 +156,13 @@ function handleLogout() {
         <div
           v-if="userOpen"
           role="menu"
-          class="absolute right-0 z-50 mt-1.5 w-44 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg"
+          class="animate-scale-in absolute right-0 z-50 mt-1.5 w-44 rounded-xl border border-border bg-popover py-1 text-popover-foreground shadow-lg"
         >
           <div class="py-0.5">
             <button
               type="button"
               role="menuitem"
-              class="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+              :class="MENU_ITEM_CLASS"
               @click="openUserModal('Información de cuenta')"
             >
               <UiIcon name="info" :size="14" class="text-muted" />
@@ -170,7 +171,7 @@ function handleLogout() {
             <button
               type="button"
               role="menuitem"
-              class="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+              :class="MENU_ITEM_CLASS"
               @click="openUserModal('Cambiar contraseña')"
             >
               <UiIcon name="keyRound" :size="14" class="text-muted" />

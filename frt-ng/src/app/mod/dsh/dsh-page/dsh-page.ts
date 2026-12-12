@@ -11,6 +11,5 @@ import { Icon } from '../../../utl/uix/icon/icon';
     class: 'flex min-h-0 flex-1 flex-col gap-1',
   },
   templateUrl: './dsh-page.html',
-  styleUrl: './dsh-page.css',
 })
 export class DshPage {}

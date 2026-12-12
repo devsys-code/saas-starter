@@ -1,4 +1,5 @@
 import { useEffect, useId, type ReactNode } from 'react';
+import { useI18n } from '../../cor/i18n-context.ts';
 import { IconButton } from './icon.tsx';
 
 export interface ModalProps {
@@ -18,6 +19,7 @@ export function Modal({
   children,
   maxWidthClass = 'max-w-lg',
 }: ModalProps) {
+  const { t } = useI18n();
   const titleId = useId();
 
   useEffect(() => {
@@ -50,10 +52,10 @@ export function Modal({
               {title}
             </h2>
             {subtitle ? (
-              <p className="truncate text-[11px] leading-tight text-muted-foreground">{subtitle}</p>
+              <p className="truncate text-2xs leading-tight text-muted-foreground">{subtitle}</p>
             ) : null}
           </div>
-          <IconButton name="close" label="Cerrar" size={13} onClick={onClose} />
+          <IconButton name="close" label={t('common.close')} size={13} onClick={onClose} />
         </div>
         <div className="global-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2">{children}</div>
       </div>

@@ -12,12 +12,12 @@ export interface FieldProps {
 export function Field({ label, htmlFor, required = false, error, hint, children }: FieldProps) {
   return (
     <div className="flex w-full flex-col gap-0.5">
-      <label htmlFor={htmlFor} className="block text-[11px] font-medium leading-tight text-muted-foreground">
+      <label htmlFor={htmlFor} className="block text-2xs font-medium leading-tight text-muted-foreground">
         {label}
         {required && <span className="ml-0.5 text-danger" aria-hidden="true">*</span>}
       </label>
       {children}
-      {hint && !error ? <p className="text-[11px] text-muted">{hint}</p> : null}
+      {hint && !error ? <p className="text-2xs text-muted">{hint}</p> : null}
       {error ? (
         <p className="text-xs text-danger" role="alert">
           {error}

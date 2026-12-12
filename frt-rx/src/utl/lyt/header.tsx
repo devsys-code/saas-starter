@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { type Locale, useI18n } from '../../cor/i18n.tsx';
-import { useTheme } from '../../cor/theme.tsx';
+import { type Locale, useI18n } from '../../cor/i18n-context.ts';
+import { useTheme } from '../../cor/theme-context.ts';
 import { Icon, IconButton } from '../uix/icon.tsx';
 import { Modal } from '../uix/modal.tsx';
+import { MENU_ITEM_CLASS } from '../ui/classes.ts';
 
 export interface AppHeaderProps {
   sidebarOpen: boolean;
@@ -156,7 +157,7 @@ export function AppHeader({ sidebarOpen, onToggleSidebar }: AppHeaderProps) {
                       setUserOpen(false);
                       setModalTitle('Información de cuenta');
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+                    className={MENU_ITEM_CLASS}
                   >
                     <Icon name="info" size={14} className="text-muted" />
                     <span>Información</span>
@@ -168,7 +169,7 @@ export function AppHeader({ sidebarOpen, onToggleSidebar }: AppHeaderProps) {
                       setUserOpen(false);
                       setModalTitle('Cambiar contraseña');
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent"
+                    className={MENU_ITEM_CLASS}
                   >
                     <Icon name="keyRound" size={14} className="text-muted" />
                     <span>Cambiar contraseña</span>

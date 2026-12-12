@@ -1,6 +1,6 @@
 @if (open()) {
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 backdrop-blur-[1px] sm:p-4"
+    class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 backdrop-blur-[1px] sm:p-4"
     (click)="onBackdropClick($event)"
   >
     <div
@@ -15,10 +15,10 @@
         <div class="min-w-0">
           <h2 class="truncate text-xs font-semibold leading-tight text-foreground">{{ title() }}</h2>
           @if (subtitle()) {
-            <p class="truncate text-[11px] leading-tight text-muted-foreground">{{ subtitle() }}</p>
+            <p class="truncate text-2xs leading-tight text-muted-foreground">{{ subtitle() }}</p>
           }
         </div>
-        <app-icon-button name="close" label="Cerrar" [size]="13" (clicked)="closed.emit()" />
+        <app-icon-button name="close" [label]="i18n.t('common.close')" [size]="13" (clicked)="closed.emit()" />
       </div>
       <div class="global-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2">
         <ng-content />

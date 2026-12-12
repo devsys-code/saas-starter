@@ -1,8 +1,10 @@
 import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
-import { catchError, throwError } from 'rxjs';
+import { catchError, throwError, timeout, TimeoutError } from 'rxjs';
+import { ENV } from './env';
 import { ApiRequestError } from './http-types';
 
 function extractErrorMessage(err: HttpErrorResponse): string {
+  if (err.status === 0) return 'Network Error';
   const data = err.error;
   if (data && typeof data === 'object') {
     const record = data as Record<string, unknown>;
@@ -33,7 +35,11 @@ function extractErrorMessage(err: HttpErrorResponse): string {
 
 export const httpErrorInterceptor: HttpInterceptorFn = (req, next) =>
   next(req).pipe(
+    timeout(ENV.apiTimeoutMs),
     catchError((error: unknown) => {
+      if (error instanceof TimeoutError) {
+        return throwError(() => new ApiRequestError(408, 'Request timeout'));
+      }
       if (error instanceof HttpErrorResponse) {
         return throwError(() => new ApiRequestError(error.status, extractErrorMessage(error)));
       }

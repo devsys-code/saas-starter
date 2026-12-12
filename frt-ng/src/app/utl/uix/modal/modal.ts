@@ -1,4 +1,5 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
+import { I18n } from '../../../cor/i18n';
 import { IconButton } from '../icon-button/icon-button';
 
 @Component({
@@ -8,9 +9,9 @@ import { IconButton } from '../icon-button/icon-button';
     '(window:keydown.escape)': 'onEscape()',
   },
   templateUrl: './modal.html',
-  styleUrl: './modal.css',
 })
 export class Modal {
+  protected readonly i18n = inject(I18n);
   readonly open = input(false);
   readonly title = input.required<string>();
   readonly subtitle = input<string | undefined>(undefined);

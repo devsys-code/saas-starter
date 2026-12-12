@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../cor/i18n-context.ts';
 import { Button } from '../frm/button.tsx';
 import { Icon } from '../uix/icon.tsx';
+import { FILTER_DATE_INPUT_CLASS } from '../ui/classes.ts';
 
 export type ColumnFilterConfig =
   | { type: 'text'; keyPrefix: string; placeholder?: string }
@@ -35,6 +37,7 @@ export function TableFilterPopover({
   values,
   onApply,
 }: TableFilterPopoverProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
@@ -69,7 +72,7 @@ export function TableFilterPopover({
           }
           setOpen((v) => !v);
         }}
-        aria-label={`Filtrar ${columnLabel}`}
+        aria-label={t('table.filterColumn', { column: columnLabel })}
         className={`rounded p-0.5 transition-opacity hover:bg-accent ${
           isActive ? 'text-primary opacity-100' : 'text-muted opacity-0 group-hover/th:opacity-100 focus-visible:opacity-100'
         }`}
@@ -128,6 +131,7 @@ function TextFilterBody({
   values: Record<string, string | number | boolean | undefined>;
   onApply: (patch: Record<string, string | undefined>) => void;
 }) {
+  const { t } = useI18n();
   const prefix = filter.keyPrefix;
   const initialMode = values[`${prefix}__startswith`]
     ? 'startswith'
@@ -155,10 +159,10 @@ function TextFilterBody({
   };
 
   const modes = [
-    { value: 'contains', label: 'Contiene' },
-    { value: 'startswith', label: 'Empieza por' },
-    { value: 'endswith', label: 'Termina en' },
-    { value: 'exact', label: 'Exacto' },
+    { value: 'contains', label: t('table.filterMode.contains') },
+    { value: 'startswith', label: t('table.filterMode.startswith') },
+    { value: 'endswith', label: t('table.filterMode.endswith') },
+    { value: 'exact', label: t('table.filterMode.exact') },
   ] as const;
 
   return (
@@ -167,7 +171,7 @@ function TextFilterBody({
         {modes.map((m) => (
           <label
             key={m.value}
-            className={`flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 text-[11px] transition-colors ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 text-2xs transition-colors ${
               mode === m.value
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border text-foreground hover:bg-secondary'
@@ -195,15 +199,15 @@ function TextFilterBody({
             apply();
           }
         }}
-        placeholder={filter.placeholder ?? 'Valor...'}
-        className="block h-[25px] w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+        placeholder={filter.placeholder ?? t('table.filterValuePlaceholder')}
+        className="block h-6.25 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
       />
       <div className="flex justify-end gap-1 pt-1">
         <Button variant="ghost" size="sm" onClick={() => onApply(clearPatch())}>
-          Limpiar
+          {t('common.clear')}
         </Button>
         <Button variant="primary" size="sm" onClick={apply}>
-          Aplicar
+          {t('common.apply')}
         </Button>
       </div>
     </div>
@@ -219,6 +223,7 @@ function SelectFilterBody({
   values: Record<string, string | number | boolean | undefined>;
   onApply: (patch: Record<string, string | undefined>) => void;
 }) {
+  const { t } = useI18n();
   const raw = String(values[filter.key] ?? '');
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(raw ? raw.split(',').filter(Boolean) : []),
@@ -253,7 +258,7 @@ function SelectFilterBody({
       </div>
       <div className="flex justify-end gap-1 pt-1">
         <Button variant="ghost" size="sm" onClick={() => onApply({ [filter.key]: undefined })}>
-          Limpiar
+          {t('common.clear')}
         </Button>
         <Button
           variant="primary"
@@ -264,7 +269,7 @@ function SelectFilterBody({
             })
           }
         >
-          Aplicar
+          {t('common.apply')}
         </Button>
       </div>
     </div>
@@ -280,6 +285,7 @@ function DateFilterBody({
   values: Record<string, string | number | boolean | undefined>;
   onApply: (patch: Record<string, string | undefined>) => void;
 }) {
+  const { t } = useI18n();
   const prefix = filter.keyPrefix;
   const [exact, setExact] = useState(String(values[prefix] ?? ''));
   const [gte, setGte] = useState(String(values[`${prefix}__gte`] ?? ''));
@@ -294,7 +300,7 @@ function DateFilterBody({
   return (
     <div className="space-y-2">
       <div className="space-y-1">
-        <span className="text-[11px] text-muted">Fecha exacta</span>
+        <span className="text-2xs text-muted">{t('table.dateExact')}</span>
         <input
           type="date"
           value={exact}
@@ -305,11 +311,11 @@ function DateFilterBody({
               setLte('');
             }
           }}
-          className="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+          className={FILTER_DATE_INPUT_CLASS}
         />
       </div>
       <div className="space-y-1">
-        <span className="text-[11px] text-muted">Desde</span>
+        <span className="text-2xs text-muted">{t('table.dateFrom')}</span>
         <input
           type="date"
           value={gte}
@@ -317,11 +323,11 @@ function DateFilterBody({
             setGte(e.target.value);
             if (e.target.value) setExact('');
           }}
-          className="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+          className={FILTER_DATE_INPUT_CLASS}
         />
       </div>
       <div className="space-y-1">
-        <span className="text-[11px] text-muted">Hasta</span>
+        <span className="text-2xs text-muted">{t('table.dateTo')}</span>
         <input
           type="date"
           value={lte}
@@ -329,12 +335,12 @@ function DateFilterBody({
             setLte(e.target.value);
             if (e.target.value) setExact('');
           }}
-          className="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+          className={FILTER_DATE_INPUT_CLASS}
         />
       </div>
       <div className="flex justify-end gap-1 pt-1">
         <Button variant="ghost" size="sm" onClick={() => onApply(clearPatch())}>
-          Limpiar
+          {t('common.clear')}
         </Button>
         <Button
           variant="primary"
@@ -347,7 +353,7 @@ function DateFilterBody({
             })
           }
         >
-          Aplicar
+          {t('common.apply')}
         </Button>
       </div>
     </div>

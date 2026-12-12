@@ -7,6 +7,7 @@ import FrmInput from '../../../utl/frm/FrmInput.vue';
 import FrmSelect from '../../../utl/frm/FrmSelect.vue';
 import FrmTextarea from '../../../utl/frm/FrmTextarea.vue';
 import UiAlert from '../../../utl/uix/UiAlert.vue';
+import { validateTaskFormPayload } from './tsk.form.util';
 import { TASK_STATUS, type Task, type TaskStatus } from './tsk.type';
 
 const props = defineProps<{
@@ -45,35 +46,24 @@ const statusOptions = computed(() => [
 ]);
 
 function handleSubmit() {
-  const trimmedTitle = title.value.trim();
-  if (trimmedTitle.length < 1 || trimmedTitle.length > 200) {
-    titleError.value = t('task.validation.titleRequired');
-    return;
-  }
   titleError.value = undefined;
-
-  if (description.value.length > 2000) {
-    descError.value = t('task.validation.descriptionMax');
-    return;
-  }
   descError.value = undefined;
 
-  const normalizedDesc = description.value.trim() === '' ? null : description.value.trim();
+  const result = validateTaskFormPayload(
+    { title: title.value, description: description.value, status: status.value },
+    props.initial,
+  );
 
-  if (props.initial) {
-    const patch: Partial<Task> = {};
-    if (trimmedTitle !== props.initial.title) patch.title = trimmedTitle;
-    if (normalizedDesc !== (props.initial.description ?? null)) patch.description = normalizedDesc;
-    if (status.value !== props.initial.status) patch.status = status.value;
-    emit('submit', patch);
+  if (!result.ok) {
+    if (result.field === 'title') {
+      titleError.value = t(result.errorKey);
+    } else {
+      descError.value = t(result.errorKey);
+    }
     return;
   }
 
-  emit('submit', {
-    title: trimmedTitle,
-    status: status.value,
-    ...(normalizedDesc !== null ? { description: normalizedDesc } : {}),
-  });
+  emit('submit', result.payload);
 }
 </script>
 

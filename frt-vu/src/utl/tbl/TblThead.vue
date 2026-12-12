@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ROW_CHECKBOX_CLASS } from '../ui/classes';
 import UiIcon from '../uix/UiIcon.vue';
 import TblFilterPopover, { type ColumnFilterConfig } from './TblFilterPopover.vue';
 
@@ -32,18 +33,18 @@ const emit = defineEmits<{
 
 <template>
   <thead class="sticky top-0 z-10 bg-slate-100 text-xs font-medium text-muted-foreground shadow-[0_1px_0_0_var(--color-border)] dark:bg-zinc-800">
-    <tr class="h-[26px] border-b border-slate-200 dark:border-zinc-700">
-      <th v-if="selectable" scope="col" class="h-[26px] w-10 border-r border-slate-200 px-2 py-0 text-center dark:border-zinc-700">
+    <tr class="h-6.5 border-b border-slate-200 dark:border-zinc-700">
+      <th v-if="selectable" scope="col" class="h-6.5 w-10 border-r border-slate-200 px-2 py-0 text-center dark:border-zinc-700">
         <input
           type="checkbox"
           aria-label="Seleccionar todos"
           :checked="allSelected && hasRows"
           :disabled="!hasRows"
-          class="size-3.5 cursor-pointer rounded border border-input bg-background accent-primary"
+          :class="ROW_CHECKBOX_CLASS"
           @change="emit('toggleAll', ($event.target as HTMLInputElement).checked)"
         />
       </th>
-      <th v-if="actionsLabel" scope="col" class="h-[26px] w-20 whitespace-nowrap border-r border-slate-200 px-2 py-0 text-center dark:border-zinc-700">
+      <th v-if="actionsLabel" scope="col" class="h-6.5 w-20 whitespace-nowrap border-r border-slate-200 px-2 py-0 text-center dark:border-zinc-700">
         {{ actionsLabel }}
       </th>
       <th
@@ -51,7 +52,7 @@ const emit = defineEmits<{
         :key="col.key"
         scope="col"
         :class="[
-          'group/th h-[26px] whitespace-nowrap border-slate-200 px-2 py-0 dark:border-zinc-700',
+          'group/th h-6.5 whitespace-nowrap border-slate-200 px-2 py-0 dark:border-zinc-700',
           idx < columns.length - 1 ? 'border-r' : '',
           col.className,
         ]"

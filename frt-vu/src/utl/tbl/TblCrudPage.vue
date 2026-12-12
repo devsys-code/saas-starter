@@ -6,7 +6,7 @@ defineProps<{ title: string }>();
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-1 flex-col gap-1">
+  <section class="flex min-h-0 flex-1 flex-col gap-1 animate-slide-in">
     <LytTitle :title="title">
       <slot name="actions" />
     </LytTitle>

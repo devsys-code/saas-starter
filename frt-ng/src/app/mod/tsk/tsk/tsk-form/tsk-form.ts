@@ -7,12 +7,15 @@ import { Select, type SelectOption } from '../../../../utl/frm/select/select';
 import { Textarea } from '../../../../utl/frm/textarea/textarea';
 import { Alert } from '../../../../utl/uix/alert/alert';
 import { TASK_STATUS, type Task, type TaskStatus } from '../tsk.type';
+import { validateTaskFormPayload } from './tsk-form.util';
+
+export { validateTaskFormPayload, type TaskFormValidationResult } from './tsk-form.util';
 
 @Component({
   selector: 'app-tsk-form',
   imports: [Alert, Field, Input, Textarea, Select, FormActions],
+  host: { class: 'block' },
   templateUrl: './tsk-form.html',
-  styleUrl: './tsk-form.css',
 })
 export class TskForm {
   protected readonly i18n = inject(I18n);
@@ -52,35 +55,27 @@ export class TskForm {
 
   protected onSubmit(event: Event): void {
     event.preventDefault();
-    const trimmedTitle = this.title().trim();
-    if (trimmedTitle.length < 1 || trimmedTitle.length > 200) {
-      this.titleError.set(this.i18n.t('task.validation.titleRequired'));
-      return;
-    }
     this.titleError.set(undefined);
-
-    if (this.description().length > 2000) {
-      this.descError.set(this.i18n.t('task.validation.descriptionMax'));
-      return;
-    }
     this.descError.set(undefined);
 
-    const normalizedDesc = this.description().trim() === '' ? null : this.description().trim();
-    const current = this.initial();
+    const result = validateTaskFormPayload(
+      {
+        title: this.title(),
+        description: this.description(),
+        status: this.status(),
+      },
+      this.initial(),
+    );
 
-    if (current) {
-      const patch: Partial<Task> = {};
-      if (trimmedTitle !== current.title) patch.title = trimmedTitle;
-      if (normalizedDesc !== (current.description ?? null)) patch.description = normalizedDesc;
-      if (this.status() !== current.status) patch.status = this.status();
-      this.submitted.emit(patch);
+    if (!result.ok) {
+      if (result.field === 'title') {
+        this.titleError.set(this.i18n.t(result.errorKey));
+      } else {
+        this.descError.set(this.i18n.t(result.errorKey));
+      }
       return;
     }
 
-    this.submitted.emit({
-      title: trimmedTitle,
-      status: this.status(),
-      ...(normalizedDesc !== null ? { description: normalizedDesc } : {}),
-    });
+    this.submitted.emit(result.payload);
   }
 }

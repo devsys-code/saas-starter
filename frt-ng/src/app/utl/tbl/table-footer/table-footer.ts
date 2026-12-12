@@ -1,4 +1,5 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
+import { I18n } from '../../../cor/i18n';
 import { Select, type SelectOption } from '../../frm/select/select';
 import { IconButton } from '../../uix/icon-button/icon-button';
 
@@ -15,9 +16,9 @@ const SIZE_OPTIONS: SelectOption[] = [
   selector: 'app-table-footer',
   imports: [Select, IconButton],
   templateUrl: './table-footer.html',
-  styleUrl: './table-footer.css',
 })
 export class TableFooter {
+  protected readonly i18n = inject(I18n);
   protected readonly sizeOptions = SIZE_OPTIONS;
   readonly count = input.required<number>();
   readonly page = input.required<number>();

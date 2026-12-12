@@ -4,8 +4,8 @@ import { IconButton } from '../../uix/icon-button/icon-button';
 @Component({
   selector: 'app-crud-action-buttons',
   imports: [IconButton],
+  host: { class: 'contents' },
   templateUrl: './crud-action-buttons.html',
-  styleUrl: './crud-action-buttons.css',
 })
 export class CrudActionButtons {
   readonly isActive = input.required<boolean>();

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ENV } from '../../../cor/env';
@@ -6,9 +7,9 @@ import { Icon } from '../../uix/icon/icon';
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, Icon],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, Icon],
+  host: { class: 'contents' },
   templateUrl: './sidebar.html',
-  styleUrl: './sidebar.css',
 })
 export class Sidebar {
   readonly open = input(true);

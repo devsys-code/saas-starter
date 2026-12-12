@@ -4,8 +4,8 @@ import { Button } from '../button/button';
 @Component({
   selector: 'app-form-actions',
   imports: [Button],
+  host: { class: 'block' },
   templateUrl: './form-actions.html',
-  styleUrl: './form-actions.css',
 })
 export class FormActions {
   readonly cancelLabel = input.required<string>();

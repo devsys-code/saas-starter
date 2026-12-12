@@ -23,7 +23,7 @@ const model = defineModel<string>({ default: '' });
     :maxlength="maxlength"
     :required="required"
     :class="[
-      'h-[25px] w-full rounded-md border bg-white px-2 py-0 text-xs leading-none text-foreground placeholder:text-muted transition-colors focus:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background',
+      'h-6.25 w-full rounded-md border bg-white px-2 py-0 text-xs leading-none text-foreground placeholder:text-muted transition-colors focus:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background',
       hasError ? 'border-danger focus-visible:ring-danger' : 'border-input',
     ]"
   />

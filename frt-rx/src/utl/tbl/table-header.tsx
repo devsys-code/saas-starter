@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ExportFormat, ExportPayload } from '../../cor/export.ts';
+import { useI18n } from '../../cor/i18n-context.ts';
 import { Badge } from '../uix/badge.tsx';
 import { Icon, IconButton, type IconName } from '../uix/icon.tsx';
+import { EXPORT_PRIMARY_BTN_CLASS, TOOLBAR_PRIMARY_ICON_CLASS } from '../ui/classes.ts';
 
 const FORMAT_OPTIONS: { key: ExportFormat; label: string; icon: IconName }[] = [
   { key: 'excel', label: 'Excel', icon: 'fileSpreadsheet' },
@@ -45,11 +47,46 @@ export function TableHeader({
   onCreate,
   onExport,
 }: TableHeaderProps) {
+  const { t } = useI18n();
   const searchId = useId();
   const exportRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [prevSearch, setPrevSearch] = useState(search);
+  const [draftSearch, setDraftSearch] = useState(search);
   const [searchVisible, setSearchVisible] = useState(Boolean(search));
   const [exportOpen, setExportOpen] = useState(false);
   const [selectedFormats, setSelectedFormats] = useState<Set<ExportFormat>>(() => new Set());
+
+  if (prevSearch !== search) {
+    setPrevSearch(search);
+    setDraftSearch(search);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== undefined) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleSearchInput = (value: string) => {
+    setDraftSearch(value);
+    if (timerRef.current !== undefined) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      timerRef.current = undefined;
+      if (value !== search) {
+        onSearchChange(value);
+      }
+    }, 300);
+  };
+
+  const handleClear = () => {
+    if (timerRef.current !== undefined) {
+      clearTimeout(timerRef.current);
+      timerRef.current = undefined;
+    }
+    setDraftSearch('');
+    onClearFilters();
+  };
 
   const closeExport = () => {
     setExportOpen(false);
@@ -80,7 +117,7 @@ export function TableHeader({
     closeExport();
   };
 
-  const showSearch = searchVisible || search.trim().length > 0;
+  const showSearch = searchVisible || draftSearch.trim().length > 0 || search.trim().length > 0;
 
   return (
     <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3">
@@ -91,8 +128,8 @@ export function TableHeader({
         <input
           id={searchId}
           type="search"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
+          value={draftSearch}
+          onChange={(e) => handleSearchInput(e.target.value)}
           placeholder={searchPlaceholder}
           className={`h-7 rounded-md border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted transition-opacity duration-150 focus:outline-none focus:ring-1 focus:ring-primary ${
             showSearch
@@ -101,14 +138,14 @@ export function TableHeader({
           }`}
         />
 
-        {(activeFilterCount > 0 || search.trim().length > 0) && (
+        {(activeFilterCount > 0 || draftSearch.trim().length > 0 || search.trim().length > 0) && (
           <button
             type="button"
-            onClick={onClearFilters}
-            className="inline-flex h-6 shrink-0 items-center gap-1 rounded px-1.5 text-[11px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+            onClick={handleClear}
+            className="inline-flex h-6 shrink-0 items-center gap-1 rounded px-1.5 text-2xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <Icon name="close" size={12} />
-            <span>Limpiar</span>
+            <span>{t('common.clear')}</span>
             {activeFilterCount > 0 && <Badge variant="primary">{activeFilterCount}</Badge>}
           </button>
         )}
@@ -125,16 +162,17 @@ export function TableHeader({
 
         <IconButton
           name={isActive ? 'toggleLeft' : 'toggleRight'}
-          label={isActive ? 'Ver eliminados' : 'Ver activos'}
+          label={isActive ? t('table.viewDeleted') : t('table.viewActive')}
           size={14}
           onClick={() => onIsActiveChange(!isActive)}
           className={`bg-transparent hover:bg-transparent ${!isActive ? 'text-danger hover:text-danger' : 'text-primary hover:text-primary-hover'}`}
         />
 
-        <div ref={exportRef} className="relative inline-flex items-center">
+        <div ref={exportRef} className="relative inline-flex items-center gap-1">
+          {selectedCount > 0 && <Badge variant="primary">{selectedCount}</Badge>}
           <IconButton
             name="download"
-            label="Exportar"
+            label={t('common.export')}
             size={14}
             spin={isExporting}
             disabled={isExporting}
@@ -149,8 +187,8 @@ export function TableHeader({
             >
               <div className="mb-2 text-xs text-muted">
                 {selectedCount > 0
-                  ? `${selectedCount} seleccionados`
-                  : 'Todos los registros'}
+                  ? t('table.selectedCount', { count: selectedCount })
+                  : t('table.allRecords')}
               </div>
 
               <div className="grid grid-cols-2 gap-1.5">
@@ -175,7 +213,7 @@ export function TableHeader({
                 <button
                   type="button"
                   onClick={closeExport}
-                  aria-label="Cerrar exportación"
+                  aria-label={t('table.closeExport')}
                   className="inline-flex flex-1 items-center justify-center rounded-md border border-border px-2 py-1.5 text-muted hover:bg-secondary"
                 >
                   <Icon name="close" size={13} />
@@ -184,9 +222,9 @@ export function TableHeader({
                   type="button"
                   disabled={selectedFormats.size === 0 || isExporting}
                   onClick={() => emitExport(false)}
-                  aria-label="Descargar archivos"
-                  title="Descargar individual"
-                  className="inline-flex flex-1 items-center justify-center rounded-md bg-primary px-2 py-1.5 text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+                  aria-label={t('table.downloadFiles')}
+                  title={t('table.downloadSingle')}
+                  className={EXPORT_PRIMARY_BTN_CLASS}
                 >
                   <Icon name="download" size={13} />
                 </button>
@@ -194,9 +232,9 @@ export function TableHeader({
                   type="button"
                   disabled={selectedFormats.size === 0 || isExporting}
                   onClick={() => emitExport(true)}
-                  aria-label="Descargar ZIP"
-                  title="Comprimir en ZIP"
-                  className="inline-flex flex-1 items-center justify-center rounded-md bg-primary px-2 py-1.5 text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+                  aria-label={t('table.downloadZip')}
+                  title={t('table.compressZip')}
+                  className={EXPORT_PRIMARY_BTN_CLASS}
                 >
                   <Icon name="archive" size={13} />
                 </button>
@@ -209,10 +247,10 @@ export function TableHeader({
           name="listChecks"
           label={
             idFilterActive
-              ? 'Quitar filtro por selección'
+              ? t('table.clearIdFilter')
               : selectedCount > 0
-                ? `Filtrar ${selectedCount} seleccionados`
-                : 'Selecciona filas para filtrar'
+                ? t('table.filterSelected', { count: selectedCount })
+                : t('table.selectRowsToFilter')
           }
           size={14}
           onClick={onToggleIdFilter}
@@ -221,20 +259,20 @@ export function TableHeader({
 
         <IconButton
           name="refresh"
-          label="Actualizar"
+          label={t('common.refresh')}
           size={14}
           spin={isLoading}
           disabled={isLoading}
           onClick={onRefresh}
-          className="bg-transparent text-primary hover:bg-transparent hover:text-primary-hover"
+          className={TOOLBAR_PRIMARY_ICON_CLASS}
         />
 
         <IconButton
           name="plus"
-          label="Crear"
+          label={t('common.create')}
           size={14}
           onClick={onCreate}
-          className="bg-transparent text-primary hover:bg-transparent hover:text-primary-hover"
+          className={TOOLBAR_PRIMARY_ICON_CLASS}
         />
       </div>
     </div>

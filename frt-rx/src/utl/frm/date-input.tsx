@@ -23,7 +23,7 @@ export function DateInput({
         type="date"
         value={value}
         disabled={disabled}
-        className={`h-[25px] w-full rounded-md border bg-white py-0 pl-7 pr-2 text-xs leading-none transition-colors focus:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-60 hover:[&::-webkit-calendar-picker-indicator]:opacity-100 dark:[&::-webkit-calendar-picker-indicator]:invert [&::-webkit-datetime-edit]:inline-flex [&::-webkit-datetime-edit]:items-center [&::-webkit-datetime-edit]:py-0 ${
+        className={`h-6.25 w-full rounded-md border bg-white py-0 pl-7 pr-2 text-xs leading-none transition-colors focus:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-60 hover:[&::-webkit-calendar-picker-indicator]:opacity-100 dark:[&::-webkit-calendar-picker-indicator]:invert [&::-webkit-datetime-edit]:inline-flex [&::-webkit-datetime-edit]:items-center [&::-webkit-datetime-edit]:py-0 ${
           value ? 'text-foreground' : 'text-muted'
         } ${hasError ? 'border-danger focus-visible:ring-danger' : 'border-input'} ${className}`.trim()}
         {...rest}

@@ -24,7 +24,7 @@ const TASK_EXPORT_COLUMNS: ExportColumn<Task>[] = [
 export class TskService extends BaseCrudService<Task, TaskFilter> {
   protected readonly resource = '/task';
 
-  listTask = (params: TaskFilter) => this.list(params);
+  listTask = (params: TaskFilter, signal?: AbortSignal) => this.list(params, signal);
 
   detailTask = (id: string, isActive = true) => this.detail(id, isActive);
 
@@ -36,7 +36,12 @@ export class TskService extends BaseCrudService<Task, TaskFilter> {
 
   restoreTask = (id: string) => this.restore(id);
 
-  exportTasks = (params: TaskFilter, payload: ExportPayload, emptyMessage: string) =>
+  exportTasks = (
+    params: TaskFilter,
+    payload: ExportPayload,
+    emptyMessage: string,
+    limitMessage?: (max: number, total: number) => string,
+  ) =>
     this.exportAll(
       params,
       payload,
@@ -44,5 +49,6 @@ export class TskService extends BaseCrudService<Task, TaskFilter> {
       { rootNodeName: 'tasks', itemNodeName: 'task' },
       'tasks',
       emptyMessage,
+      limitMessage,
     );
 }

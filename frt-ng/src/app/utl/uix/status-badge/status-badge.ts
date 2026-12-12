@@ -10,8 +10,8 @@ const STATUS_DOT: Record<TrafficStatus, string> = {
 
 @Component({
   selector: 'app-status-badge',
+  host: { class: 'contents' },
   templateUrl: './status-badge.html',
-  styleUrl: './status-badge.css',
 })
 export class StatusBadge {
   readonly status = input.required<TrafficStatus>();

@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { useI18n } from '../../../cor/i18n.tsx';
+import { useI18n } from '../../../cor/i18n-context.ts';
 import { Field } from '../../../utl/frm/field.tsx';
 import { FormActions } from '../../../utl/frm/form-actions.tsx';
 import { Input } from '../../../utl/frm/input.tsx';
 import { Select } from '../../../utl/frm/select.tsx';
 import { Textarea } from '../../../utl/frm/textarea.tsx';
 import { Alert } from '../../../utl/uix/alert.tsx';
+import { validateTaskFormPayload } from './tsk.form.util.ts';
 import { TASK_STATUS, type Task, type TaskStatus } from './tsk.type.ts';
 
 export interface TaskFormProps {
@@ -38,35 +39,20 @@ export function TaskForm({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const trimmedTitle = title.trim();
-    if (trimmedTitle.length < 1 || trimmedTitle.length > 200) {
-      setTitleError(t('task.validation.titleRequired'));
-      return;
-    }
     setTitleError(undefined);
-
-    if (description.length > 2000) {
-      setDescError(t('task.validation.descriptionMax'));
-      return;
-    }
     setDescError(undefined);
 
-    const normalizedDesc = description.trim() === '' ? null : description.trim();
-
-    if (initial) {
-      const patch: Partial<Task> = {};
-      if (trimmedTitle !== initial.title) patch.title = trimmedTitle;
-      if (normalizedDesc !== (initial.description ?? null)) patch.description = normalizedDesc;
-      if (status !== initial.status) patch.status = status;
-      onSubmit(patch);
+    const result = validateTaskFormPayload({ title, description, status }, initial);
+    if (!result.ok) {
+      if (result.field === 'title') {
+        setTitleError(t(result.errorKey));
+      } else {
+        setDescError(t(result.errorKey));
+      }
       return;
     }
 
-    onSubmit({
-      title: trimmedTitle,
-      status,
-      ...(normalizedDesc !== null ? { description: normalizedDesc } : {}),
-    });
+    onSubmit(result.payload);
   };
 
   return (

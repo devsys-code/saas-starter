@@ -1,28 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { lastValueFrom } from 'rxjs';
+import { firstValueFrom, fromEvent, lastValueFrom, take, takeUntil } from 'rxjs';
 import { buildApiPath, ENV } from '../../cor/env';
 import {
   exportRows,
+  MAX_EXPORT_ROWS,
   type ExportColumn,
   type ExportPayload,
   type XmlExportOptions,
 } from '../../cor/export';
-import {
-  cleanQueryParams,
-  type BaseListParams,
-  type PaginatedResponse,
-} from '../../cor/http-types';
+import type { BaseListParams, PaginatedResponse } from '../../cor/http-types';
+import { normalizeCrudParams } from './crud-params';
 
-export function normalizeCrudParams<TParams extends BaseListParams>(
-  params: TParams,
-): Record<string, string> {
-  const query = { ...params } as Record<string, unknown>;
-  if ((query['deleted_at'] || query['deleted_at__gte'] || query['deleted_at__lte']) && (query['is_active'] === '' || query['is_active'] === undefined)) {
-    query['is_active'] = false;
-  }
-  return cleanQueryParams(query);
-}
+export { normalizeCrudParams };
 
 export abstract class BaseCrudService<
   TEntity,
@@ -35,12 +25,25 @@ export abstract class BaseCrudService<
     return `${ENV.apiBaseUrl}${buildApiPath(path)}`;
   }
 
-  list = (params: TListParams): Promise<PaginatedResponse<TEntity>> =>
-    lastValueFrom(
-      this.http.get<PaginatedResponse<TEntity>>(this.url(this.resource), {
-        params: normalizeCrudParams(params),
-      }),
-    );
+  list = (params: TListParams, signal?: AbortSignal): Promise<PaginatedResponse<TEntity>> => {
+    const obs$ = this.http.get<PaginatedResponse<TEntity>>(this.url(this.resource), {
+      params: normalizeCrudParams(params),
+    });
+    if (!signal) {
+      return lastValueFrom(obs$);
+    }
+    if (signal.aborted) {
+      return Promise.reject(new DOMException('Aborted', 'AbortError'));
+    }
+    return firstValueFrom(
+      obs$.pipe(takeUntil(fromEvent(signal, 'abort').pipe(take(1)))),
+    ).catch((err) => {
+      if (signal.aborted) {
+        throw new DOMException('Aborted', 'AbortError');
+      }
+      throw err;
+    });
+  };
 
   detail = (id: string, isActive = true): Promise<TEntity> =>
     lastValueFrom(
@@ -68,10 +71,19 @@ export abstract class BaseCrudService<
     xmlOptions: XmlExportOptions,
     filePrefix: string,
     emptyMessage: string,
+    limitMessage?: (max: number, total: number) => string,
   ): Promise<void> => {
     const page = await this.list({ ...params, page: 1, size: 0 } as TListParams);
     if (page.results.length === 0) {
       throw new Error(emptyMessage);
+    }
+    const total = page.count ?? page.results.length;
+    if (total > MAX_EXPORT_ROWS) {
+      throw new Error(
+        limitMessage
+          ? limitMessage(MAX_EXPORT_ROWS, total)
+          : `Export exceeds maximum of ${MAX_EXPORT_ROWS} rows (${total}).`,
+      );
     }
     await exportRows(page.results, columns, payload, xmlOptions, filePrefix);
   };

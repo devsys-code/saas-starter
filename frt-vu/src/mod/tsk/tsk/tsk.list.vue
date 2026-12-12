@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { ExportPayload } from '../../../cor/export';
 import type { PaginatedResponse } from '../../../cor/http';
 import { useI18n } from '../../../cor/i18n';
@@ -12,13 +12,24 @@ import TblThead, { type TableColumn } from '../../../utl/tbl/TblThead.vue';
 import UiIcon from '../../../utl/uix/UiIcon.vue';
 import UiLoading from '../../../utl/uix/UiLoading.vue';
 import UiStatusBadge from '../../../utl/uix/UiStatusBadge.vue';
+import { ROW_CHECKBOX_CLASS } from '../../../utl/ui/classes';
+import { computePagination } from './tsk.list.util';
 import { TASK_STATUS, type Task, type TaskFilter } from './tsk.type';
+
+function selectionFilterSignature(params: TaskFilter): string {
+  return JSON.stringify(
+    Object.entries(params)
+      .filter(([k, v]) => k !== 'page' && k !== 'size' && k !== 'ordering' && k !== 'id' && v !== undefined && v !== '')
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
+}
 
 const props = defineProps<{
   data: PaginatedResponse<Task> | undefined;
   isLoading: boolean;
   isExporting: boolean;
   params: TaskFilter;
+  selectionResetTick?: number;
 }>();
 
 const emit = defineEmits<{
@@ -35,43 +46,70 @@ const emit = defineEmits<{
 
 const { t, formatDate } = useI18n();
 const selectedIds = ref<Set<string>>(new Set());
+const isActiveView = computed(() => props.params.is_active !== false);
 
-const columns = computed<TableColumn[]>(() => [
-  { key: 'id', label: 'ID', sortable: true },
-  {
-    key: 'created_at',
-    label: t('task.field.createdAt'),
-    sortable: true,
-    filter: { type: 'date', keyPrefix: 'created_at' },
+watch(
+  [() => selectionFilterSignature(props.params), () => props.selectionResetTick],
+  () => {
+    selectedIds.value = new Set();
   },
-  {
-    key: 'title',
-    label: t('task.field.title'),
-    sortable: true,
-    filter: { type: 'text', keyPrefix: 'title' },
-  },
-  {
-    key: 'description',
-    label: t('task.field.description'),
-    sortable: true,
-    filter: { type: 'text', keyPrefix: 'description' },
-  },
-  {
-    key: 'status',
-    label: t('task.field.status'),
-    sortable: true,
-    filter: {
-      type: 'select',
-      key: 'status',
-      options: [
-        { value: TASK_STATUS.RED, label: t('task.status.red') },
-        { value: TASK_STATUS.YELLOW, label: t('task.status.yellow') },
-        { value: TASK_STATUS.GREEN, label: t('task.status.green') },
-      ],
+);
+
+const columns = computed<TableColumn[]>(() => {
+  const cols: TableColumn[] = [
+    { key: 'id', label: 'ID', sortable: true },
+    {
+      key: 'created_at',
+      label: t('task.field.createdAt'),
+      sortable: true,
+      filter: { type: 'date', keyPrefix: 'created_at' },
     },
-  },
-  { key: 'is_active', label: t('task.field.isActive'), sortable: true },
-]);
+    {
+      key: 'updated_at',
+      label: t('task.field.updatedAt'),
+      sortable: true,
+      filter: { type: 'date', keyPrefix: 'updated_at' },
+    },
+  ];
+  if (!isActiveView.value) {
+    cols.push({
+      key: 'deleted_at',
+      label: t('task.field.deletedAt'),
+      sortable: true,
+      filter: { type: 'date', keyPrefix: 'deleted_at' },
+    });
+  }
+  cols.push(
+    {
+      key: 'title',
+      label: t('task.field.title'),
+      sortable: true,
+      filter: { type: 'text', keyPrefix: 'title' },
+    },
+    {
+      key: 'description',
+      label: t('task.field.description'),
+      sortable: true,
+      filter: { type: 'text', keyPrefix: 'description' },
+    },
+    {
+      key: 'status',
+      label: t('task.field.status'),
+      sortable: true,
+      filter: {
+        type: 'select',
+        key: 'status',
+        options: [
+          { value: TASK_STATUS.RED, label: t('task.status.red') },
+          { value: TASK_STATUS.YELLOW, label: t('task.status.yellow') },
+          { value: TASK_STATUS.GREEN, label: t('task.status.green') },
+        ],
+      },
+    },
+    { key: 'is_active', label: t('task.field.isActive'), sortable: true },
+  );
+  return cols;
+});
 
 const IGNORED_KEYS = new Set(['page', 'size', 'ordering', 'search', 'is_active']);
 const activeFilterCount = computed(
@@ -83,13 +121,20 @@ const activeFilterCount = computed(
 
 const rows = computed(() => props.data?.results ?? []);
 const count = computed(() => props.data?.count ?? 0);
-const page = computed(() => props.data?.page ?? props.params.page ?? 1);
-const size = computed(() => props.data?.size ?? props.params.size ?? 10);
-const last = computed(() => props.data?.last ?? 1);
-const from = computed(() => (count.value === 0 ? 0 : (page.value - 1) * size.value + 1));
-const to = computed(() => Math.min(count.value, page.value * size.value));
+const pagination = computed(() =>
+  computePagination(
+    count.value,
+    props.params.page ?? 1,
+    props.params.size ?? 10,
+    props.data?.last,
+  ),
+);
+const page = computed(() => pagination.value.page);
+const size = computed(() => pagination.value.size);
+const last = computed(() => pagination.value.last);
+const from = computed(() => pagination.value.from);
+const to = computed(() => pagination.value.to);
 const allSelected = computed(() => rows.value.length > 0 && rows.value.every((r) => selectedIds.value.has(r.id ?? '')));
-const isActiveView = computed(() => props.params.is_active !== false);
 const idFilterActive = computed(() => Boolean(props.params.id));
 
 function toggleAll(checked: boolean) {
@@ -160,16 +205,16 @@ function handleToggleIdFilter() {
       :selected-ids="selectedIds"
     >
       <template #row="{ row }">
-        <td class="h-[26px] w-10 border-r border-border px-2 py-0 text-center">
+        <td class="h-6.5 w-10 border-r border-border px-2 py-0 text-center">
           <input
             type="checkbox"
-            aria-label="Seleccionar fila"
+            :aria-label="t('table.selectRow')"
             :checked="selectedIds.has(row.id ?? '')"
-            class="size-3.5 cursor-pointer rounded border border-input bg-background accent-primary"
+            :class="ROW_CHECKBOX_CLASS"
             @change="toggleRow(row.id ?? '', ($event.target as HTMLInputElement).checked)"
           />
         </td>
-        <td class="h-[26px] w-20 whitespace-nowrap border-r border-border px-2 py-0 text-center align-middle">
+        <td class="h-6.5 w-20 whitespace-nowrap border-r border-border px-2 py-0 text-center align-middle">
           <TblCrudActions
             :is-active="row.is_active ?? true"
             :detail-label="t('common.detail')"
@@ -182,17 +227,27 @@ function handleToggleIdFilter() {
             @restore="emit('restore', row)"
           />
         </td>
-        <td class="h-[26px] border-r border-border px-2 py-0 align-middle">
-          <span class="whitespace-nowrap font-mono text-[11px] text-foreground" :title="row.id ?? ''">
+        <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+          <span class="whitespace-nowrap font-mono text-2xs text-foreground" :title="row.id ?? ''">
             {{ row.id ?? '—' }}
           </span>
         </td>
-        <td class="h-[26px] border-r border-border px-2 py-0 align-middle">
+        <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
           <span class="whitespace-nowrap" :title="formatDate(row.created_at)">
             {{ formatDate(row.created_at) }}
           </span>
         </td>
-        <td class="h-[26px] border-r border-border px-2 py-0 align-middle">
+        <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+          <span class="whitespace-nowrap" :title="formatDate(row.updated_at)">
+            {{ formatDate(row.updated_at) }}
+          </span>
+        </td>
+        <td v-if="!isActiveView" class="h-6.5 border-r border-border px-2 py-0 align-middle">
+          <span class="whitespace-nowrap" :title="formatDate(row.deleted_at)">
+            {{ formatDate(row.deleted_at) }}
+          </span>
+        </td>
+        <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
           <span
             :title="row.title ?? ''"
             class="block max-w-xs overflow-x-auto whitespace-nowrap text-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -200,7 +255,7 @@ function handleToggleIdFilter() {
             {{ row.title }}
           </span>
         </td>
-        <td class="h-[26px] border-r border-border px-2 py-0 align-middle">
+        <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
           <span
             :title="row.description ?? ''"
             class="block max-w-xs overflow-x-auto whitespace-nowrap text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -208,10 +263,10 @@ function handleToggleIdFilter() {
             {{ row.description ?? '—' }}
           </span>
         </td>
-        <td class="h-[26px] border-r border-border px-2 py-0 text-center align-middle">
+        <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
           <UiStatusBadge :status="row.status ?? 'yellow'" :label="t(`task.status.${row.status ?? 'yellow'}`)" />
         </td>
-        <td class="h-[26px] px-2 py-0 text-center align-middle">
+        <td class="h-6.5 px-2 py-0 align-middle">
           <span
             role="img"
             :title="(row.is_active ?? true) ? t('common.active') : t('common.inactive')"
@@ -234,7 +289,7 @@ function handleToggleIdFilter() {
     :page="page"
     :size="size"
     :last="last"
-    :showing-text="`${from}-${to} de ${count}`"
+    :showing-text="t('pagination.range', { from, to, total: count })"
     :size-label="t('pagination.size')"
     :prev-label="t('pagination.prev')"
     :next-label="t('pagination.next')"

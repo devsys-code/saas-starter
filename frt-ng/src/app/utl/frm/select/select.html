@@ -10,7 +10,7 @@
     [attr.aria-invalid]="hasError() ? true : null"
     [disabled]="disabled()"
     [class]="
-      'flex h-[25px] w-full cursor-pointer items-center justify-between gap-1 rounded border bg-white px-2 text-left text-xs leading-none transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background ' +
+      'flex h-6.25 w-full cursor-pointer items-center justify-between gap-1 rounded border bg-white px-2 text-left text-xs leading-none transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background ' +
       (isOpen()
         ? 'border-primary ring-1 ring-primary ' + (openUp() ? 'rounded-t-none ' : 'rounded-b-none ')
         : hasError()
@@ -31,9 +31,9 @@
 
   @if (isOpen()) {
     <div
-      style="position: fixed; z-index: 9999;"
+      style="position: fixed; z-index: 9999; width: max-content;"
       [style.left.px]="leftPx()"
-      [style.width.px]="widthPx()"
+      [style.min-width.px]="widthPx()"
       [style.max-height.px]="maxHeightPx()"
       [style.top.px]="topPx()"
       [style.bottom.px]="bottomPx()"

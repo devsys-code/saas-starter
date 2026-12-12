@@ -13,7 +13,6 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
 @Component({
   selector: 'app-badge',
   templateUrl: './badge.html',
-  styleUrl: './badge.css',
 })
 export class Badge {
   readonly variant = input<BadgeVariant>('neutral');

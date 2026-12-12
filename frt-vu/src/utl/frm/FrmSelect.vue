@@ -46,7 +46,8 @@ function updatePlacement() {
   dropdownStyle.value = {
     position: 'fixed',
     left: `${rect.left}px`,
-    width: `${rect.width}px`,
+    minWidth: `${rect.width}px`,
+    width: 'max-content',
     maxHeight: `${maxHeight}px`,
     zIndex: 9999,
     ...(up ? { bottom: `${window.innerHeight - rect.top}px` } : { top: `${rect.bottom}px` }),
@@ -115,7 +116,7 @@ function selectValue(value: string) {
       :aria-invalid="hasError ? true : undefined"
       :disabled="disabled"
       :class="[
-        'flex h-[25px] w-full cursor-pointer items-center justify-between gap-1 rounded border bg-white px-2 text-left text-xs leading-none transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background',
+        'flex h-6.25 w-full cursor-pointer items-center justify-between gap-1 rounded border bg-white px-2 text-left text-xs leading-none transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background',
         isOpen
           ? `border-primary ring-1 ring-primary ${openUp ? 'rounded-t-none' : 'rounded-b-none'}`
           : hasError

@@ -36,7 +36,7 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>();
     :disabled="disabled"
     :style="{ width: `${size + 8}px`, height: `${size + 8}px` }"
     :class="[
-      'group inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md p-0 transition-colors duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40',
+      'group inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md p-0 transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40',
       VARIANT_CLASSES[variant],
       extraClass,
     ]"

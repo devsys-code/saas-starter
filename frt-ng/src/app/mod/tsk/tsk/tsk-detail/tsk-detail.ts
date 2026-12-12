@@ -10,8 +10,8 @@ import type { Task } from '../tsk.type';
 @Component({
   selector: 'app-tsk-detail',
   imports: [Button, Badge, DetailField, MetadataBox, StatusBadge],
+  host: { class: 'block' },
   templateUrl: './tsk-detail.html',
-  styleUrl: './tsk-detail.css',
 })
 export class TskDetail {
   protected readonly i18n = inject(I18n);

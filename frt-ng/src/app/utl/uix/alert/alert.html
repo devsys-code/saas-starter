@@ -1,4 +1,14 @@
 <div role="alert" [class]="classes()">
   <app-icon [name]="iconName()" [size]="15" extraClass="mt-0.5 shrink-0" />
   <div class="min-w-0 flex-1 leading-relaxed"><ng-content /></div>
+  @if (dismissible()) {
+    <button
+      type="button"
+      aria-label="Cerrar"
+      class="cursor-pointer rounded p-0.5 opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-ring"
+      (click)="dismissed.emit()"
+    >
+      <app-icon name="close" [size]="13" />
+    </button>
+  }
 </div>

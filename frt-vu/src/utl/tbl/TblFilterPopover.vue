@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useI18n } from '../../cor/i18n';
 import FrmButton from '../frm/FrmButton.vue';
+import { FILTER_DATE_INPUT_CLASS } from '../ui/classes';
 import UiIcon from '../uix/UiIcon.vue';
+
+const { t } = useI18n();
 
 export type ColumnFilterConfig =
   | { type: 'text'; keyPrefix: string; placeholder?: string }
@@ -164,7 +168,7 @@ function clearDate() {
   <div ref="containerRef" class="relative inline-flex items-center">
     <button
       type="button"
-      :aria-label="`Filtrar ${columnLabel}`"
+      :aria-label="t('table.filterColumn', { column: columnLabel })"
       :class="[
         'rounded p-0.5 transition-opacity hover:bg-accent',
         isActive ? 'text-primary opacity-100' : 'text-muted opacity-0 group-hover/th:opacity-100 focus-visible:opacity-100',
@@ -177,21 +181,21 @@ function clearDate() {
     <div
       v-if="open"
       :style="popoverStyle"
-      class="fixed z-50 w-60 whitespace-normal rounded-xl border border-border bg-popover p-3 text-left font-normal text-popover-foreground shadow-xl"
+      class="fixed z-50 mt-1 w-60 animate-scale-in whitespace-normal rounded-xl border border-border bg-popover p-3 text-left font-normal text-popover-foreground shadow-xl"
       @click.stop
     >
       <div v-if="filter.type === 'text'" class="flex flex-col gap-2">
         <div class="grid grid-cols-2 gap-1">
           <label
             v-for="m in [
-              { value: 'contains', label: 'Contiene' },
-              { value: 'startswith', label: 'Empieza por' },
-              { value: 'endswith', label: 'Termina en' },
-              { value: 'exact', label: 'Exacto' },
+              { value: 'contains', label: t('table.filterMode.contains') },
+              { value: 'startswith', label: t('table.filterMode.startswith') },
+              { value: 'endswith', label: t('table.filterMode.endswith') },
+              { value: 'exact', label: t('table.filterMode.exact') },
             ]"
             :key="m.value"
             :class="[
-              'flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 text-[11px] transition-colors',
+              'flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 text-2xs transition-colors',
               textMode === m.value
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border text-foreground hover:bg-secondary',
@@ -209,13 +213,13 @@ function clearDate() {
         <input
           v-model="textDraft"
           type="text"
-          :placeholder="filter.placeholder ?? 'Valor...'"
-          class="block h-[25px] w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+          :placeholder="filter.placeholder ?? t('table.filterValuePlaceholder')"
+          class="block h-6.25 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
           @keydown.enter.prevent="applyText"
         />
         <div class="flex justify-end gap-1 pt-1">
-          <FrmButton variant="ghost" size="sm" @click="clearText">Limpiar</FrmButton>
-          <FrmButton variant="primary" size="sm" @click="applyText">Aplicar</FrmButton>
+          <FrmButton variant="ghost" size="sm" @click="clearText">{{ t('common.clear') }}</FrmButton>
+          <FrmButton variant="primary" size="sm" @click="applyText">{{ t('common.apply') }}</FrmButton>
         </div>
       </div>
 
@@ -236,42 +240,42 @@ function clearDate() {
           </label>
         </div>
         <div class="flex justify-end gap-1 pt-1">
-          <FrmButton variant="ghost" size="sm" @click="clearSelect">Limpiar</FrmButton>
-          <FrmButton variant="primary" size="sm" @click="applySelect">Aplicar</FrmButton>
+          <FrmButton variant="ghost" size="sm" @click="clearSelect">{{ t('common.clear') }}</FrmButton>
+          <FrmButton variant="primary" size="sm" @click="applySelect">{{ t('common.apply') }}</FrmButton>
         </div>
       </div>
 
       <div v-else class="flex flex-col gap-2">
         <div class="space-y-1">
-          <span class="text-[11px] text-muted">Fecha exacta</span>
+          <span class="text-2xs text-muted">{{ t('table.dateExact') }}</span>
           <input
             v-model="dateExact"
             type="date"
-            class="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+            :class="FILTER_DATE_INPUT_CLASS"
             @change="dateExact && ((dateGte = ''), (dateLte = ''))"
           />
         </div>
         <div class="space-y-1">
-          <span class="text-[11px] text-muted">Desde</span>
+          <span class="text-2xs text-muted">{{ t('table.dateFrom') }}</span>
           <input
             v-model="dateGte"
             type="date"
-            class="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+            :class="FILTER_DATE_INPUT_CLASS"
             @change="dateGte && (dateExact = '')"
           />
         </div>
         <div class="space-y-1">
-          <span class="text-[11px] text-muted">Hasta</span>
+          <span class="text-2xs text-muted">{{ t('table.dateTo') }}</span>
           <input
             v-model="dateLte"
             type="date"
-            class="h-7 w-full rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+            :class="FILTER_DATE_INPUT_CLASS"
             @change="dateLte && (dateExact = '')"
           />
         </div>
         <div class="flex justify-end gap-1 pt-1">
-          <FrmButton variant="ghost" size="sm" @click="clearDate">Limpiar</FrmButton>
-          <FrmButton variant="primary" size="sm" @click="applyDate">Aplicar</FrmButton>
+          <FrmButton variant="ghost" size="sm" @click="clearDate">{{ t('common.clear') }}</FrmButton>
+          <FrmButton variant="primary" size="sm" @click="applyDate">{{ t('common.apply') }}</FrmButton>
         </div>
       </div>
     </div>

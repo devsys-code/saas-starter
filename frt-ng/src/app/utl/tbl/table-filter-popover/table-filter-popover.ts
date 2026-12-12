@@ -1,6 +1,8 @@
 import { Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
+import { I18n } from '../../../cor/i18n';
 import { Button } from '../../frm/button/button';
 import { Icon } from '../../uix/icon/icon';
+import { FILTER_DATE_INPUT_CLASS } from '../../ui/classes';
 
 export type ColumnFilterConfig =
   | { type: 'text'; keyPrefix: string; placeholder?: string }
@@ -14,10 +16,11 @@ export type ColumnFilterConfig =
     '(window:mousedown)': 'onOutsideClick($event)',
   },
   templateUrl: './table-filter-popover.html',
-  styleUrl: './table-filter-popover.css',
 })
 export class TableFilterPopover {
   private readonly host = inject(ElementRef<HTMLElement>);
+  protected readonly i18n = inject(I18n);
+  protected readonly dateInputClass = FILTER_DATE_INPUT_CLASS;
 
   readonly columnLabel = input.required<string>();
   readonly filter = input.required<ColumnFilterConfig>();
@@ -90,12 +93,12 @@ export class TableFilterPopover {
     }
   }
 
-  protected readonly textModeOptions = [
-    { value: 'contains', label: 'Contiene' },
-    { value: 'startswith', label: 'Empieza por' },
-    { value: 'endswith', label: 'Termina en' },
-    { value: 'exact', label: 'Exacto' },
-  ] as const;
+  protected readonly textModeOptions = computed(() => [
+    { value: 'contains' as const, label: this.i18n.t('table.filterMode.contains') },
+    { value: 'startswith' as const, label: this.i18n.t('table.filterMode.startswith') },
+    { value: 'endswith' as const, label: this.i18n.t('table.filterMode.endswith') },
+    { value: 'exact' as const, label: this.i18n.t('table.filterMode.exact') },
+  ]);
 
   protected setTextMode(mode: 'contains' | 'startswith' | 'endswith' | 'exact'): void {
     this.textMode.set(mode);

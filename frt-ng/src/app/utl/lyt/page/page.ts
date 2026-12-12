@@ -15,7 +15,6 @@ function readSidebarState(): boolean {
   selector: 'app-page-layout',
   imports: [Header, Sidebar, Main],
   templateUrl: './page.html',
-  styleUrl: './page.css',
 })
 export class Page {
   protected readonly sidebarOpen = signal(readSidebarState());

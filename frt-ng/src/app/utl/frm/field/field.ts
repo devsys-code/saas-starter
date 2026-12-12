@@ -2,8 +2,8 @@ import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-field',
+  host: { class: 'block' },
   templateUrl: './field.html',
-  styleUrl: './field.css',
 })
 export class Field {
   readonly label = input.required<string>();

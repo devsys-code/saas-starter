@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ExportPayload } from '../../../cor/export.ts';
 import type { PaginatedResponse } from '../../../cor/http.ts';
-import { useI18n } from '../../../cor/i18n.tsx';
+import { useI18n } from '../../../cor/i18n-context.ts';
 import { CrudActionButtons } from '../../../utl/tbl/crud-action-buttons.tsx';
 import { TableFooter } from '../../../utl/tbl/table-footer.tsx';
 import { TableHeader } from '../../../utl/tbl/table-header.tsx';
@@ -11,13 +11,23 @@ import { DataTable } from '../../../utl/tbl/table.tsx';
 import { Icon } from '../../../utl/uix/icon.tsx';
 import { Loading } from '../../../utl/uix/loading.tsx';
 import { StatusBadge } from '../../../utl/uix/status-badge.tsx';
+import { computePagination } from './tsk.list.util.ts';
 import { TASK_STATUS, type Task, type TaskFilter } from './tsk.type.ts';
+
+function selectionFilterSignature(params: TaskFilter): string {
+  return JSON.stringify(
+    Object.entries(params)
+      .filter(([k, v]) => k !== 'page' && k !== 'size' && k !== 'ordering' && k !== 'id' && v !== undefined && v !== '')
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
+}
 
 export interface TaskListProps {
   data: PaginatedResponse<Task> | undefined;
   isLoading: boolean;
   isExporting: boolean;
   params: TaskFilter;
+  selectionResetTick?: number;
   onParamsChange: (patch: Partial<TaskFilter>) => void;
   onClearFilters: () => void;
   onRefresh: () => void;
@@ -34,6 +44,7 @@ export function TaskList({
   isLoading,
   isExporting,
   params,
+  selectionResetTick = 0,
   onParamsChange,
   onClearFilters,
   onRefresh,
@@ -46,6 +57,18 @@ export function TaskList({
 }: TaskListProps) {
   const { t, formatDate } = useI18n();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const isActiveView = params.is_active !== false;
+  const filterSig = selectionFilterSignature(params);
+  const prevSigRef = useRef(filterSig);
+  const prevTickRef = useRef(selectionResetTick);
+
+  useEffect(() => {
+    if (prevSigRef.current !== filterSig || prevTickRef.current !== selectionResetTick) {
+      prevSigRef.current = filterSig;
+      prevTickRef.current = selectionResetTick;
+      setSelectedIds(new Set());
+    }
+  }, [filterSig, selectionResetTick]);
 
   const toggleSort = (field: string) => {
     const next = params.ordering === field ? `-${field}` : field;
@@ -58,7 +81,7 @@ export function TaskList({
       label: 'ID',
       sortable: true,
       render: (row) => (
-        <span className="whitespace-nowrap font-mono text-[11px] text-foreground" title={row.id ?? ''}>
+        <span className="whitespace-nowrap font-mono text-2xs text-foreground" title={row.id ?? ''}>
           {row.id ?? '—'}
         </span>
       ),
@@ -74,6 +97,32 @@ export function TaskList({
         </span>
       ),
     },
+    {
+      key: 'updated_at',
+      label: t('task.field.updatedAt'),
+      sortable: true,
+      filter: { type: 'date', keyPrefix: 'updated_at' },
+      render: (row) => (
+        <span className="whitespace-nowrap" title={formatDate(row.updated_at)}>
+          {formatDate(row.updated_at)}
+        </span>
+      ),
+    },
+    ...(!isActiveView
+      ? [
+          {
+            key: 'deleted_at',
+            label: t('task.field.deletedAt'),
+            sortable: true,
+            filter: { type: 'date', keyPrefix: 'deleted_at' } as const,
+            render: (row: Task) => (
+              <span className="whitespace-nowrap" title={formatDate(row.deleted_at)}>
+                {formatDate(row.deleted_at)}
+              </span>
+            ),
+          },
+        ]
+      : []),
     {
       key: 'title',
       label: t('task.field.title'),
@@ -152,13 +201,13 @@ export function TaskList({
 
   const rows = data?.results ?? [];
   const count = data?.count ?? 0;
-  const page = data?.page ?? params.page ?? 1;
-  const size = data?.size ?? params.size ?? 10;
-  const last = data?.last ?? 1;
-  const from = count === 0 ? 0 : (page - 1) * size + 1;
-  const to = Math.min(count, page * size);
+  const { page, size, last, from, to } = computePagination(
+    count,
+    params.page ?? 1,
+    params.size ?? 10,
+    data?.last,
+  );
   const allSelected = rows.length > 0 && rows.every((r) => selectedIds.has(r.id ?? ''));
-  const isActiveView = params.is_active !== false;
   const idFilterActive = Boolean(params.id);
 
   const handleToggleIdFilter = () => {
@@ -251,7 +300,7 @@ export function TaskList({
         last={last}
         onPageChange={(nextPage) => onParamsChange({ page: nextPage })}
         onSizeChange={(nextSize) => onParamsChange({ size: nextSize, page: 1 })}
-        showingText={`${from}-${to} de ${count}`}
+        showingText={t('pagination.range', { from, to, total: count })}
         sizeLabel={t('pagination.size')}
         prevLabel={t('pagination.prev')}
         nextLabel={t('pagination.next')}

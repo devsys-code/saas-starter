@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Icon } from '../uix/icon.tsx';
 import { TableFilterPopover, type ColumnFilterConfig } from './table-filter-popover.tsx';
+import { ROW_CHECKBOX_CLASS } from '../ui/classes.ts';
 
 export interface TableColumn<T> {
   key: string;
@@ -38,21 +39,21 @@ export function TableThead<T>({
 }: TableTheadProps<T>) {
   return (
     <thead className="sticky top-0 z-10 bg-slate-100 text-xs font-medium text-muted-foreground shadow-[0_1px_0_0_var(--color-border)] dark:bg-zinc-800">
-      <tr className="h-[26px] border-b border-slate-200 dark:border-zinc-700">
+      <tr className="h-6.5 border-b border-slate-200 dark:border-zinc-700">
         {selectable && (
-          <th scope="col" className="h-[26px] w-10 border-r border-slate-200 px-2 py-0 text-center dark:border-zinc-700">
+          <th scope="col" className="h-6.5 w-10 border-r border-slate-200 px-2 py-0 text-center dark:border-zinc-700">
             <input
               type="checkbox"
               aria-label="Seleccionar todos"
               checked={allSelected && hasRows}
               disabled={!hasRows}
               onChange={(e) => onToggleAll?.(e.target.checked)}
-              className="size-3.5 cursor-pointer rounded border border-input bg-background accent-primary"
+              className={ROW_CHECKBOX_CLASS}
             />
           </th>
         )}
         {actionsLabel && (
-          <th scope="col" className="h-[26px] w-20 whitespace-nowrap border-r border-slate-200 px-2 py-0 text-center dark:border-zinc-700">
+          <th scope="col" className="h-6.5 w-20 whitespace-nowrap border-r border-slate-200 px-2 py-0 text-center dark:border-zinc-700">
             {actionsLabel}
           </th>
         )}
@@ -65,7 +66,7 @@ export function TableThead<T>({
             <th
               key={col.key}
               scope="col"
-              className={`group/th h-[26px] whitespace-nowrap border-slate-200 px-2 py-0 dark:border-zinc-700 ${isLast ? '' : 'border-r'} ${col.className ?? ''}`}
+              className={`group/th h-6.5 whitespace-nowrap border-slate-200 px-2 py-0 dark:border-zinc-700 ${isLast ? '' : 'border-r'} ${col.className ?? ''}`}
             >
               <div className="flex items-center gap-1.5">
                 {col.sortable && onSort ? (
