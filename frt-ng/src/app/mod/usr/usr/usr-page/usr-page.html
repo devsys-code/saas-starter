@@ -1,0 +1,89 @@
+<app-crud-page [title]="i18n.t('nav.users')">
+  @if (pageError()) {
+    <div class="p-3 pb-0">
+      <app-alert variant="danger">{{ pageError() }}</app-alert>
+    </div>
+  }
+
+  <app-usr-list
+    [data]="listQuery.data()"
+    [isLoading]="listQuery.isPending() || listQuery.isFetching()"
+    [isExporting]="isExporting()"
+    [params]="params()"
+    [selectionResetTick]="selectionResetTick()"
+    (paramsChanged)="onParamsChange($event)"
+    (cleared)="onClearFilters()"
+    (refreshed)="listQuery.refetch()"
+    (created)="openCreate()"
+    (exported)="onExport($event)"
+    (detail)="openDetail($event)"
+    (edit)="openEdit($event)"
+    (remove)="onDelete($event)"
+    (restore)="onRestore($event)"
+  />
+
+  <app-modal
+    [open]="formOpen()"
+    [title]="editingUser() ? i18n.t('user.editTitle') : i18n.t('user.new')"
+    (closed)="closeForm()"
+  >
+    @defer (when formOpen()) {
+      <app-usr-form
+        [initial]="editingUser()"
+        [submitting]="createMutation.isPending() || updateMutation.isPending()"
+        [serverError]="formError()"
+        (submitted)="onSubmitForm($event)"
+        (cancelled)="closeForm()"
+      />
+    }
+  </app-modal>
+
+  <app-modal
+    [open]="!!detailTarget()"
+    [title]="i18n.t('user.detailTitle')"
+    (closed)="detailTarget.set(null)"
+  >
+    @defer (when !!detailTarget()) {
+      @if (detailQuery.isPending()) {
+        <app-loading [label]="i18n.t('common.loading')" />
+      } @else if (detailQuery.error()) {
+        <app-alert variant="danger">{{ extractError(detailQuery.error()) }}</app-alert>
+      } @else if (detailQuery.data(); as user) {
+        <app-usr-detail
+          [user]="user"
+          [busy]="deleteMutation.isPending() || restoreMutation.isPending()"
+          (edited)="editFromDetail(user)"
+          (removed)="onDelete(user)"
+          (restored)="onRestore(user)"
+        />
+      }
+    }
+  </app-modal>
+
+  <app-modal
+    [open]="!!confirmAction()"
+    [title]="i18n.t('common.confirmTitle')"
+    maxWidthClass="max-w-sm"
+    (closed)="closeConfirm()"
+  >
+    @if (confirmAction(); as action) {
+      <div class="flex flex-col gap-4 py-1">
+        <p class="text-sm text-foreground">
+          {{ action.type === 'delete' ? i18n.t('common.confirmDelete') : i18n.t('common.confirmRestore') }}
+        </p>
+        <div class="flex justify-end gap-2">
+          <app-button variant="ghost" size="sm" (clicked)="closeConfirm()">
+            {{ i18n.t('common.cancel') }}
+          </app-button>
+          <app-button
+            [variant]="action.type === 'delete' ? 'danger' : 'primary'"
+            size="sm"
+            (clicked)="executeConfirm()"
+          >
+            {{ i18n.t('common.confirm') }}
+          </app-button>
+        </div>
+      </div>
+    }
+  </app-modal>
+</app-crud-page>

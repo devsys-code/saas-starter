@@ -43,7 +43,7 @@ Respuesta 201:
 ### Detalle
 `GET /api/<entidad>/{id}/` devuelve el objeto si está activo. `GET /api/<entidad>/{id}/?is_active=false` lo devuelve si está borrado. El único parámetro permitido es `is_active` (`true|false|1|0|yes|no`).
 
-Solo existen estas 6 operaciones. Usa siempre `PATCH` para actualizar (parcial **o** completo), borrar y restaurar; no hay método `DELETE`.
+Solo existen estas 6 operaciones. Usa siempre `PATCH` para actualizar (parcial **o** completo), borrar y restaurar; no se debe usar `DELETE` ni `PUT`.
 
 ### Actualizar (parcial o completa)
 - `PATCH /api/<entidad>/{id}/update/` es el método documentado para actualizar y se usa **tanto para actualizar un solo campo como para reemplazar todos**.

@@ -10,7 +10,6 @@ export const CrudList = (entity: string) =>
     Get(),
     ApiOperation({ operationId: `list${entity}`, summary: `Listar ${entity}` }),
     ApiQuery({ name: 'id', required: false, type: String }),
-    ApiQuery({ name: 'status', required: false, type: String }),
     ApiQuery({ name: 'is_active', required: false, type: Boolean }),
     ApiQuery({ name: 'search', required: false, type: String }),
     ApiQuery({ name: 'ordering', required: false, type: String }),

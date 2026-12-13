@@ -15,11 +15,12 @@ export function createCrudQueries<
 
   return {
     keys,
-    useList: (params: MaybeRefOrGetter<TListParams>) =>
+    useList: (params: MaybeRefOrGetter<TListParams>, enabled: MaybeRefOrGetter<boolean> = true) =>
       useQuery({
         queryKey: computed(() => keys.list(toValue(params))),
         queryFn: ({ signal }) => service.list(toValue(params), signal),
         placeholderData: (prev) => prev,
+        enabled: computed(() => toValue(enabled)),
       }),
     useDetail: (id: MaybeRefOrGetter<string | null>, isActive: MaybeRefOrGetter<boolean>) =>
       useQuery({

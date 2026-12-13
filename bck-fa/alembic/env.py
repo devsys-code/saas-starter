@@ -3,6 +3,9 @@ from logging.config import fileConfig
 from alembic import context
 
 from cnf.db import Base, _sa_url, engine
+import mod.tnt.tnt.models  # noqa: F401
+import mod.usr.usr.models  # noqa: F401
+import mod.usr.per.models  # noqa: F401
 import mod.tsk.tsk.models  # noqa: F401
 
 config = context.config

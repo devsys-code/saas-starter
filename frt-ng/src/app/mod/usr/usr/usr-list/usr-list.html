@@ -1,0 +1,137 @@
+<app-table-header
+  [search]="params().search ?? ''"
+  [searchPlaceholder]="i18n.t('common.search')"
+  [isActive]="isActiveView()"
+  [activeFilterCount]="activeFilterCount()"
+  [selectedCount]="selectedIds().size"
+  [idFilterActive]="idFilterActive()"
+  [isLoading]="isLoading()"
+  [isExporting]="isExporting()"
+  (searchChange)="paramsChanged.emit({ search: $event, page: 1 })"
+  (isActiveChanged)="paramsChanged.emit({ is_active: $event, page: 1 })"
+  (filtersCleared)="onClearFilters()"
+  (idFilterToggled)="onToggleIdFilter()"
+  (refreshed)="refreshed.emit()"
+  (created)="created.emit()"
+  (exported)="onExport($event)"
+/>
+
+@if (isLoading() && !data()) {
+  <app-loading [label]="i18n.t('common.loading')" />
+} @else {
+  <app-table>
+    <thead
+      app-table-thead
+      [columns]="columns()"
+      [ordering]="params().ordering"
+      [filterValues]="params()"
+      [actionsLabel]="i18n.t('common.actions')"
+      [selectable]="true"
+      [allSelected]="allSelected()"
+      [hasRows]="rows().length > 0"
+      (sorted)="toggleSort($event)"
+      (filterApplied)="onFilterApply($event)"
+      (toggleAll)="onToggleAll($event)"
+    ></thead>
+    <tbody
+      app-table-tbody
+      [empty]="rows().length === 0"
+      [colCount]="columns().length + 2"
+      [emptyText]="i18n.t('common.noData')"
+    >
+      @for (row of rows(); track row.id ?? $index) {
+        <tr
+          [class]="
+            'h-6.5 border-b border-border transition-colors ' +
+            (selectedIds().has(row.id ?? '') ? 'bg-primary/5 hover:bg-accent' : 'hover:bg-accent')
+          "
+        >
+          <td class="h-6.5 w-10 border-r border-border px-2 py-0 text-center">
+            <input
+              type="checkbox"
+              [attr.aria-label]="i18n.t('table.selectRow')"
+              [checked]="selectedIds().has(row.id ?? '')"
+              [class]="rowCheckboxClass"
+              (change)="onToggleRow(row.id ?? '', $event)"
+            />
+          </td>
+          <td class="h-6.5 w-20 whitespace-nowrap border-r border-border px-2 py-0 text-center align-middle">
+            <app-crud-action-buttons
+              [isActive]="row.is_active ?? true"
+              [detailLabel]="i18n.t('common.detail')"
+              [editLabel]="i18n.t('common.edit')"
+              [deleteLabel]="i18n.t('common.delete')"
+              [restoreLabel]="i18n.t('common.restore')"
+              (detail)="detail.emit(row)"
+              (edit)="edit.emit(row)"
+              (remove)="remove.emit(row)"
+              (restore)="restore.emit(row)"
+            />
+          </td>
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+            <span class="whitespace-nowrap font-mono text-2xs text-foreground" [title]="row.id ?? ''">
+              {{ row.id ?? '—' }}
+            </span>
+          </td>
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+            <span class="whitespace-nowrap" [title]="i18n.formatDate(row.created_at)">
+              {{ i18n.formatDate(row.created_at) }}
+            </span>
+          </td>
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+            <span class="whitespace-nowrap" [title]="i18n.formatDate(row.updated_at)">
+              {{ i18n.formatDate(row.updated_at) }}
+            </span>
+          </td>
+          @if (!isActiveView()) {
+            <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+              <span class="whitespace-nowrap" [title]="i18n.formatDate(row.deleted_at)">
+                {{ i18n.formatDate(row.deleted_at) }}
+              </span>
+            </td>
+          }
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+            <span
+              [title]="row.email ?? ''"
+              class="block max-w-xs overflow-x-auto whitespace-nowrap text-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {{ row.email }}
+            </span>
+          </td>
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+            <app-badge [variant]="roleVariant(row.role)">
+              {{ i18n.t('user.role.' + (row.role ?? 'member')) }}
+            </app-badge>
+          </td>
+          <td class="h-6.5 px-2 py-0 align-middle">
+            <span
+              role="img"
+              [title]="(row.is_active ?? true) ? i18n.t('common.active') : i18n.t('common.inactive')"
+              [attr.aria-label]="(row.is_active ?? true) ? i18n.t('common.active') : i18n.t('common.inactive')"
+              class="flex w-full items-center justify-center"
+            >
+              <app-icon
+                [name]="(row.is_active ?? true) ? 'check' : 'close'"
+                [size]="14"
+                [class]="(row.is_active ?? true) ? 'text-success' : 'text-danger'"
+              />
+            </span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </app-table>
+}
+
+<app-table-footer
+  [count]="count()"
+  [page]="page()"
+  [size]="size()"
+  [last]="last()"
+  [showingText]="i18n.t('pagination.range', { from: from(), to: to(), total: count() })"
+  [sizeLabel]="i18n.t('pagination.size')"
+  [prevLabel]="i18n.t('pagination.prev')"
+  [nextLabel]="i18n.t('pagination.next')"
+  (pageChanged)="paramsChanged.emit({ page: $event })"
+  (sizeChanged)="paramsChanged.emit({ size: $event, page: 1 })"
+/>

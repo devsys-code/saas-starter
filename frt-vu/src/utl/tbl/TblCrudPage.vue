@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LytTitle from '../lyt/LytTitle.vue';
+import LytTitle from '../lyt/adm/LytTitle.vue';
 import UiCard from '../uix/UiCard.vue';
 
 defineProps<{ title: string }>();

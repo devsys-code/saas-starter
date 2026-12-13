@@ -1,7 +1,7 @@
 import { BadRequestException, type PipeTransform } from '@nestjs/common';
 import { validate as isUuid } from 'uuid';
 
-export interface GenericFilterConfig {
+export interface FilterConfig {
   stringFields?: readonly string[];
   exactFields?: readonly string[];
   enumFields?: Record<string, readonly string[]>;
@@ -71,7 +71,7 @@ export class DetailQueryPipe implements PipeTransform<Record<string, unknown>, D
   }
 }
 
-export function getAllowedQueryParams(config: GenericFilterConfig): Set<string> {
+export function getAllowedQueryParams(config: FilterConfig): Set<string> {
   const allowed = new Set<string>(['page', 'size', 'ordering', 'search']);
   for (const field of config.uuidFields ?? ['id']) allowed.add(field);
   for (const field of config.boolFields ?? []) allowed.add(field);
@@ -138,7 +138,7 @@ function parseDateFilter(raw: string, op: string, field: string): Record<string,
   throw new BadRequestException(`${field}: invalid date operator`);
 }
 
-export function buildGenericPrismaWhere(params: Record<string, unknown>, config: GenericFilterConfig): Record<string, unknown> {
+export function buildWhere(params: Record<string, unknown>, config: FilterConfig): Record<string, unknown> {
   const allowed = getAllowedQueryParams(config);
   const unknown = Object.keys(params).filter((key) => !allowed.has(key));
   if (unknown.length > 0) {
@@ -310,7 +310,7 @@ export function buildGenericPrismaWhere(params: Record<string, unknown>, config:
   return where;
 }
 
-export function buildGenericPrismaOrderBy(orderingParam: unknown, config: GenericFilterConfig): Array<Record<string, 'asc' | 'desc'>> {
+export function buildOrderBy(orderingParam: unknown, config: FilterConfig): Array<Record<string, 'asc' | 'desc'>> {
   rejectArrayParam(orderingParam, 'ordering');
   const allowed = new Set(config.orderingFields ?? []);
   const orderBy: Array<Record<string, 'asc' | 'desc'>> = [];

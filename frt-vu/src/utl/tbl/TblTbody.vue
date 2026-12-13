@@ -10,7 +10,7 @@ defineProps<{
 <template>
   <tbody v-if="rows.length === 0">
     <tr>
-      <td :colspan="colCount" class="px-2 py-8 text-center text-xs text-muted-foreground">
+      <td :colspan="colCount" class="px-4 py-12 text-center text-xs text-muted-foreground">
         {{ emptyText }}
       </td>
     </tr>

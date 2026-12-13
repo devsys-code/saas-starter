@@ -1,0 +1,54 @@
+<form class="space-y-2.5" novalidate (submit)="onSubmit($event)">
+  @if (serverError()) {
+    <app-alert variant="danger">{{ serverError() }}</app-alert>
+  }
+
+  <app-field
+    [label]="i18n.t('user.field.email')"
+    htmlFor="user-email"
+    [required]="true"
+    [error]="emailError()"
+  >
+    <app-input
+      inputId="user-email"
+      type="email"
+      [(value)]="email"
+      [maxLength]="150"
+      [required]="true"
+      [hasError]="!!emailError()"
+    />
+  </app-field>
+
+  <app-field
+    [label]="i18n.t('user.field.password')"
+    htmlFor="user-password"
+    [required]="!initial()"
+    [error]="passwordError()"
+    [hint]="initial() ? i18n.t('user.passwordOptionalHint') : undefined"
+  >
+    <app-input
+      inputId="user-password"
+      type="password"
+      [(value)]="password"
+      [maxLength]="255"
+      [required]="!initial()"
+      [hasError]="!!passwordError()"
+    />
+  </app-field>
+
+  <app-field [label]="i18n.t('user.field.role')" htmlFor="user-role">
+    <app-select
+      inputId="user-role"
+      [options]="roleOptions()"
+      [value]="role()"
+      (valueChange)="onRoleChange($event)"
+    />
+  </app-field>
+
+  <app-form-actions
+    [cancelLabel]="i18n.t('common.cancel')"
+    [submitLabel]="submitting() ? i18n.t('common.saving') : i18n.t('common.save')"
+    [submitting]="submitting()"
+    (cancelled)="cancelled.emit()"
+  />
+</form>

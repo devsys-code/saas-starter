@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 
-class BaseGenericSerializer(serializers.ModelSerializer):
+class BaseSerializer(serializers.ModelSerializer):
   action_fields: dict[str, list[str]] = {}
   read_only_actions = {'list', 'detail'}
 

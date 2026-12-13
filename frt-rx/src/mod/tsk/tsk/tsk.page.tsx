@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { ExportPayload } from '../../../cor/export.ts';
 import { ApiRequestError } from '../../../cor/http.ts';
@@ -172,7 +172,11 @@ export default function TaskPage() {
   const extractError = (err: unknown) =>
     err instanceof ApiRequestError || err instanceof Error ? err.message : t('error.generic');
 
+  const savingRef = useRef(false);
+
   const handleSubmitForm = async (payload: Partial<Task>) => {
+    if (savingRef.current) return;
+    savingRef.current = true;
     setFormError(null);
     try {
       if (editingTask?.id) {
@@ -184,6 +188,8 @@ export default function TaskPage() {
       setEditingTask(null);
     } catch (err) {
       setFormError(extractError(err));
+    } finally {
+      savingRef.current = false;
     }
   };
 

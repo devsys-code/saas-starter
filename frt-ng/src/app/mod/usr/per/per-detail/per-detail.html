@@ -1,0 +1,58 @@
+<div class="space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <app-badge [variant]="(person().is_active ?? true) ? 'success' : 'danger'">
+        {{ (person().is_active ?? true) ? i18n.t('common.active') : i18n.t('common.inactive') }}
+      </app-badge>
+    </div>
+
+    <div class="flex items-center gap-2">
+      @if (person().is_active ?? true) {
+        <app-button variant="secondary" size="sm" [disabled]="busy()" (clicked)="edited.emit()">
+          {{ i18n.t('common.edit') }}
+        </app-button>
+        <app-button variant="danger" size="sm" [disabled]="busy()" (clicked)="removed.emit()">
+          {{ i18n.t('common.delete') }}
+        </app-button>
+      } @else {
+        <app-button variant="primary" size="sm" [disabled]="busy()" (clicked)="restored.emit()">
+          {{ i18n.t('common.restore') }}
+        </app-button>
+      }
+    </div>
+  </div>
+
+  <dl class="space-y-4">
+    <app-detail-field [label]="i18n.t('person.field.firstName')">
+      <span class="text-base font-semibold">{{ person().first_name }}</span>
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('person.field.lastName')">
+      <span class="text-base font-semibold">{{ person().last_name }}</span>
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('person.field.phone')">
+      @if (person().phone) {
+        <span>{{ person().phone }}</span>
+      } @else {
+        <span class="text-muted">—</span>
+      }
+    </app-detail-field>
+  </dl>
+
+  <app-metadata-box>
+    <app-detail-field [label]="i18n.t('person.field.id')">
+      <code class="text-xs">{{ person().id }}</code>
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('person.field.userId')">
+      <code class="text-xs">{{ person().user_id ?? '—' }}</code>
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('person.field.createdAt')">
+      {{ i18n.formatDate(person().created_at) }}
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('person.field.updatedAt')">
+      {{ i18n.formatDate(person().updated_at) }}
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('person.field.deletedAt')">
+      {{ i18n.formatDate(person().deleted_at) }}
+    </app-detail-field>
+  </app-metadata-box>
+</div>

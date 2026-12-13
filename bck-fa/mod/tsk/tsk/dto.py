@@ -25,6 +25,8 @@ class TaskOut(BaseModel):
   model_config = ConfigDict(from_attributes=True)
 
   id: uuid.UUID
+  tenant_id: uuid.UUID
+  user_id: uuid.UUID | None = None
   title: str
   description: str | None
   status: TaskStatus
@@ -37,7 +39,9 @@ class TaskOut(BaseModel):
 class TaskCreate(BaseModel):
   model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
 
-  title: NoNulStr = Field(min_length=1, max_length=200)
+  tenant_id: uuid.UUID | None = None
+  user_id: uuid.UUID | None = None
+  title: NoNulStr = Field(min_length=1, max_length=150)
   description: NoNulStr | None = Field(default=None, max_length=2000)
   status: TaskStatus = TaskStatus.YELLOW
 
@@ -45,7 +49,8 @@ class TaskCreate(BaseModel):
 class TaskUpdate(BaseModel):
   model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
 
-  title: NoNulStr | None = Field(default=None, min_length=1, max_length=200)
+  user_id: uuid.UUID | None = None
+  title: NoNulStr | None = Field(default=None, min_length=1, max_length=150)
   description: NoNulStr | None = Field(default=None, max_length=2000)
   status: TaskStatus | None = None
 

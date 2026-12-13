@@ -6,12 +6,19 @@ from sqlalchemy.orm import Session
 from mod.tsk.tsk.dto import TaskCreate, TaskUpdate
 from mod.tsk.tsk.filter import TaskFilter
 from mod.tsk.tsk.models import Task
-from utl.crud import BaseCrudService
+from utl.crud import BaseService
 
 
-class TaskService(BaseCrudService):
+class TaskService(BaseService):
   def __init__(self):
-    super().__init__(Task, TaskFilter)
+    super().__init__(
+      Task,
+      TaskFilter,
+      tenant_field='tenant_id',
+      member_field='user_id',
+      inject_tenant=True,
+      inject_member_on_create=True,
+    )
 
   def list_task(self, db: Session, query_params: Any, filter_class: Any = None) -> dict[str, Any]:
     return self.list(db, query_params, filter_class)

@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { I18n } from '../../../cor/i18n';
 import { Button } from '../../frm/button/button';
 import { Icon } from '../../uix/icon/icon';
@@ -13,12 +13,14 @@ export type ColumnFilterConfig =
   selector: 'app-table-filter-popover',
   imports: [Button, Icon],
   host: {
+    class: 'contents',
     '(window:mousedown)': 'onOutsideClick($event)',
   },
   templateUrl: './table-filter-popover.html',
 })
 export class TableFilterPopover {
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
   protected readonly i18n = inject(I18n);
   protected readonly dateInputClass = FILTER_DATE_INPUT_CLASS;
 
@@ -55,7 +57,7 @@ export class TableFilterPopover {
     const next = !this.open();
     if (next) {
       this.syncDrafts();
-      const rect = this.host.nativeElement.getBoundingClientRect();
+      const rect = this.container().nativeElement.getBoundingClientRect();
       this.popoverTop.set(rect.bottom + 4);
       this.popoverLeft.set(Math.min(rect.left, window.innerWidth - 252));
     }

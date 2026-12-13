@@ -1,15 +1,19 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
+import { useAuthSession } from './auth.ts';
 
-export interface RouteGuardProps {
-  allowed?: boolean;
-  redirectTo?: string;
-  children: ReactNode;
+export function AuthGuard({ children }: { children: ReactNode }) {
+  const session = useAuthSession();
+  if (!session?.access_token) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
 }
 
-export function RouteGuard({ allowed = true, redirectTo = '/', children }: RouteGuardProps) {
-  if (!allowed) {
-    return <Navigate to={redirectTo} replace />;
+export function GuestGuard({ children }: { children: ReactNode }) {
+  const session = useAuthSession();
+  if (session?.access_token) {
+    return <Navigate to="/task" replace />;
   }
   return <>{children}</>;
 }

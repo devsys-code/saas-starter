@@ -4,15 +4,32 @@ from django.db import OperationalError
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
+from mod.tnt.tnt.models import Tenant
 from mod.tsk.tsk.models import Task
+from mod.usr.usr.models import User
+from utl.security import hash_password, sign_jwt
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
 class TaskApiFixesTests(APITestCase):
   def setUp(self):
-    self.t1 = Task.objects.create(title='Tarea 100% real', description='Con _guion_ bajo', status='green')
-    self.t2 = Task.objects.create(title='Otra tarea', description='Texto normal', status='red')
-    self.deleted = Task.objects.create(title='Eliminada', description='Borrada', status='yellow')
+    self.tenant = Tenant.objects.create(name='Test Org', slug='test-org')
+    self.admin_user = User.objects.create(
+      tenant=self.tenant,
+      email='admin@test.org',
+      password=hash_password('Secret123!'),
+      role='admin',
+    )
+    token = sign_jwt({
+      'sub': str(self.admin_user.id),
+      'tenant_id': str(self.tenant.id),
+      'email': self.admin_user.email,
+      'role': self.admin_user.role,
+    })
+    self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+    self.t1 = Task.objects.create(tenant=self.tenant, title='Tarea 100% real', description='Con _guion_ bajo', status='green')
+    self.t2 = Task.objects.create(tenant=self.tenant, title='Otra tarea', description='Texto normal', status='red')
+    self.deleted = Task.objects.create(tenant=self.tenant, title='Eliminada', description='Borrada', status='yellow')
     self.deleted.soft_delete()
 
   def test_404_outside_api_returns_json(self):
@@ -153,7 +170,7 @@ class TaskApiFixesTests(APITestCase):
     self.assertIn('Por defecto: -created_at', ordering_desc)
 
     for path, path_item in schema['paths'].items():
-      if path == '/api/task/':
+      if path in {'/api/task/', '/api/tenant/', '/api/user/', '/api/person/'}:
         continue
       for operation in path_item.values():
         if isinstance(operation, dict):

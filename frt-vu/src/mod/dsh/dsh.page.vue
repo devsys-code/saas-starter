@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import LytTitle from '../../utl/lyt/LytTitle.vue';
+import { useI18n } from '../../cor/i18n';
+import LytTitle from '../../utl/lyt/adm/LytTitle.vue';
 import UiCard from '../../utl/uix/UiCard.vue';
 import UiIcon from '../../utl/uix/UiIcon.vue';
+
+const { t } = useI18n();
 </script>
 
 <template>
@@ -16,7 +19,7 @@ import UiIcon from '../../utl/uix/UiIcon.vue';
         <div class="min-w-0 flex-1 space-y-1">
           <h2 class="text-xs font-semibold text-foreground">CoreOps Dashboard</h2>
           <p class="text-xs text-muted-foreground">
-            Vista general del sistema. Selecciona un módulo para gestionar registros.
+            {{ t('dashboard.subtitle') }}
           </p>
           <div class="pt-2">
             <RouterLink
@@ -24,7 +27,7 @@ import UiIcon from '../../utl/uix/UiIcon.vue';
               class="inline-flex h-6.25 items-center gap-1.5 rounded bg-primary px-2.5 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover"
             >
               <UiIcon name="tasks" :size="13" />
-              <span>Ir a Tarea</span>
+              <span>{{ t('dashboard.goTo') }}</span>
             </RouterLink>
           </div>
         </div>

@@ -1,0 +1,54 @@
+<div class="space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <app-badge [variant]="roleVariant(user().role)">
+        {{ i18n.t('user.role.' + (user().role ?? 'member')) }}
+      </app-badge>
+      <app-badge [variant]="(user().is_active ?? true) ? 'success' : 'danger'">
+        {{ (user().is_active ?? true) ? i18n.t('common.active') : i18n.t('common.inactive') }}
+      </app-badge>
+    </div>
+
+    <div class="flex items-center gap-2">
+      @if (user().is_active ?? true) {
+        <app-button variant="secondary" size="sm" [disabled]="busy()" (clicked)="edited.emit()">
+          {{ i18n.t('common.edit') }}
+        </app-button>
+        <app-button variant="danger" size="sm" [disabled]="busy()" (clicked)="removed.emit()">
+          {{ i18n.t('common.delete') }}
+        </app-button>
+      } @else {
+        <app-button variant="primary" size="sm" [disabled]="busy()" (clicked)="restored.emit()">
+          {{ i18n.t('common.restore') }}
+        </app-button>
+      }
+    </div>
+  </div>
+
+  <dl class="space-y-4">
+    <app-detail-field [label]="i18n.t('user.field.email')">
+      <span class="text-base font-semibold">{{ user().email }}</span>
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('user.field.role')">
+      <span>{{ i18n.t('user.role.' + (user().role ?? 'member')) }}</span>
+    </app-detail-field>
+  </dl>
+
+  <app-metadata-box>
+    <app-detail-field [label]="i18n.t('user.field.id')">
+      <code class="text-xs">{{ user().id }}</code>
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('user.field.tenantId')">
+      <code class="text-xs">{{ user().tenant_id ?? '—' }}</code>
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('user.field.createdAt')">
+      {{ i18n.formatDate(user().created_at) }}
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('user.field.updatedAt')">
+      {{ i18n.formatDate(user().updated_at) }}
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('user.field.deletedAt')">
+      {{ i18n.formatDate(user().deleted_at) }}
+    </app-detail-field>
+  </app-metadata-box>
+</div>

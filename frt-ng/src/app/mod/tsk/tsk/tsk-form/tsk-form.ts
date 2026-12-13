@@ -55,6 +55,7 @@ export class TskForm {
 
   protected onSubmit(event: Event): void {
     event.preventDefault();
+    if (this.submitting()) return;
     this.titleError.set(undefined);
     this.descError.set(undefined);
 

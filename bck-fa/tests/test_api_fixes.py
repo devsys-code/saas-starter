@@ -9,7 +9,10 @@ from sqlalchemy import delete
 from cnf.app import app
 from cnf.config import settings
 from cnf.db import SessionLocal, engine
+from mod.tnt.tnt.models import Tenant
 from mod.tsk.tsk.models import Task
+from mod.usr.per.models import Person
+from mod.usr.usr.models import User
 import utl.crud as crud_module
 
 
@@ -17,6 +20,29 @@ class TestApiFixes(unittest.TestCase):
   @classmethod
   def setUpClass(cls):
     cls.client = TestClient(app)
+    slug = f'fix-{uuid.uuid4().hex[:8]}'
+    reg = cls.client.post('/api/tenant/create/', json={
+      'name': 'Fixes Org',
+      'slug': slug,
+      'email': f'admin@{slug}.com',
+      'password': 'Password123!',
+      'first_name': 'Fix',
+      'last_name': 'Tester',
+    })
+    assert reg.status_code == 201, reg.text
+    data = reg.json()
+    cls._tenant_id = uuid.UUID(data['tenant']['id'])
+    cls._user_id = uuid.UUID(data['user']['id'])
+    cls.client.headers.update({'Authorization': f"Bearer {data['access_token']}"})
+
+  @classmethod
+  def tearDownClass(cls):
+    with SessionLocal() as db:
+      db.execute(delete(Task).where(Task.tenant_id == cls._tenant_id))
+      db.execute(delete(Person).where(Person.user_id == cls._user_id))
+      db.execute(delete(User).where(User.tenant_id == cls._tenant_id))
+      db.execute(delete(Tenant).where(Tenant.id == cls._tenant_id))
+      db.commit()
 
   def _delete_task_row(self, task_id: str | uuid.UUID):
     uid = uuid.UUID(str(task_id))

@@ -73,17 +73,21 @@ export abstract class BaseCrudService<
     emptyMessage: string,
     limitMessage?: (max: number, total: number) => string,
   ): Promise<void> => {
-    const page = await this.list({ ...params, page: 1, size: 0 } as TListParams);
-    if (page.results.length === 0) {
+    const probe = await this.list({ ...params, page: 1, size: 1 } as TListParams);
+    const total = probe.count ?? probe.results.length;
+    if (total === 0) {
       throw new Error(emptyMessage);
     }
-    const total = page.count ?? page.results.length;
     if (total > MAX_EXPORT_ROWS) {
       throw new Error(
         limitMessage
           ? limitMessage(MAX_EXPORT_ROWS, total)
           : `Export exceeds maximum of ${MAX_EXPORT_ROWS} rows (${total}).`,
       );
+    }
+    const page = await this.list({ ...params, page: 1, size: 0 } as TListParams);
+    if (page.results.length === 0) {
+      throw new Error(emptyMessage);
     }
     await exportRows(page.results, columns, payload, xmlOptions, filePrefix);
   };

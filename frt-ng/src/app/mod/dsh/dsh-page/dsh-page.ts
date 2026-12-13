@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Title } from '../../../utl/lyt/title/title';
+import { I18n } from '../../../cor/i18n';
+import { Title } from '../../../utl/lyt/adm/title/title';
 import { Card } from '../../../utl/uix/card/card';
 import { Icon } from '../../../utl/uix/icon/icon';
 
@@ -12,4 +13,6 @@ import { Icon } from '../../../utl/uix/icon/icon';
   },
   templateUrl: './dsh-page.html',
 })
-export class DshPage {}
+export class DshPage {
+  protected readonly i18n = inject(I18n);
+}

@@ -36,6 +36,8 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+> **Bundle budget note**: `angular.json` sets `maximumWarning: "560kB"` (with `maximumError: "1MB"`) for the initial bundle. The baseline initial bundle is ~550 kB, where ~93% of `main` is Angular framework runtime (`@angular/core`, `@angular/router`, `@angular/common`, `rxjs`) and ~40 kB is application code.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:

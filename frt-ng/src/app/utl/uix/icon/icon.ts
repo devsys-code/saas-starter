@@ -31,6 +31,7 @@ export type IconName =
   | 'dashboard'
   | 'listChecks'
   | 'tasks'
+  | 'logIn'
   | 'logOut'
   | 'maximize'
   | 'menu'
@@ -45,7 +46,10 @@ export type IconName =
   | 'toggleLeft'
   | 'toggleRight'
   | 'trash'
+  | 'tenant'
   | 'user'
+  | 'userPlus'
+  | 'users'
   | 'close';
 
 @Component({

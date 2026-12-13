@@ -4,15 +4,32 @@ from django.db import OperationalError
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
+from mod.tnt.tnt.models import Tenant
 from mod.tsk.tsk.models import Task
+from mod.usr.usr.models import User
+from utl.security import hash_password, sign_jwt
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
 class TaskApiFixesTests(APITestCase):
   def setUp(self):
-    self.t1 = Task.objects.create(title='Tarea 100% real', description='Con _guion_ bajo', status='green')
-    self.t2 = Task.objects.create(title='Otra tarea', description='Texto normal', status='red')
-    self.deleted = Task.objects.create(title='Eliminada', description='Borrada', status='yellow')
+    self.tenant = Tenant.objects.create(name='Test Org', slug='test-org')
+    self.admin_user = User.objects.create(
+      tenant=self.tenant,
+      email='admin@test.org',
+      password=hash_password('Secret123!'),
+      role='admin',
+    )
+    token = sign_jwt({
+      'sub': str(self.admin_user.id),
+      'tenant_id': str(self.tenant.id),
+      'email': self.admin_user.email,
+      'role': self.admin_user.role,
+    })
+    self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+    self.t1 = Task.objects.create(tenant=self.tenant, title='Tarea 100% real', description='Con _guion_ bajo', status='green')
+    self.t2 = Task.objects.create(tenant=self.tenant, title='Otra tarea', description='Texto normal', status='red')
+    self.deleted = Task.objects.create(tenant=self.tenant, title='Eliminada', description='Borrada', status='yellow')
     self.deleted.soft_delete()
 
   def test_404_outside_api_returns_json(self):
@@ -153,7 +170,7 @@ class TaskApiFixesTests(APITestCase):
     self.assertIn('Por defecto: -created_at', ordering_desc)
 
     for path, path_item in schema['paths'].items():
-      if path == '/api/task/':
+      if path in {'/api/task/', '/api/tenant/', '/api/user/', '/api/person/'}:
         continue
       for operation in path_item.values():
         if isinstance(operation, dict):
@@ -177,3 +194,48 @@ class TaskApiFixesTests(APITestCase):
     self.assertEqual(resp.status_code, 405)
     self.t1.refresh_from_db()
     self.assertTrue(self.t1.is_active)
+
+  def test_title_max_length_150(self):
+    resp_ok = self.client.post(
+      '/api/task/create/',
+      {'title': 'a' * 150},
+      format='json',
+    )
+    self.assertEqual(resp_ok.status_code, 201)
+
+    resp_bad = self.client.post(
+      '/api/task/create/',
+      {'title': 'a' * 151},
+      format='json',
+    )
+    self.assertEqual(resp_bad.status_code, 400)
+    self.assertIn('title', resp_bad.json())
+
+  def test_cross_tenant_user_id_rejected_on_create_and_update(self):
+    other_tenant = Tenant.objects.create(name='Other Org', slug='other-org')
+    other_user = User.objects.create(
+      tenant=other_tenant,
+      email='other@other.org',
+      password=hash_password('Secret123!'),
+      role='member',
+    )
+    resp_create = self.client.post(
+      '/api/task/create/',
+      {'title': 'Cross tenant', 'user_id': str(other_user.id)},
+      format='json',
+    )
+    self.assertEqual(resp_create.status_code, 400)
+    self.assertIn('user_id', resp_create.json())
+
+    resp_update = self.client.patch(
+      f'/api/task/{self.t1.id}/update/',
+      {'user_id': str(other_user.id)},
+      format='json',
+    )
+    self.assertEqual(resp_update.status_code, 400)
+    self.assertIn('user_id', resp_update.json())
+
+  def test_list_tasks_query_count(self):
+    with self.assertNumQueries(3):
+      resp = self.client.get('/api/task/')
+    self.assertEqual(resp.status_code, 200)

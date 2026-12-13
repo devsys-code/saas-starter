@@ -10,6 +10,7 @@ Genera un CRUD completo en `C:\PROYECTO\TEST002\bck-fa` copiando 1:1 el patrón 
 ## Reglas de diseño
 
 - **Fuente de verdad: el código real de `bck-fa`.** Antes de generar, relee los archivos reales en `bck-fa/mod/tsk/tsk/` y compáralos con `reference/task/`. Si difieren, manda el repo y debes avisarlo.
+- **Documentación viva de entidades (`<entidad>.md`):** Cada vez que esta skill cree, modifique o mencione una entidad (por ejemplo `task`, `tenant`, `user`, `person`), compara el esquema/tabla actual contra `.agents/skills/fastapi-crud/reference/<entidad>.md`. Si hay campos, relaciones, índices o reglas nuevas o modificadas, crea o actualiza ese `<entidad>.md` automáticamente.
 - **No inventes archivos que no existan en la referencia.** `Task` no tiene `schemas.py`, `crud.py` por entidad, `deps.py`, `exceptions.py` por módulo, repositorios, `async`/`await` ni `__init__` con exports. La única excepción nueva es `docs/<modulo>/<entidad>.md`.
 - **Estilo idéntico a `Task`:**
   - Indentación de **2 espacios** en todo el código Python, incluida la migración Alembic (reindentar si Alembic genera 4).
@@ -50,7 +51,7 @@ Antes de escribir código, deduce o pide estos parámetros y muestra la tabla re
 
 Nombres derivados:
 - DTOs: `<Entidad>Out`, `<Entidad>Create` y `<Entidad>Update` (no existe `<Entidad>PutUpdate`).
-- Enum Pydantic: `<Entidad><Campo>(str, Enum)` (p. ej. `TaskStatus`). En BD la columna es `String(<n>)`, el enum vive en el DTO.
+- Enum Pydantic: `<Entidad><Campo>(str, Enum)` (p. ej. `TaskStatus`). En BD la columna es `String(<n>)` con `index=True` (genera `ix_<tabla>_<campo>`), el enum vive en el DTO.
 - `<Entidad>Filter`, `<Entidad>Service`, `<entidad>_service`.
 - `router = APIRouter(prefix='/api/<entidad>', tags=['<Entidad>s'])`.
 - Índices: `ix_<tabla>_created_at_desc`, `ix_<tabla>_active_created` e `ix_<tabla>_<campo>_trgm` (uno por cada campo de `busqueda`; abreviar nombres largos para mantener coherencia con `ix_tsk_task_desc_trgm`).
@@ -71,12 +72,12 @@ Nombres derivados:
    - `mod/<modulo>/__init__.py` (si el módulo es nuevo).
    - `mod/<modulo>/<submodulo>/__init__.py`.
 3. **Crear `models.py`** copiando `reference/task/models.py`:
-   - Heredar `(BaseAuditMixin, Base)`.
+   - Heredar `(BaseMixin, Base)`.
    - Definir `__tablename__ = '<modulo>_<entidad>'` y `__table_args__` con:
      - `Index('ix_<tabla>_created_at_desc', text('created_at DESC'))`
      - `Index('ix_<tabla>_active_created', 'is_active', text('created_at DESC'))`
      - `Index('ix_<tabla>_<campo>_trgm', '<campo>', postgresql_using='gin', postgresql_ops={'<campo>': 'gin_trgm_ops'})` por cada campo en `busqueda`.
-   - Declarar columnas `Mapped[...]`.
+   - Declarar columnas `Mapped[...]` (con `index=True` en campos enum/estado).
 4. **Registrar modelo en `alembic/env.py`:**
    - Añadir `import mod.<modulo>.<submodulo>.models  # noqa: F401`.
 5. **Generar y adaptar la migración Alembic:**
@@ -95,7 +96,7 @@ Nombres derivados:
 7. **Crear `filter.py`** copiando `reference/task/filter.py`:
    - Configurar `model`, `string_fields`, `enum_fields`, `bool_fields`, `number_fields`, `date_fields`, `uuid_fields`, `search_text_fields`, `search_exact_fields`, `search_uuid_fields`, `ordering_fields` y `default_ordering = '-created_at'`.
 8. **Crear `service.py`** copiando `reference/task/service.py`:
-   - `<Entidad>Service(BaseCrudService)` con `list_<entidad>`, `detail_<entidad>`, `create_<entidad>`, `update_<entidad>`, `delete_<entidad>`, `restore_<entidad>`.
+   - `<Entidad>Service(BaseService)` con `list_<entidad>`, `detail_<entidad>`, `create_<entidad>`, `update_<entidad>`, `delete_<entidad>`, `restore_<entidad>`.
    - Instanciar `<entidad>_service = <Entidad>Service()`.
 9. **Crear `router.py`** copiando `reference/task/router.py`:
    - `APIRouter(prefix='/api/<entidad>', tags=['<Entidad>s'])`.
@@ -103,7 +104,7 @@ Nombres derivados:
    - Mantener la descripción del parámetro `ordering` sincronizada con `ordering_fields` de `<Entidad>Filter`.
 10. **Registrar router en `cnf/app.py`:**
     - Importar `from mod.<modulo>.<submodulo>.router import router as <entidad>_router` y llamar a `app.include_router(<entidad>_router)`.
-11. **Crear `tests/test_<modulo>_<entidad>.py`** copiando `reference/task/test_api_fixes.py`:
+11. **Crear `tests/test_<modulo>_<entidad>.py`** copiando `reference/task/test_api_fixes.py` (en `Task` el archivo de referencia se llama `tests/test_api_fixes.py`):
     - Usar `unittest.TestCase` con `TestClient(app)` y limpieza de filas en `finally`. No usar `pytest`.
     - Probar límite de body (Content-Length y chunked → 413), PATCH parcial y completo, `null` explícito → 422, PUT y DELETE → 405, soft-delete y restore, `/openapi.json` (solo 6 `operationId` en el tag), validación de params/ordering, `size=1000/1001/0`, y `deleted_at` sin `is_active`.
 
@@ -148,4 +149,4 @@ Ejecutar desde `bck-fa`:
 
 ## 6. Documentación para frontend
 
-Como último paso, tras verificar con `curl`, crear `bck-fa/docs/<modulo>/<entidad>.md` usando `templates/entidad.md` con datos y respuestas reales. Indicar explícitamente que `PATCH /api/<entidad>/{id}/update/` cubre actualización parcial y completa y que no existen `PUT` ni `DELETE`.
+Como último paso, tras verificar con `curl`, crear `bck-fa/docs/<modulo>/<entidad>.md` usando `templates/entidad.md` con datos y respuestas reales, y sincronizar `.agents/skills/fastapi-crud/reference/<entidad>.md`. Indicar explícitamente que `PATCH /api/<entidad>/{id}/update/` cubre actualización parcial y completa y que no existen `PUT` ni `DELETE`.

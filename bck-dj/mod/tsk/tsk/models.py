@@ -1,15 +1,19 @@
 from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 
-from utl.models import BaseAuditModel
+from mod.tnt.tnt.models import Tenant
+from mod.usr.usr.models import User
+from utl.models import BaseModel
 
 STATUS_CHOICES = [('red', 'Red'), ('yellow', 'Yellow'), ('green', 'Green')]
 
 
-class Task(BaseAuditModel):
-  title = models.CharField(max_length=200)
+class Task(BaseModel):
+  tenant = models.ForeignKey(Tenant, on_delete=models.PROTECT, related_name='tasks')
+  user = models.ForeignKey(User, on_delete=models.PROTECT, null=True, blank=True, related_name='tasks')
+  title = models.CharField(max_length=150)
   description = models.TextField(max_length=2000, null=True, blank=True)
-  status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='yellow', db_index=True)
+  status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='yellow', db_index=True)
 
   class Meta:
     db_table = 'tsk_task'

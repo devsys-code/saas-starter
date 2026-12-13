@@ -26,7 +26,7 @@ def ordering_schema(
 
   Uso:
     @ordering_schema
-    class ListTaskView(BaseListView):
+    class ListTaskView(BaseList):
       filter_class = TaskFilter
 
     @ordering_schema(fields=('id', 'created_at'))

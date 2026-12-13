@@ -1,10 +1,13 @@
-from sqlalchemy import Index, String, Text, text
+import uuid
+
+from sqlalchemy import ForeignKey, Index, String, Text, text
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from cnf.db import Base, BaseAuditMixin
+from cnf.db import Base, BaseMixin
 
 
-class Task(BaseAuditMixin, Base):
+class Task(BaseMixin, Base):
   __tablename__ = 'tsk_task'
   __table_args__ = (
     Index('ix_tsk_task_created_at_desc', text('created_at DESC')),
@@ -13,6 +16,8 @@ class Task(BaseAuditMixin, Base):
     Index('ix_tsk_task_desc_trgm', 'description', postgresql_using='gin', postgresql_ops={'description': 'gin_trgm_ops'}),
   )
 
+  tenant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey('tnt_tenant.id', ondelete='RESTRICT'), nullable=False, index=True)
+  user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey('usr_user.id', ondelete='RESTRICT'), nullable=True, index=True)
   title: Mapped[str] = mapped_column(String(200), nullable=False)
   description: Mapped[str | None] = mapped_column(Text, nullable=True)
   status: Mapped[str] = mapped_column(String(10), default='yellow', nullable=False, index=True)

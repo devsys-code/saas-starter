@@ -21,6 +21,7 @@ const VARIANT_CLASSES: Record<IconButtonVariant, string> = {
 @Component({
   selector: 'app-icon-button',
   imports: [Icon],
+  host: { class: 'contents' },
   templateUrl: './icon-button.html',
 })
 export class IconButton {

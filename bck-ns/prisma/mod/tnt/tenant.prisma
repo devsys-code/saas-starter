@@ -1,0 +1,19 @@
+model Tenant {
+  id         String    @id @db.Uuid
+  name       String    @db.VarChar(120)
+  slug       String    @unique @db.VarChar(80)
+  is_active  Boolean   @default(true)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @updatedAt @db.Timestamptz(6)
+  deleted_at DateTime? @db.Timestamptz(6)
+
+  users User[]
+  tasks Task[]
+
+  @@index([is_active])
+  @@index([created_at(sort: Desc)])
+  @@index([is_active, created_at(sort: Desc)])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "tnt_tenant_name_trgm_idx")
+  @@index([slug(ops: raw("gin_trgm_ops"))], type: Gin, map: "tnt_tenant_slug_trgm_idx")
+  @@map("tnt_tenant")
+}

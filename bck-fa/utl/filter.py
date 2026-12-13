@@ -85,7 +85,7 @@ def _apply_date_filter(stmt: Select, col: Any, raw: str, op: str = 'exact', fiel
   )
 
 
-class BaseGenericFilter:
+class BaseFilter:
   model: Any = None
   string_fields: tuple[str, ...] = ()
   exact_fields: tuple[str, ...] = ()

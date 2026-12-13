@@ -39,6 +39,7 @@ export function TaskForm({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setTitleError(undefined);
     setDescError(undefined);
 

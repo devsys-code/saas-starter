@@ -3,6 +3,7 @@ import {
   Archive,
   ArrowDown,
   ArrowUp,
+  Building2,
   Calendar,
   Check,
   ChevronDown,
@@ -27,6 +28,7 @@ import {
   LayoutDashboard,
   ListChecks,
   ListTodo,
+  LogIn,
   LogOut,
   Maximize,
   Menu,
@@ -42,6 +44,8 @@ import {
   ToggleRight,
   Trash2,
   User,
+  UserPlus,
+  Users,
   X,
 } from 'lucide-react';
 
@@ -74,6 +78,7 @@ export const ICONS = {
   dashboard: LayoutDashboard,
   listChecks: ListChecks,
   tasks: ListTodo,
+  logIn: LogIn,
   logOut: LogOut,
   maximize: Maximize,
   menu: Menu,
@@ -88,7 +93,10 @@ export const ICONS = {
   toggleLeft: ToggleLeft,
   toggleRight: ToggleRight,
   trash: Trash2,
+  tenant: Building2,
   user: User,
+  userPlus: UserPlus,
+  users: Users,
   close: X,
 } as const;
 

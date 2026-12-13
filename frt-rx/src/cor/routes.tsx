@@ -1,39 +1,97 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { PageLayout } from '../utl/lyt/page.tsx';
+import { PageLayout } from '../utl/lyt/adm/page.tsx';
+import { BsePageLayout } from '../utl/lyt/bse/page.tsx';
 import { Loading } from '../utl/uix/loading.tsx';
-import { RouteGuard } from './guard.tsx';
+import { AuthGuard, GuestGuard } from './guard.tsx';
 
+const LoginPage = lazy(() => import('../mod/bse/login.page.tsx'));
+const RegisterPage = lazy(() => import('../mod/bse/register.page.tsx'));
 const DashboardPage = lazy(() => import('../mod/dsh/dsh.page.tsx'));
+const TenantPage = lazy(() => import('../mod/tnt/tnt/tnt.page.tsx'));
+const UserPage = lazy(() => import('../mod/usr/usr/usr.page.tsx'));
+const PersonPage = lazy(() => import('../mod/usr/per/per.page.tsx'));
 const TaskPage = lazy(() => import('../mod/tsk/tsk/tsk.page.tsx'));
 
 export function AppRoutes() {
   return (
     <BrowserRouter>
-      <PageLayout>
-        <Suspense fallback={<Loading />}>
-          <Routes>
-            <Route path="/" element={<Navigate to="/task" replace />} />
-            <Route
-              path="/dashboard"
-              element={
-                <RouteGuard>
+      <Suspense fallback={<Loading />}>
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              <GuestGuard>
+                <BsePageLayout>
+                  <LoginPage />
+                </BsePageLayout>
+              </GuestGuard>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <GuestGuard>
+                <BsePageLayout>
+                  <RegisterPage />
+                </BsePageLayout>
+              </GuestGuard>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <AuthGuard>
+                <PageLayout>
                   <DashboardPage />
-                </RouteGuard>
-              }
-            />
-            <Route
-              path="/task"
-              element={
-                <RouteGuard>
+                </PageLayout>
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/tenant"
+            element={
+              <AuthGuard>
+                <PageLayout>
+                  <TenantPage />
+                </PageLayout>
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/user"
+            element={
+              <AuthGuard>
+                <PageLayout>
+                  <UserPage />
+                </PageLayout>
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/person"
+            element={
+              <AuthGuard>
+                <PageLayout>
+                  <PersonPage />
+                </PageLayout>
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/task"
+            element={
+              <AuthGuard>
+                <PageLayout>
                   <TaskPage />
-                </RouteGuard>
-              }
-            />
-            <Route path="*" element={<Navigate to="/task" replace />} />
-          </Routes>
-        </Suspense>
-      </PageLayout>
+                </PageLayout>
+              </AuthGuard>
+            }
+          />
+          <Route path="/" element={<Navigate to="/task" replace />} />
+          <Route path="*" element={<Navigate to="/task" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

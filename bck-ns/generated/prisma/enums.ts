@@ -16,3 +16,13 @@ export const TaskStatus = {
 } as const
 
 export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus]
+
+
+export const UserRole = {
+  tenant: 'tenant',
+  admin: 'admin',
+  member: 'member',
+  viewer: 'viewer'
+} as const
+
+export type UserRole = (typeof UserRole)[keyof typeof UserRole]

@@ -260,7 +260,11 @@ export class TskPage {
     this.editingTask.set(null);
   }
 
+  private saving = false;
+
   protected async onSubmitForm(payload: Partial<Task>): Promise<void> {
+    if (this.saving) return;
+    this.saving = true;
     this.formError.set(null);
     try {
       const current = this.editingTask();
@@ -272,6 +276,8 @@ export class TskPage {
       this.closeForm();
     } catch (err) {
       this.formError.set(this.extractError(err));
+    } finally {
+      this.saving = false;
     }
   }
 

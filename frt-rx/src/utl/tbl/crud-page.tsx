@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Title } from '../lyt/title.tsx';
+import { Title } from '../lyt/adm/title.tsx';
 import { Card } from '../uix/card.tsx';
 
 export interface CrudPageProps {

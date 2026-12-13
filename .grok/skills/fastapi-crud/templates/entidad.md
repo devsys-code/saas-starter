@@ -44,7 +44,7 @@ Respuesta 201:
 `GET /api/<entidad>/{id}/` devuelve el registro si está activo; `?is_active=false` lo devuelve si está borrado. Un UUID mal formado da 422; uno inexistente, 404 `{"detail": "<Entidad> not found"}`.
 
 ### Actualizar (parcial o completa)
-- `PATCH /api/<entidad>/{id}/update/` se usa **tanto para actualizar un solo campo como para reemplazar todos**. No existe `PUT`: `PUT /update/` devuelve 405.
+- `PATCH /api/<entidad>/{id}/update/` se usa **tanto para actualizar un solo campo como para reemplazar todos**. No existe `PUT` ni `DELETE`: `PUT /api/<entidad>/{id}/update/` devuelve 405.
 - Con un subconjunto de campos cambia solo esos y deja el resto. Con todos los campos reemplaza todos.
 - `{"<campo_nullable>": null}` lo borra.
 - `{}` devuelve el objeto sin cambios.

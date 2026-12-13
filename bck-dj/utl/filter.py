@@ -123,7 +123,7 @@ def _apply_date_filter(queryset: QuerySet, field: str, raw: str, op: str = 'exac
   raise ValidationError({field: 'Formato de fecha inválido.'})
 
 
-class BaseGenericFilter:
+class BaseFilter:
   string_fields: tuple[str, ...] = ()
   exact_fields: tuple[str, ...] = ()
   choice_fields: dict[str, tuple[str, ...] | set[str]] = {}

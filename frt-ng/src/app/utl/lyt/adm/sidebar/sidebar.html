@@ -1,0 +1,122 @@
+<ng-template #sidebarContent let-isMobile="isMobile">
+  <div class="flex h-full flex-col justify-between px-2.5 py-3">
+    <nav [attr.aria-label]="i18n.t('layout.mainNav')" class="space-y-1">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive
+        #rlaDash="routerLinkActive"
+        [class]="
+          'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ' +
+          (rlaDash.isActive
+            ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20'
+            : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground')
+        "
+        (click)="isMobile ? closeMobile.emit() : null"
+      >
+        <app-icon name="dashboard" [size]="14" />
+        <span class="truncate">Dashboard</span>
+      </a>
+      @if (role() === 'tenant') {
+        <a
+          routerLink="/tenant"
+          routerLinkActive
+          #rlaTenant="routerLinkActive"
+          [class]="
+            'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ' +
+            (rlaTenant.isActive
+              ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20'
+              : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground')
+          "
+          (click)="isMobile ? closeMobile.emit() : null"
+        >
+          <app-icon name="tenant" [size]="14" />
+          <span class="truncate">{{ i18n.t('nav.tenants') }}</span>
+        </a>
+      }
+      @if (role() === 'tenant' || role() === 'admin') {
+        <a
+          routerLink="/user"
+          routerLinkActive
+          #rlaUser="routerLinkActive"
+          [class]="
+            'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ' +
+            (rlaUser.isActive
+              ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20'
+              : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground')
+          "
+          (click)="isMobile ? closeMobile.emit() : null"
+        >
+          <app-icon name="users" [size]="14" />
+          <span class="truncate">{{ i18n.t('nav.users') }}</span>
+        </a>
+      }
+      <a
+        routerLink="/person"
+        routerLinkActive
+        #rlaPerson="routerLinkActive"
+        [class]="
+          'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ' +
+          (rlaPerson.isActive
+            ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20'
+            : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground')
+        "
+        (click)="isMobile ? closeMobile.emit() : null"
+      >
+        <app-icon name="user" [size]="14" />
+        <span class="truncate">{{ i18n.t('nav.persons') }}</span>
+      </a>
+      <a
+        routerLink="/task"
+        routerLinkActive
+        #rlaTask="routerLinkActive"
+        [class]="
+          'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ' +
+          (rlaTask.isActive
+            ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20'
+            : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground')
+        "
+        (click)="isMobile ? closeMobile.emit() : null"
+      >
+        <app-icon name="tasks" [size]="14" />
+        <span class="truncate">{{ i18n.t('nav.tasks') }}</span>
+      </a>
+    </nav>
+
+    <div class="border-t border-border/80 pt-3">
+      <div class="rounded-lg border border-border/80 bg-secondary/50 px-2.5 py-2">
+        <div class="flex items-center gap-1.5">
+          <span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+          <p class="text-3xs font-semibold uppercase tracking-wider text-muted-foreground">API</p>
+        </div>
+        <p class="mt-1 truncate font-mono text-2xs text-foreground/80" [title]="apiBaseUrl">
+          {{ apiBaseUrl || 'Relative /api' }}
+        </p>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<aside
+  [class]="
+    'hidden shrink-0 overflow-hidden border-r border-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 motion-reduce:transition-none md:block ' +
+    (open() ? 'w-48' : 'w-0 border-r-0')
+  "
+>
+  <div class="global-scroll h-full w-48 overflow-y-auto">
+    <ng-container *ngTemplateOutlet="sidebarContent; context: { isMobile: false }" />
+  </div>
+</aside>
+
+@if (mobileOpen()) {
+  <div class="fixed inset-0 z-40 flex md:hidden">
+    <button
+      type="button"
+      [attr.aria-label]="i18n.t('layout.closeMenu')"
+      class="fixed inset-0 cursor-default bg-black/40 backdrop-blur-[1px]"
+      (click)="closeMobile.emit()"
+    ></button>
+    <aside class="global-scroll relative z-50 h-full w-60 max-w-[80vw] overflow-y-auto border-r border-border bg-sidebar text-sidebar-foreground shadow-xl">
+      <ng-container *ngTemplateOutlet="sidebarContent; context: { isMobile: true }" />
+    </aside>
+  </div>
+}

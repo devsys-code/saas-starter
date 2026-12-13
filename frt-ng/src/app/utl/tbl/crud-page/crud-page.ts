@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { Title } from '../../lyt/title/title';
+import { Title } from '../../lyt/adm/title/title';
 import { Card } from '../../uix/card/card';
 
 @Component({

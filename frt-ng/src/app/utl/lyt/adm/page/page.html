@@ -1,0 +1,11 @@
+<div class="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+  <app-header [sidebarOpen]="sidebarOpen()" (toggleSidebar)="toggleSidebar()" />
+  <div class="relative flex min-h-0 flex-1">
+    <app-sidebar
+      [open]="sidebarOpen()"
+      [mobileOpen]="mobileMenuOpen()"
+      (closeMobile)="mobileMenuOpen.set(false)"
+    />
+    <app-main><router-outlet /></app-main>
+  </div>
+</div>

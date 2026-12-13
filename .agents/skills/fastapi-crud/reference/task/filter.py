@@ -1,17 +1,17 @@
 from mod.tsk.tsk.dto import TaskStatus
 from mod.tsk.tsk.models import Task
-from utl.filter import BaseGenericFilter
+from utl.filter import BaseFilter
 
 
-class TaskFilter(BaseGenericFilter):
+class TaskFilter(BaseFilter):
   model = Task
   string_fields = ('title', 'description')
   enum_fields = {'status': TaskStatus}
   bool_fields = ('is_active',)
   date_fields = ('created_at', 'updated_at', 'deleted_at')
-  uuid_fields = ('id',)
+  uuid_fields = ('id', 'tenant_id', 'user_id')
   search_text_fields = ('title', 'description')
   search_exact_fields = ('status',)
-  search_uuid_fields = ('id',)
-  ordering_fields = ('id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at')
+  search_uuid_fields = ('id', 'tenant_id', 'user_id')
+  ordering_fields = ('id', 'tenant_id', 'user_id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at')
   default_ordering = '-created_at'

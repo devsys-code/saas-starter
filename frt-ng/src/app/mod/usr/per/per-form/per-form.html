@@ -1,0 +1,80 @@
+<form class="space-y-2.5" novalidate (submit)="onSubmit($event)">
+  @if (serverError()) {
+    <app-alert variant="danger">{{ serverError() }}</app-alert>
+  }
+
+  @if (!initial()) {
+    <app-field
+      [label]="i18n.t('person.field.userId')"
+      htmlFor="person-user-id"
+      [required]="true"
+      [error]="userError()"
+    >
+      @if (canListUsers() && (usersQuery.data()?.results?.length ?? 0) > 0) {
+        <app-select
+          inputId="person-user-id"
+          [options]="userOptions()"
+          [value]="userId()"
+          (valueChange)="onUserChange($event)"
+        />
+      } @else {
+        <app-input
+          inputId="person-user-id"
+          [(value)]="userId"
+          [required]="true"
+          [hasError]="!!userError()"
+        />
+      }
+    </app-field>
+  }
+
+  <app-field
+    [label]="i18n.t('person.field.firstName')"
+    htmlFor="person-first-name"
+    [required]="true"
+    [error]="firstError()"
+  >
+    <app-input
+      inputId="person-first-name"
+      [(value)]="firstName"
+      [maxLength]="80"
+      [required]="true"
+      [hasError]="!!firstError()"
+    />
+  </app-field>
+
+  <app-field
+    [label]="i18n.t('person.field.lastName')"
+    htmlFor="person-last-name"
+    [required]="true"
+    [error]="lastError()"
+  >
+    <app-input
+      inputId="person-last-name"
+      [(value)]="lastName"
+      [maxLength]="80"
+      [required]="true"
+      [hasError]="!!lastError()"
+    />
+  </app-field>
+
+  <app-field
+    [label]="i18n.t('person.field.phone')"
+    htmlFor="person-phone"
+    [error]="phoneError()"
+  >
+    <app-input
+      inputId="person-phone"
+      [(value)]="phone"
+      [maxLength]="30"
+      [hasError]="!!phoneError()"
+    />
+  </app-field>
+
+  <app-form-actions
+    [cancelLabel]="i18n.t('common.cancel')"
+    [submitLabel]="submitting() ? i18n.t('common.saving') : i18n.t('common.save')"
+    [submitting]="submitting()"
+    (cancelled)="cancelled.emit()"
+  />
+</form>

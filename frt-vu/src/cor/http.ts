@@ -1,5 +1,7 @@
 import axios, { AxiosError } from 'axios';
+import { clearSession, getSession, getTenantOverride } from './auth';
 import { ENV } from './env';
+import { queryClient } from './query';
 
 export interface NormalizedApiError {
   status: number;
@@ -33,6 +35,9 @@ export function normalizeApiError(error: unknown): NormalizedApiError {
   }
 
   if (error instanceof AxiosError) {
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+      return { status: 408, message: 'Request timeout', fieldErrors: {}, raw: error };
+    }
     const status = error.response?.status ?? 0;
     const data = error.response?.data as Record<string, unknown> | undefined;
     const fieldErrors: Record<string, string[]> = {};
@@ -98,9 +103,28 @@ export const httpClient = axios.create({
   },
 });
 
+httpClient.interceptors.request.use((config) => {
+  const session = getSession();
+  if (session?.access_token) {
+    config.headers.Authorization = `Bearer ${session.access_token}`;
+  }
+  const override = getTenantOverride();
+  if (override) {
+    config.headers['X-Tenant-ID'] = override;
+  }
+  return config;
+});
+
 httpClient.interceptors.response.use(
   (response) => response,
-  (error: unknown) => Promise.reject(new ApiRequestError(normalizeApiError(error))),
+  (error: unknown) => {
+    const normalized = normalizeApiError(error);
+    if (normalized.status === 401 && getSession()) {
+      clearSession();
+      queryClient.clear();
+    }
+    return Promise.reject(new ApiRequestError(normalized));
+  },
 );
 
 export interface BaseEntity {

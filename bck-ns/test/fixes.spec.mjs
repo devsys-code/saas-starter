@@ -3,57 +3,58 @@ import assert from 'node:assert/strict';
 import { BadRequestException, Module, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
-import { buildGenericPrismaOrderBy, buildGenericPrismaWhere, DetailQueryPipe } from '../dist/src/utl/filter.js';
-import { BaseCrudService } from '../dist/src/utl/crud.service.js';
+import { buildOrderBy, buildWhere, DetailQueryPipe } from '../dist/src/utl/filter.js';
+import { BaseService } from '../dist/src/utl/crud.service.js';
 import { getPaginationParams, MAX_PAGE_SIZE, PaginationQueryDto } from '../dist/src/utl/table.util.js';
 import { TASK_FILTER_CONFIG } from '../dist/src/mod/tsk/tsk/task.filter.js';
 import { UpdateTaskDto } from '../dist/src/mod/tsk/tsk/task.dto.js';
 import { TaskController } from '../dist/src/mod/tsk/tsk/tsk.controller.js';
 import { TaskService } from '../dist/src/mod/tsk/tsk/tsk.service.js';
-import { AllExceptionsFilter } from '../dist/src/utl/all-exceptions.filter.js';
+import { AppFilter } from '../dist/src/utl/all-exceptions.filter.js';
+import { runWithTenantContext } from '../dist/src/utl/tenant.util.js';
 
 describe('Finding 1: escapeLike for all text operators and search', () => {
   it('escapes %, _, and \\ in plain field, contains, icontains, startswith, endswith, and exact', () => {
-    assert.deepEqual(buildGenericPrismaWhere({ title: '%' }, TASK_FILTER_CONFIG), {
+    assert.deepEqual(buildWhere({ title: '%' }, TASK_FILTER_CONFIG), {
       title: { contains: '\\%', mode: 'insensitive' },
     });
-    assert.deepEqual(buildGenericPrismaWhere({ title: '_' }, TASK_FILTER_CONFIG), {
+    assert.deepEqual(buildWhere({ title: '_' }, TASK_FILTER_CONFIG), {
       title: { contains: '\\_', mode: 'insensitive' },
     });
-    assert.deepEqual(buildGenericPrismaWhere({ title: 'a\\b' }, TASK_FILTER_CONFIG), {
+    assert.deepEqual(buildWhere({ title: 'a\\b' }, TASK_FILTER_CONFIG), {
       title: { contains: 'a\\\\b', mode: 'insensitive' },
     });
-    assert.deepEqual(buildGenericPrismaWhere({ title__contains: '100%_' }, TASK_FILTER_CONFIG), {
+    assert.deepEqual(buildWhere({ title__contains: '100%_' }, TASK_FILTER_CONFIG), {
       title: { contains: '100\\%\\_', mode: 'insensitive' },
     });
-    assert.deepEqual(buildGenericPrismaWhere({ title__icontains: '%_' }, TASK_FILTER_CONFIG), {
+    assert.deepEqual(buildWhere({ title__icontains: '%_' }, TASK_FILTER_CONFIG), {
       title: { contains: '\\%\\_', mode: 'insensitive' },
     });
-    assert.deepEqual(buildGenericPrismaWhere({ title__startswith: '%' }, TASK_FILTER_CONFIG), {
+    assert.deepEqual(buildWhere({ title__startswith: '%' }, TASK_FILTER_CONFIG), {
       title: { startsWith: '\\%', mode: 'insensitive' },
     });
-    assert.deepEqual(buildGenericPrismaWhere({ title__endswith: '_' }, TASK_FILTER_CONFIG), {
+    assert.deepEqual(buildWhere({ title__endswith: '_' }, TASK_FILTER_CONFIG), {
       title: { endsWith: '\\_', mode: 'insensitive' },
     });
-    assert.deepEqual(buildGenericPrismaWhere({ title__exact: '100%_\\x' }, TASK_FILTER_CONFIG), {
+    assert.deepEqual(buildWhere({ title__exact: '100%_\\x' }, TASK_FILTER_CONFIG), {
       title: { equals: '100\\%\\_\\\\x', mode: 'insensitive' },
     });
   });
 
   it('escapes %, _, and \\ in search', () => {
-    const wherePct = buildGenericPrismaWhere({ search: '%' }, TASK_FILTER_CONFIG);
+    const wherePct = buildWhere({ search: '%' }, TASK_FILTER_CONFIG);
     assert.deepEqual(wherePct.OR, [
       { title: { contains: '\\%', mode: 'insensitive' } },
       { description: { contains: '\\%', mode: 'insensitive' } },
     ]);
 
-    const whereUnder = buildGenericPrismaWhere({ search: '_' }, TASK_FILTER_CONFIG);
+    const whereUnder = buildWhere({ search: '_' }, TASK_FILTER_CONFIG);
     assert.deepEqual(whereUnder.OR, [
       { title: { contains: '\\_', mode: 'insensitive' } },
       { description: { contains: '\\_', mode: 'insensitive' } },
     ]);
 
-    const whereSlash = buildGenericPrismaWhere({ search: 'a\\b' }, TASK_FILTER_CONFIG);
+    const whereSlash = buildWhere({ search: 'a\\b' }, TASK_FILTER_CONFIG);
     assert.deepEqual(whereSlash.OR, [
       { title: { contains: 'a\\\\b', mode: 'insensitive' } },
       { description: { contains: 'a\\\\b', mode: 'insensitive' } },
@@ -61,7 +62,7 @@ describe('Finding 1: escapeLike for all text operators and search', () => {
   });
 
   it('rejects NUL characters in query params', () => {
-    assert.throws(() => buildGenericPrismaWhere({ title: 'abc\u0000' }, TASK_FILTER_CONFIG), BadRequestException);
+    assert.throws(() => buildWhere({ title: 'abc\u0000' }, TASK_FILTER_CONFIG), BadRequestException);
   });
 });
 
@@ -75,7 +76,7 @@ describe('Finding 3: deleted_at filter is not overwritten by default active filt
       },
       findMany: async () => [],
     };
-    const service = new BaseCrudService(mockDelegate, TASK_FILTER_CONFIG, 'Task');
+    const service = new BaseService(mockDelegate, TASK_FILTER_CONFIG, 'Task');
     await service.list({ deleted_at__range: '2026-01-01,2026-12-31' });
 
     assert.ok(Array.isArray(capturedWhere.AND), 'where.AND should be an array');
@@ -92,7 +93,7 @@ describe('Finding 3: deleted_at filter is not overwritten by default active filt
       },
       findMany: async () => [],
     };
-    const service = new BaseCrudService(mockDelegate, TASK_FILTER_CONFIG, 'Task');
+    const service = new BaseService(mockDelegate, TASK_FILTER_CONFIG, 'Task');
     await service.list({ deleted_at__range: '2026-01-01,2026-12-31', is_active: 'false' });
 
     assert.equal(capturedWhere.is_active, false);
@@ -103,16 +104,16 @@ describe('Finding 3: deleted_at filter is not overwritten by default active filt
 
 describe('Finding 4: repeated query parameters return 400', () => {
   it('throws BadRequestException on repeated status, search, title, and ordering', () => {
-    assert.throws(() => buildGenericPrismaWhere({ status: ['red', 'green'] }, TASK_FILTER_CONFIG), BadRequestException);
-    assert.throws(() => buildGenericPrismaWhere({ search: ['a', 'b'] }, TASK_FILTER_CONFIG), BadRequestException);
-    assert.throws(() => buildGenericPrismaWhere({ title: ['a', 'b'] }, TASK_FILTER_CONFIG), BadRequestException);
-    assert.throws(() => buildGenericPrismaOrderBy(['title', '-created_at'], TASK_FILTER_CONFIG), BadRequestException);
+    assert.throws(() => buildWhere({ status: ['red', 'green'] }, TASK_FILTER_CONFIG), BadRequestException);
+    assert.throws(() => buildWhere({ search: ['a', 'b'] }, TASK_FILTER_CONFIG), BadRequestException);
+    assert.throws(() => buildWhere({ title: ['a', 'b'] }, TASK_FILTER_CONFIG), BadRequestException);
+    assert.throws(() => buildOrderBy(['title', '-created_at'], TASK_FILTER_CONFIG), BadRequestException);
   });
 
   it('still allows repeated id UUIDs', () => {
     const id1 = '01950000-0000-7000-8000-000000000001';
     const id2 = '01950000-0000-7000-8000-000000000002';
-    assert.deepEqual(buildGenericPrismaWhere({ id: [id1, id2] }, TASK_FILTER_CONFIG), {
+    assert.deepEqual(buildWhere({ id: [id1, id2] }, TASK_FILTER_CONFIG), {
       id: { in: [id1, id2] },
     });
   });
@@ -132,7 +133,10 @@ describe('Finding 5: PATCH uses UpdateTaskDto for partial and full updates', () 
       },
     };
     const service = new TaskService(mockPrisma);
-    const result = await service.updateTask(fakeTask.id, { title: 'solo titulo' });
+    const result = await runWithTenantContext(
+      { userId: '01950000-0000-7000-8000-000000000099', tenantId: '01950000-0000-7000-8000-000000000090', email: 'a@t.com', role: 'admin' },
+      () => service.updateTask(fakeTask.id, { title: 'solo titulo' }),
+    );
     assert.deepEqual(updatedData, { title: 'solo titulo' });
     assert.equal(result.description, 'prev');
     assert.equal(result.status, 'red');
@@ -165,16 +169,16 @@ describe('Finding 6: detail GET is_active validation', () => {
 
 describe('Round 3: reject unknown query parameters and invalid ordering', () => {
   it('throws BadRequestException on unknown query params', () => {
-    assert.throws(() => buildGenericPrismaWhere({ foo: 'bar' }, TASK_FILTER_CONFIG), BadRequestException);
-    assert.throws(() => buildGenericPrismaWhere({ page_size: '2' }, TASK_FILTER_CONFIG), BadRequestException);
-    assert.throws(() => buildGenericPrismaWhere({ 'title[contains]': 'x' }, TASK_FILTER_CONFIG), BadRequestException);
-    assert.throws(() => buildGenericPrismaWhere({ '__proto__[x]': '1' }, TASK_FILTER_CONFIG), BadRequestException);
+    assert.throws(() => buildWhere({ foo: 'bar' }, TASK_FILTER_CONFIG), BadRequestException);
+    assert.throws(() => buildWhere({ page_size: '2' }, TASK_FILTER_CONFIG), BadRequestException);
+    assert.throws(() => buildWhere({ 'title[contains]': 'x' }, TASK_FILTER_CONFIG), BadRequestException);
+    assert.throws(() => buildWhere({ '__proto__[x]': '1' }, TASK_FILTER_CONFIG), BadRequestException);
   });
 
   it('throws BadRequestException on invalid ordering fields', () => {
-    assert.throws(() => buildGenericPrismaOrderBy('nonexistent', TASK_FILTER_CONFIG), BadRequestException);
-    assert.throws(() => buildGenericPrismaOrderBy('-password', TASK_FILTER_CONFIG), BadRequestException);
-    assert.deepEqual(buildGenericPrismaOrderBy('-created_at,title', TASK_FILTER_CONFIG), [
+    assert.throws(() => buildOrderBy('nonexistent', TASK_FILTER_CONFIG), BadRequestException);
+    assert.throws(() => buildOrderBy('-password', TASK_FILTER_CONFIG), BadRequestException);
+    assert.deepEqual(buildOrderBy('-created_at,title', TASK_FILTER_CONFIG), [
       { created_at: 'desc' },
       { title: 'asc' },
     ]);
@@ -190,7 +194,7 @@ describe('HTTP-level Fastify + global ValidationPipe integration', () => {
       findMany: async () => [fakeTask],
       findFirst: async ({ where }) => (where.is_active === true ? fakeTask : null),
     };
-    const crud = new BaseCrudService(mockDelegate, TASK_FILTER_CONFIG, 'Task');
+    const crud = new BaseService(mockDelegate, TASK_FILTER_CONFIG, 'Task');
     const mockTaskService = {
       listTask: (q) => crud.list(q),
       detailTask: (id, isActive = true) => crud.detail(id, isActive),
@@ -206,7 +210,7 @@ describe('HTTP-level Fastify + global ValidationPipe integration', () => {
     })(TestTaskModule);
 
     const app = await NestFactory.create(TestTaskModule, new FastifyAdapter(), { logger: false });
-    app.useGlobalFilters(new AllExceptionsFilter());
+    app.useGlobalFilters(new AppFilter());
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
     await app.init();
 
@@ -254,7 +258,7 @@ describe('Finding 7: MAX_PAGE_SIZE=1000 and size=0 unlimited', () => {
         return [];
       },
     };
-    const service = new BaseCrudService(mockDelegate, TASK_FILTER_CONFIG, 'Task');
+    const service = new BaseService(mockDelegate, TASK_FILTER_CONFIG, 'Task');
     const res = await service.list({ size: 0 });
     assert.equal('take' in findManyArgs, false);
     assert.equal(res.size, 0);

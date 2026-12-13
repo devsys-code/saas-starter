@@ -1,8 +1,9 @@
-import { NotFoundException } from '@nestjs/common';
-import { buildActiveFilter } from '../prisma/prisma-error.util.js';
-import { buildGenericPrismaOrderBy, buildGenericPrismaWhere, type GenericFilterConfig } from './filter.js';
-import { getPaginationParams, type PaginatedResult, type PaginationQueryDto } from './table.util.js';
+import { NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
+import { buildActiveFilter } from '../prisma/prisma-error.util.js';
+import { buildOrderBy, buildWhere, type FilterConfig } from './filter.js';
+import { getPaginationParams, type PaginatedResult, type PaginationQueryDto } from './table.util.js';
+import { enforceActiveAccess, getTenantContext, resolveTenantScope } from './tenant.util.js';
 
 export type { PaginatedResult } from './table.util.js';
 
@@ -15,24 +16,79 @@ export interface PrismaDelegate<T> {
   updateMany(args: Record<string, unknown>): Promise<{ count: number }>;
 }
 
-export class BaseCrudService<T, TCreate extends object, TUpdate extends object> {
+export interface TenantScopeConfig {
+  tenantPath?: string[];
+  memberField?: string;
+  injectTenant?: boolean;
+  injectMemberOnCreate?: boolean;
+  omit?: Record<string, boolean>;
+}
+
+export type TransformHook<TInput> = (input: TInput) => Promise<Record<string, unknown>> | Record<string, unknown>;
+
+const buildNestedWhere = (path: string[], value: unknown): Record<string, unknown> => {
+  if (path.length === 1) return { [path[0]]: value };
+  return { [path[0]]: buildNestedWhere(path.slice(1), value) };
+};
+
+const mergeWhere = (
+  base: Record<string, unknown>,
+  scope: Record<string, unknown>[],
+): Record<string, unknown> => {
+  const parts = [...scope, ...(Object.keys(base).length > 0 ? [base] : [])];
+  if (parts.length === 0) return {};
+  if (parts.length === 1) return parts[0];
+  return { AND: parts };
+};
+
+export class BaseService<T, TCreate extends object, TUpdate extends object> {
   constructor(
     protected readonly delegate: PrismaDelegate<T>,
-    protected readonly filterConfig: GenericFilterConfig,
+    protected readonly filterConfig: FilterConfig,
     protected readonly entityName = 'Record',
+    protected readonly scopeConfig?: TenantScopeConfig,
   ) {}
 
-  list = async (query: PaginationQueryDto & Record<string, unknown>, filter?: GenericFilterConfig): Promise<PaginatedResult<T>> => {
+  protected buildScopeParts(): Record<string, unknown>[] {
+    if (!this.scopeConfig) return [];
+    const ctx = getTenantContext();
+    if (!ctx) {
+      throw new UnauthorizedException('Tenant context not resolved');
+    }
+    const parts: Record<string, unknown>[] = [];
+    if (this.scopeConfig.tenantPath?.length) {
+      const tenantId = resolveTenantScope(ctx);
+      if (tenantId) {
+        parts.push(buildNestedWhere(this.scopeConfig.tenantPath, tenantId));
+      }
+    }
+    if (ctx.role === 'member' && this.scopeConfig.memberField) {
+      parts.push({ [this.scopeConfig.memberField]: ctx.userId });
+    }
+    return parts;
+  }
+
+  list = async (
+    query: PaginationQueryDto & Record<string, unknown>,
+    filter?: FilterConfig,
+  ): Promise<PaginatedResult<T>> => {
+    const ctx = getTenantContext();
+    if (this.scopeConfig && !ctx) {
+      throw new UnauthorizedException('Tenant context not resolved');
+    }
+    enforceActiveAccess(ctx, query.is_active);
     const activeFilter = filter ?? this.filterConfig;
-    const userWhere = buildGenericPrismaWhere(query, activeFilter);
+    const userWhere = buildWhere(query, activeFilter);
     const hasIsActive = query.is_active !== undefined && query.is_active !== '';
-    const where = hasIsActive
+    const activeBaseWhere = hasIsActive
       ? userWhere
       : Object.keys(userWhere).length > 0
         ? { AND: [buildActiveFilter(true), userWhere] }
         : buildActiveFilter(true);
-    const orderBy = buildGenericPrismaOrderBy(query.ordering, activeFilter);
+    const where = mergeWhere(activeBaseWhere, this.buildScopeParts());
+    const orderBy = buildOrderBy(query.ordering, activeFilter);
     const { page, size, skip, take } = getPaginationParams(query);
+    const omit = this.scopeConfig?.omit;
 
     const [count, results] = await Promise.all([
       this.delegate.count({ where }),
@@ -41,6 +97,7 @@ export class BaseCrudService<T, TCreate extends object, TUpdate extends object> 
         orderBy,
         ...(skip !== undefined ? { skip } : {}),
         ...(take !== undefined ? { take } : {}),
+        ...(omit ? { omit } : {}),
       }),
     ]);
 
@@ -71,29 +128,47 @@ export class BaseCrudService<T, TCreate extends object, TUpdate extends object> 
   };
 
   detail = async (id: string, isActive?: boolean): Promise<T> => {
-    const where = isActive !== undefined ? { id, ...buildActiveFilter(isActive) } : { id };
-    const item = await this.delegate.findFirst({ where });
+    const ctx = getTenantContext();
+    if (this.scopeConfig && !ctx) {
+      throw new UnauthorizedException('Tenant context not resolved');
+    }
+    enforceActiveAccess(ctx, isActive);
+    const base = isActive !== undefined ? { id, ...buildActiveFilter(isActive) } : { id };
+    const where = mergeWhere(base, this.buildScopeParts());
+    const omit = this.scopeConfig?.omit;
+    const item = await this.delegate.findFirst({ where, ...(omit ? { omit } : {}) });
     if (!item) {
       throw new NotFoundException(`${this.entityName} not found`);
     }
     return item;
   };
 
-  create = async (input: TCreate): Promise<T> => {
-    return this.delegate.create({
-      data: { id: uuidv7(), ...input },
-    });
+  create = async (input: TCreate, beforeCreate?: TransformHook<TCreate>): Promise<T> => {
+    const ctx = getTenantContext();
+    if (this.scopeConfig && !ctx) {
+      throw new UnauthorizedException('Tenant context not resolved');
+    }
+    const resolved = beforeCreate ? await beforeCreate(input) : input;
+    const data: Record<string, unknown> = { id: uuidv7(), ...resolved };
+    if (ctx && this.scopeConfig?.injectTenant) {
+      const targetTenant = ctx.role === 'tenant' ? ((data.tenant_id as string | undefined) ?? ctx.tenantId) : ctx.tenantId;
+      data.tenant_id = targetTenant;
+    }
+    if (ctx && ctx.role === 'member' && this.scopeConfig?.injectMemberOnCreate && this.scopeConfig.memberField) {
+      data[this.scopeConfig.memberField] = ctx.userId;
+    }
+    const omit = this.scopeConfig?.omit;
+    return this.delegate.create({ data, ...(omit ? { omit } : {}) });
   };
 
-  update = async (id: string, input: TUpdate): Promise<T> => {
-    const data = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined));
+  update = async (id: string, input: TUpdate, beforeUpdate?: TransformHook<TUpdate>): Promise<T> => {
+    const resolved = beforeUpdate ? await beforeUpdate(input) : input;
+    const data = Object.fromEntries(Object.entries(resolved).filter(([, value]) => value !== undefined));
     if (Object.keys(data).length === 0) {
       return this.detail(id, true);
     }
-    const { count } = await this.delegate.updateMany({
-      where: { id, ...buildActiveFilter(true) },
-      data,
-    });
+    const where = mergeWhere({ id, ...buildActiveFilter(true) }, this.buildScopeParts());
+    const { count } = await this.delegate.updateMany({ where, data });
     if (count === 0) {
       throw new NotFoundException(`${this.entityName} not found`);
     }
@@ -101,8 +176,9 @@ export class BaseCrudService<T, TCreate extends object, TUpdate extends object> 
   };
 
   delete = async (id: string): Promise<T> => {
+    const where = mergeWhere({ id, ...buildActiveFilter(true) }, this.buildScopeParts());
     const { count } = await this.delegate.updateMany({
-      where: { id, ...buildActiveFilter(true) },
+      where,
       data: { is_active: false, deleted_at: new Date() },
     });
     if (count === 0) {
@@ -112,8 +188,9 @@ export class BaseCrudService<T, TCreate extends object, TUpdate extends object> 
   };
 
   restore = async (id: string): Promise<T> => {
+    const where = mergeWhere({ id, ...buildActiveFilter(false) }, this.buildScopeParts());
     const { count } = await this.delegate.updateMany({
-      where: { id, ...buildActiveFilter(false) },
+      where,
       data: { is_active: true, deleted_at: null },
     });
     if (count === 0) {

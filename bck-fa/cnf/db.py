@@ -36,7 +36,7 @@ class Base(DeclarativeBase):
   pass
 
 
-class BaseAuditMixin:
+class BaseMixin:
   id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid7)
   is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
   created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)

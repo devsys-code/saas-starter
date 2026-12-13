@@ -9,7 +9,12 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from cnf.config import settings
 from cnf.db import engine
+from mod.uth.uth.router import router as auth_router
+from mod.tnt.tnt.router import router as tenant_router
 from mod.tsk.tsk.router import router as task_router
+from mod.usr.per.router import router as person_router
+from mod.usr.usr.router import router as user_router
+from utl.rate_limit import RateLimitMiddleware, SlidingWindowRateLimiter
 
 
 class _BodyTooLarge(Exception):
@@ -85,6 +90,12 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
 
+rate_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
+app.add_middleware(
+  RateLimitMiddleware,
+  limiter=rate_limiter,
+  paths={'/api/auth/login/', '/api/tenant/create/'},
+)
 app.add_middleware(BodySizeLimitMiddleware, max_body_bytes=settings.max_body_bytes)
 
 allowed_origins = [origin.strip() for origin in settings.cors_allowed_origins.split(',') if origin.strip()]
@@ -121,4 +132,8 @@ def read_root() -> WelcomeResponse:
   return WelcomeResponse(message='¡Bienvenido a la API de FastAPI!')
 
 
+app.include_router(auth_router)
+app.include_router(tenant_router)
+app.include_router(user_router)
+app.include_router(person_router)
 app.include_router(task_router)

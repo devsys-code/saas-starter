@@ -10,12 +10,13 @@ Genera un CRUD completo en `C:\PROYECTO\TEST002\bck-dj` copiando 1:1 el patrón 
 ## Reglas de diseño
 
 - **Fuente de verdad: el código real de `bck-dj`.** Antes de generar, relee los archivos reales en `bck-dj/mod/tsk/tsk/` y compáralos con `reference/task/`. Si difieren, manda el repo y debes avisarlo.
+- **Documentación viva de entidades (`<entidad>.md`):** Cada vez que esta skill cree, modifique o mencione una entidad (por ejemplo `task`, `tenant`, `user`, `person`), compara el esquema/tabla actual contra `.agents/skills/django-crud/reference/<entidad>.md`. Si hay campos, relaciones, índices o reglas nuevas o modificadas, crea o actualiza ese `<entidad>.md` automáticamente.
 - **No inventes archivos que no existan en la referencia.** `Task` no tiene `admin.py`, `services.py`, `selectors.py`, `permissions.py`, ViewSet/Router de DRF ni `django-filter`. La única excepción nueva es `docs/<modulo>/<entidad>.md`.
 - **Estilo idéntico a `Task`:**
   - Indentación de **2 espacios** en todo el código Python, incluidas las migraciones (Django genera `0001` con 4 espacios; reindentar a 2).
   - Comillas simples.
   - Imports absolutos desde `mod.<mod>.<sub>...` y `utl...` en el mismo orden que `Task`.
-  - Mismas clases base (`utl.models.BaseAuditModel`, `utl.serializers.BaseGenericSerializer`, `utl.filter.BaseGenericFilter`, `utl.views.Base*View`, `@ordering_schema`).
+  - Mismas clases base (`utl.models.BaseModel`, `utl.serializers.BaseSerializer`, `utl.filter.BaseFilter`, `utl.views.Base*View`, `@ordering_schema`).
   - Nombres de URL en camelCase (`list<Entidad>`, `create<Entidad>`, `detail<Entidad>`, `update<Entidad>`, `delete<Entidad>`, `restore<Entidad>`).
   - Tuplas de campos en el filtro y classmethods `as_list`..`as_restore` en el serializer.
 - **Copia, luego reemplaza.** Copia cada archivo de `reference/task/` (o `bck-dj/mod/tsk/tsk/`) y reemplaza nombres, campos y relaciones.
@@ -31,8 +32,8 @@ Genera un CRUD completo en `C:\PROYECTO\TEST002\bck-dj` copiando 1:1 el patrón 
 | restore | `PATCH <entidad>/<id>/restore/` | `Restore<Entidad>View` | `restore<Entidad>` |
 
 - `PATCH …/update/` es el método documentado y cubre tanto actualización parcial como completa.
-- `Update<Entidad>View` hereda `BaseUpdateView` (`UpdateAPIView` de DRF) tal como `Task`, sin añadir `http_method_names` (acepta PATCH y PUT por diseño de DRF, aunque PUT no se documenta).
-- `Delete<Entidad>View` hereda `BaseDeleteView` (que solo permite `['patch', 'options', 'head']`, respondiendo 405 a `DELETE`). En la entidad nueva puedes copiar `DeleteTaskView` tal cual o declarar explícitamente `http_method_names = ['patch', 'options', 'head']`.
+- `Update<Entidad>View` hereda `BaseUpdate` (`UpdateAPIView` de DRF) tal como `Task`, sin añadir `http_method_names` (acepta PATCH y PUT por diseño de DRF, aunque PUT no se documenta).
+- `Delete<Entidad>View` hereda `BaseDelete` (que solo permite `['patch', 'options', 'head']`, respondiendo 405 a `DELETE`). En la entidad nueva puedes copiar `DeleteTaskView` tal cual o declarar explícitamente `http_method_names = ['patch', 'options', 'head']`.
 
 ---
 
@@ -81,7 +82,7 @@ Nombres derivados:
 3. **Crear `apps.py`** copiando `reference/task/apps.py`:
    - Renombrar `TskConfig` → `<Submodulo>Config`, `name = 'mod.<modulo>.<submodulo>'`, `label = '<submodulo>'`.
 4. **Crear `models.py`** copiando `reference/task/models.py`:
-   - Heredar `BaseAuditModel`.
+   - Heredar `BaseModel`.
    - Definir `<CAMPO>_CHOICES` si hay campos con opciones (`CharField(..., choices=..., default=..., db_index=True)`).
    - Definir `Meta` con `db_table = '<modulo>_<entidad>'`, `ordering = ['-created_at']` y `indexes`:
      - `models.Index(fields=['-created_at'], name='ix_<tabla>_created_at_desc')`
@@ -132,7 +133,7 @@ Nombres derivados:
   - En `Detail<Hijo>View`: `queryset = <Hijo>.objects.select_related('<rel>')`.
   - En `Update/Delete/Restore`: dejar `.objects.all()` para no bloquear el padre con `select_for_update()`.
   - En `<Hijo>Filter`: exponer `<rel>_id` en `uuid_fields` y `<rel>_<campo>` en `string_fields`, `search_text_fields` y `ordering_fields`.
-- **N:M (no probado en auditoría):** `ManyToManyField(..., db_table='<modulo>_<entidad>_<rel>', blank=True)`, `<rel>_ids` en serializer, `prefetch_related` en List/Detail, y sobrescribir `update()` solo en `Update<Hijo>View` dentro de `transaction.atomic()` para aplicar `.set()` (ya que `BaseUpdateView` no soporta M2M).
+- **N:M (no probado en auditoría):** `ManyToManyField(..., db_table='<modulo>_<entidad>_<rel>', blank=True)`, `<rel>_ids` en serializer, `prefetch_related` en List/Detail, y sobrescribir `update()` solo en `Update<Hijo>View` dentro de `transaction.atomic()` para aplicar `.set()` (ya que `BaseUpdate` no soporta M2M).
 
 ---
 
@@ -146,7 +147,7 @@ No sobrescribir ni romper el comportamiento heredado de `utl/`:
 5. Búsquedas `ilike_*` con escape de `%`, `_`, `\` (`ESCAPE '\'`). Nunca `icontains`/`istartswith` nativos.
 6. Soft-delete: transiciones inválidas → 404; UUID mal formado → 404 `{"detail": "Not found."}`; `transaction.atomic()` + `select_for_update()`.
 7. Visibilidad: listado solo activos por defecto; cualquier filtro `deleted_at*` sin `is_active` implica `is_active=false`.
-8. Límites de texto (`max_length` en modelo y `extra_kwargs`) e infraestructura (`utl/exceptions.py`, pool, CORS, `DATA_UPLOAD_MAX_MEMORY_SIZE`, trailing slash obligatorio).
+8. Límites de texto (`max_length` en modelo y `extra_kwargs`) e infraestructura (`utl/exceptions.py`, pool, CORS, `DATA_UPLOAD_MAX_MEMORY_SIZE` con el valor por defecto de Django que dispara `RequestDataTooBig` → 413, trailing slash obligatorio).
 
 ---
 
@@ -165,4 +166,4 @@ Ejecutar desde `bck-dj` (con `.\env\Scripts\python.exe`):
 
 ## 6. Documentación para frontend
 
-Como último paso, tras verificar con `curl`, crear `bck-dj/docs/<modulo>/<entidad>.md` usando `templates/entidad.md` con campos, límites, filtros, respuestas reales y sección "Relaciones" si aplica. Indicar explícitamente que `PATCH /api/<entidad>/{id}/update/` cubre actualización parcial y completa y que no se debe usar `DELETE` ni `PUT`.
+Como último paso, tras verificar con `curl`, crear `bck-dj/docs/<modulo>/<entidad>.md` usando `templates/entidad.md` con campos, límites, filtros, respuestas reales y sección "Relaciones" si aplica, y sincronizar `.agents/skills/django-crud/reference/<entidad>.md`. Indicar explícitamente que `PATCH /api/<entidad>/{id}/update/` cubre actualización parcial y completa y que no se debe usar `DELETE` ni `PUT`.

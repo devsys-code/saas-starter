@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "tsk_task" ALTER COLUMN "title" SET DATA TYPE VARCHAR(150);

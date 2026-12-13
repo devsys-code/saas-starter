@@ -106,13 +106,13 @@
               {{ row.description ?? '—' }}
             </span>
           </td>
-          <td class="h-6.5 border-r border-border px-2 py-0 text-center align-middle">
+          <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
             <app-status-badge
               [status]="row.status ?? 'yellow'"
               [label]="i18n.t('task.status.' + (row.status ?? 'yellow'))"
             />
           </td>
-          <td class="h-6.5 px-2 py-0 text-center align-middle">
+          <td class="h-6.5 px-2 py-0 align-middle">
             <span
               role="img"
               [title]="(row.is_active ?? true) ? i18n.t('common.active') : i18n.t('common.inactive')"

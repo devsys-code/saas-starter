@@ -1,6 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getSession, getTenantOverride } from '../../cor/auth.ts';
 import type { BaseListParams } from '../../cor/http.ts';
 import type { BaseCrudService } from './crud.service.ts';
+
+function sessionScope(): string {
+  const session = getSession();
+  if (!session) return 'anon';
+  const override = getTenantOverride();
+  return `${override || session.tenant.id}:${session.user.id}`;
+}
 
 export function createCrudQueries<
   TEntity,
@@ -8,17 +16,18 @@ export function createCrudQueries<
 >(scopeKey: string, service: BaseCrudService<TEntity, TListParams>) {
   const keys = {
     all: [scopeKey] as const,
-    list: (params: TListParams) => [scopeKey, 'list', params] as const,
-    detail: (id: string, isActive: boolean) => [scopeKey, 'detail', id, isActive] as const,
+    list: (params: TListParams) => [scopeKey, sessionScope(), 'list', params] as const,
+    detail: (id: string, isActive: boolean) => [scopeKey, sessionScope(), 'detail', id, isActive] as const,
   };
 
   return {
     keys,
-    useList: (params: TListParams) =>
+    useList: (params: TListParams, enabled = true) =>
       useQuery({
         queryKey: keys.list(params),
         queryFn: ({ signal }) => service.list(params, signal),
         placeholderData: (prev) => prev,
+        enabled,
       }),
     useDetail: (id: string | null, isActive: boolean) =>
       useQuery({

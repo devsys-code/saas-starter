@@ -16,7 +16,7 @@ class BaseAuditManager(models.Manager.from_queryset(BaseAuditQuerySet)):
   pass
 
 
-class BaseAuditModel(models.Model):
+class BaseModel(models.Model):
   id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
   is_active = models.BooleanField(default=True, db_index=True)
   created_at = models.DateTimeField(auto_now_add=True)

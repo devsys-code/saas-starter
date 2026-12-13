@@ -6,7 +6,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.fields import empty
 from rest_framework.generics import CreateAPIView, ListAPIView, RetrieveAPIView, UpdateAPIView
 from rest_framework.pagination import PageNumberPagination
@@ -14,6 +14,13 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from utl.filter import _clean, _parse_bool
+from utl.tenant import (
+  TenantScopeMixin,
+  assert_assignable_role,
+  has_deleted_at_filter,
+  resolve_tenant_scope,
+  validate_related_tenant_fields,
+)
 
 MAX_PAGE_SIZE = 1000
 MAX_PAGE = 1_000_000
@@ -109,7 +116,7 @@ class GenericPagination(PageNumberPagination):
     })
 
 
-class BaseListView(ListAPIView):
+class BaseList(TenantScopeMixin, ListAPIView):
   filter_class = None
   pagination_class = GenericPagination
 
@@ -128,23 +135,19 @@ class BaseListView(ListAPIView):
   def get_queryset(self):
     if getattr(self, 'swagger_fake_view', False):
       return self.queryset.model.objects.none()
-    qs = self.queryset.all()
+    qs = self.scope_queryset(self.queryset.all())
     if 'is_active' not in self.request.query_params:
-      has_deleted_at_filter = any(
-        (key == 'deleted_at' or key.startswith('deleted_at__')) and bool(val.strip())
-        for key, val in self.request.query_params.items()
-      )
-      qs = qs.filter(is_active=not has_deleted_at_filter)
+      qs = qs.filter(is_active=not has_deleted_at_filter(self.request.query_params))
     if self.filter_class is not None:
       return self.filter_class.filter_queryset(qs, self.request.query_params)
     return qs
 
 
-class BaseDetailView(RetrieveAPIView):
+class BaseDetail(TenantScopeMixin, RetrieveAPIView):
   lookup_field = 'id'
 
   def get_queryset(self):
-    qs = super().get_queryset()
+    qs = self.scope_queryset(super().get_queryset())
     if getattr(self, 'swagger_fake_view', False) or not hasattr(self, 'request'):
       return qs.filter(is_active=True)
 
@@ -173,23 +176,82 @@ class BaseDetailView(RetrieveAPIView):
     return get_object_or_404(self.get_queryset(), **{self.lookup_field: lookup_id})
 
 
-class BaseCreateView(CreateAPIView):
+class BaseCreate(TenantScopeMixin, CreateAPIView):
   response_serializer_class = None
+  inject_tenant = False
+  inject_member_on_create = False
+  non_tenant_forbidden_roles: tuple[str, ...] = ()
+  validate_related_tenant_fields: tuple[str, ...] = ()
+
+  def perform_create(self, serializer):
+    ctx = getattr(self.request, 'tenant_context', None)
+    extra = {}
+    if ctx is not None:
+      if self.non_tenant_forbidden_roles and 'role' in serializer.validated_data:
+        assert_assignable_role(
+          ctx,
+          serializer.validated_data.get('role'),
+          self.non_tenant_forbidden_roles,
+        )
+      if self.validate_related_tenant_fields:
+        validate_related_tenant_fields(
+          ctx,
+          serializer.validated_data,
+          self.validate_related_tenant_fields,
+        )
+      if self.inject_tenant and (ctx.role != 'tenant' or 'tenant' not in serializer.validated_data):
+        extra['tenant_id'] = resolve_tenant_scope(ctx) or ctx.tenant_id
+      if ctx.role == 'member' and self.inject_member_on_create and self.member_field:
+        extra[self.member_field] = ctx.user_id
+    return serializer.save(**extra)
 
   def create(self, request: Request, *args, **kwargs) -> Response:
     serializer = self.get_serializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    instance = serializer.save()
+    instance = self.perform_create(serializer)
     out_cls = self.response_serializer_class or self.get_serializer_class()
-    return Response(out_cls(instance).data, status=status.HTTP_201_CREATED)
+    data = out_cls(instance).data
+    extra_response = getattr(instance, '_extra_response', None)
+    if isinstance(extra_response, dict):
+      data = {**data, **extra_response}
+    return Response(data, status=status.HTTP_201_CREATED)
 
 
-class BaseUpdateView(UpdateAPIView):
+class BaseUpdate(TenantScopeMixin, UpdateAPIView):
   lookup_field = 'id'
   response_serializer_class = None
+  non_tenant_forbidden_roles: tuple[str, ...] = ()
+  validate_related_tenant_fields: tuple[str, ...] = ()
 
   def get_queryset(self):
-    return super().get_queryset().filter(is_active=True)
+    return self.scope_queryset(super().get_queryset().filter(is_active=True))
+
+  def perform_update(self, serializer, instance):
+    ctx = getattr(self.request, 'tenant_context', None)
+    if ctx is not None:
+      if 'role' in serializer.validated_data:
+        assert_assignable_role(
+          ctx,
+          serializer.validated_data.get('role'),
+          self.non_tenant_forbidden_roles,
+          target_user_id=str(instance.id),
+          current_role=getattr(instance, 'role', None),
+        )
+      if self.validate_related_tenant_fields:
+        validate_related_tenant_fields(
+          ctx,
+          serializer.validated_data,
+          self.validate_related_tenant_fields,
+          instance=instance,
+        )
+    update_fields = list(serializer.validated_data.keys())
+    for attr, value in serializer.validated_data.items():
+      setattr(instance, attr, value)
+    if update_fields:
+      if hasattr(instance, 'updated_at'):
+        update_fields.append('updated_at')
+      instance.save(update_fields=update_fields)
+    return instance
 
   def update(self, request: Request, *args, **kwargs) -> Response:
     partial = kwargs.pop('partial', False)
@@ -219,25 +281,23 @@ class BaseUpdateView(UpdateAPIView):
               serializer.validated_data[field_name] = None
           elif field.allow_null:
             serializer.validated_data[field_name] = None
-      update_fields = list(serializer.validated_data.keys())
-      for attr, value in serializer.validated_data.items():
-        setattr(instance, attr, value)
-      if update_fields:
-        if hasattr(instance, 'updated_at'):
-          update_fields.append('updated_at')
-        instance.save(update_fields=update_fields)
+      self.perform_update(serializer, instance)
 
     out_cls = self.response_serializer_class or self.get_serializer_class()
     return Response(out_cls(instance).data, status=status.HTTP_200_OK)
 
 
-class BaseDeleteView(UpdateAPIView):
+class BaseDelete(TenantScopeMixin, UpdateAPIView):
   lookup_field = 'id'
   http_method_names = ['patch', 'options', 'head']
   response_serializer_class = None
 
   def get_queryset(self):
-    return super().get_queryset().filter(is_active=True)
+    return self.scope_queryset(super().get_queryset().filter(is_active=True))
+
+  def perform_delete(self, instance):
+    instance.soft_delete()
+    return instance
 
   def update(self, request: Request, *args, **kwargs) -> Response:
     lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
@@ -247,18 +307,18 @@ class BaseDeleteView(UpdateAPIView):
         self.get_queryset().select_for_update(),
         **{self.lookup_field: lookup_id},
       )
-      instance.soft_delete()
+      self.perform_delete(instance)
     out_cls = self.response_serializer_class or self.get_serializer_class()
     return Response(out_cls(instance).data, status=status.HTTP_200_OK)
 
 
-class BaseRestoreView(UpdateAPIView):
+class BaseRestore(TenantScopeMixin, UpdateAPIView):
   lookup_field = 'id'
   http_method_names = ['patch', 'options', 'head']
   response_serializer_class = None
 
   def get_queryset(self):
-    return super().get_queryset().filter(is_active=False)
+    return self.scope_queryset(super().get_queryset().filter(is_active=False))
 
   def update(self, request: Request, *args, **kwargs) -> Response:
     lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field

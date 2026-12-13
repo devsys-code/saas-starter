@@ -1,9 +1,16 @@
-import type { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
+import type { NavigationGuard } from 'vue-router';
+import { getSession } from './auth';
 
-export function accessGuard(
-  _to: RouteLocationNormalized,
-  _from: RouteLocationNormalized,
-  next: NavigationGuardNext,
-): void {
-  next();
-}
+export const accessGuard: NavigationGuard = () => {
+  if (!getSession()?.access_token) {
+    return '/login';
+  }
+  return true;
+};
+
+export const guestGuard: NavigationGuard = () => {
+  if (getSession()?.access_token) {
+    return '/task';
+  }
+  return true;
+};

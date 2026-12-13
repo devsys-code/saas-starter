@@ -17,6 +17,10 @@ urlpatterns = [
   path('api/schema/', SpectacularAPIView.as_view(permission_classes=_docs_permissions), name='schema'),
   path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema', permission_classes=_docs_permissions), name='swagger-ui'),
   path('api/redoc/', SpectacularRedocView.as_view(url_name='schema', permission_classes=_docs_permissions), name='redoc'),
+  path('api/', include('mod.uth.uth.urls')),
+  path('api/', include('mod.tnt.tnt.urls')),
+  path('api/', include('mod.usr.usr.urls')),
+  path('api/', include('mod.usr.per.urls')),
   path('api/', include('mod.tsk.tsk.urls')),
 ]
 

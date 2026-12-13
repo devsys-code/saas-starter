@@ -19,6 +19,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 
 @Component({
   selector: 'app-button',
+  host: { class: 'contents' },
   templateUrl: './button.html',
 })
 export class Button {

@@ -1,20 +1,38 @@
+from rest_framework import serializers
+
+from mod.tnt.tnt.models import Tenant
 from mod.tsk.tsk.models import Task
-from utl.serializers import BaseGenericSerializer
+from mod.usr.usr.models import User
+from utl.serializers import BaseSerializer
 
 
-class TaskSerializer(BaseGenericSerializer):
+class TaskSerializer(BaseSerializer):
+  tenant_id = serializers.PrimaryKeyRelatedField(
+    source='tenant',
+    queryset=Tenant.objects.filter(is_active=True),
+    pk_field=serializers.UUIDField(),
+    required=False,
+  )
+  user_id = serializers.PrimaryKeyRelatedField(
+    source='user',
+    queryset=User.objects.filter(is_active=True),
+    pk_field=serializers.UUIDField(),
+    required=False,
+    allow_null=True,
+  )
+
   action_fields = {
-    'list': ['id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
-    'detail': ['id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
-    'create': ['title', 'description', 'status'],
-    'update': ['title', 'description', 'status'],
+    'list': ['id', 'tenant_id', 'user_id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
+    'detail': ['id', 'tenant_id', 'user_id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
+    'create': ['tenant_id', 'user_id', 'title', 'description', 'status'],
+    'update': ['user_id', 'title', 'description', 'status'],
     'delete': [],
     'restore': [],
   }
 
   class Meta:
     model = Task
-    fields = ['id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at']
+    fields = ['id', 'tenant_id', 'user_id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at']
     extra_kwargs = {
       'description': {'max_length': 2000},
     }

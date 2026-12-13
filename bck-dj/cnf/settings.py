@@ -59,6 +59,10 @@ INSTALLED_APPS = [
   'rest_framework',
   'corsheaders',
   'drf_spectacular',
+  'mod.tnt.tnt',
+  'mod.usr.usr',
+  'mod.usr.per',
+  'mod.uth.uth',
   'mod.tsk.tsk',
 ]
 
@@ -214,9 +218,18 @@ CORS_ALLOWED_ORIGINS = [
 
 REST_FRAMEWORK = {
   'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-  'DEFAULT_PERMISSION_CLASSES': [
-    'rest_framework.permissions.AllowAny',
+  'DEFAULT_AUTHENTICATION_CLASSES': [
+    'utl.tenant.BearerJwtAuthentication',
   ],
+  'DEFAULT_PERMISSION_CLASSES': [
+    'utl.tenant.RolePermission',
+  ],
+  'DEFAULT_THROTTLE_CLASSES': [
+    'rest_framework.throttling.ScopedRateThrottle',
+  ],
+  'DEFAULT_THROTTLE_RATES': {
+    'login': '10/min',
+  },
   'EXCEPTION_HANDLER': 'utl.exceptions.custom_exception_handler',
 }
 

@@ -12,6 +12,7 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
 
 @Component({
   selector: 'app-badge',
+  host: { class: 'contents' },
   templateUrl: './badge.html',
 })
 export class Badge {
