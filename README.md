@@ -8,11 +8,11 @@ Los módulos compartidos son: tenants, usuarios, personas, autenticación, tarea
 
 | Pareja | API local | Frontend local | Demo en Render | Swagger / OpenAPI |
 | --- | --- | --- | --- | --- |
-| Django + Angular ([bck-dj](bck-dj/) · [frt-ng](frt-ng/)) | `http://localhost:8000/api` (rutas con `/` final) | `http://localhost:4200` | Frontend: `https://<frt-ng-render-url>` · API: `https://<bck-dj-render-url>` | [Local] `http://localhost:8000/api/docs/` · Render: `https://<bck-dj-render-url>/api/docs/` |
-| NestJS + React ([bck-ns](bck-ns/) · [frt-rx](frt-rx/)) | `http://localhost:3000/api` (rutas sin `/` final) | `http://localhost:5173` | Frontend: `https://<frt-rx-render-url>` · API: `https://<bck-ns-render-url>` | [Local] `http://localhost:3000/docs` · Render: `https://<bck-ns-render-url>/docs` |
-| FastAPI + Vue ([bck-fa](bck-fa/) · [frt-vu](frt-vu/)) | `http://localhost:8001/api` (rutas con `/` final) | `http://localhost:5174` | Frontend: `https://<frt-vu-render-url>` · API: `https://<bck-fa-render-url>` | [Local] `http://localhost:8001/docs` · Render: `https://<bck-fa-render-url>/docs` |
+| Django + Angular ([bck-dj](bck-dj/) · [frt-ng](frt-ng/)) | `http://localhost:8000/api` (rutas con `/` final) | `http://localhost:4200` | Frontend: `https://saas-starter-frt-ng.onrender.com` · API: `https://saas-starter-bck-dj.onrender.com` | [Local] `http://localhost:8000/api/docs/` · Render: `https://saas-starter-bck-dj.onrender.com/api/docs/` |
+| NestJS + React ([bck-ns](bck-ns/) · [frt-rx](frt-rx/)) | `http://localhost:3000/api` (rutas sin `/` final) | `http://localhost:5173` | Frontend: `https://saas-starter-frt-rx.onrender.com` · API: `https://saas-starter-bck-ns.onrender.com` | [Local] `http://localhost:3000/docs` · Render: `https://saas-starter-bck-ns.onrender.com/docs` |
+| FastAPI + Vue ([bck-fa](bck-fa/) · [frt-vu](frt-vu/)) | `http://localhost:8001/api` (rutas con `/` final) | `http://localhost:5174` | Frontend: `https://saas-starter-frt-vu.onrender.com` · API: `https://saas-starter-bck-fa.onrender.com` | [Local] `http://localhost:8001/docs` · Render: `https://saas-starter-bck-fa.onrender.com/docs` |
 
-Las URLs de Render son marcadores para completar después de crear los servicios. El blueprint está en [`render.yaml`](render.yaml); configura las variables requeridas y las URLs públicas en el dashboard de Render antes del primer despliegue.
+Las URLs de Render corresponden a los servicios de demo ya publicados. El blueprint está en [`render.yaml`](render.yaml); configura las variables requeridas y las URLs públicas en el dashboard de Render antes del primer despliegue.
 
 ## Documentación
 
