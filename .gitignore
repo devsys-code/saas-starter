@@ -31,3 +31,15 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Skills de terceros instaladas localmente (ver docs/skills.md y skills-lock.json)
+.agents/skills/*
+!.agents/skills/django-crud/
+!.agents/skills/fastapi-crud/
+!.agents/skills/nestjs-crud/
+!.agents/skills/angular-crud/
+!.agents/skills/react-crud/
+!.agents/skills/vue-crud/
+!.agents/skills/indent-two-spaces/
+!.agents/skills/sync-project-docs/
+!.agents/skills/data-export-csv-xml/

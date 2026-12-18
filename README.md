@@ -36,6 +36,7 @@ Las URLs de Render corresponden a los servicios de demo ya publicados. El bluepr
 | [frt-vu](frt-vu/) | [README](frt-vu/README.md) | [AGENTS.md](frt-vu/AGENTS.md) |
 
 - [Comandos de desarrollo y producción](doc/produccion.md)
+- [Catálogo y procedencia de skills de IA](docs/skills.md) · [Repositorio `devsys-code/ai-skills`](https://github.com/devsys-code/ai-skills)
 
 ## Instalación local rápida
 
@@ -139,6 +140,10 @@ Los backends mantienen habilitado su origen local asignado y combinan esa lista 
 
 ## Ingeniería guiada por IA
 
-Las skills de [`.agents/skills/`](.agents/skills/) son la fuente de verdad versionada para tareas repetibles como CRUD, convenciones de stack y validaciones. El [`AGENTS.md`](AGENTS.md) raíz describe la estructura y las reglas compartidas; cada proyecto tiene su propio `AGENTS.md` con patrones y comandos específicos. Esta combinación ayuda a mantener funcionalidad y contratos en paridad entre Django/Angular, NestJS/React y FastAPI/Vue sin duplicar la documentación de proceso.
+Las **9 skills personalizadas** de este monorepo se publican como paquete independiente en [`devsys-code/ai-skills`](https://github.com/devsys-code/ai-skills) (instalables con `npx skills add devsys-code/ai-skills`) y se mantienen versionadas en [`.agents/skills/`](.agents/skills/) como fuente de verdad para tareas repetibles de CRUD, exportación, formato y sincronización documental.
+
+Las **38 skills de terceros** usadas como apoyo durante el desarrollo no se redistribuyen en Git: su origen exacto y comandos de reinstalación están documentados en [`docs/skills.md`](docs/skills.md) y [`skills-lock.json`](skills-lock.json).
+
+El [`AGENTS.md`](AGENTS.md) raíz describe la estructura y las reglas compartidas; cada subproyecto tiene su propio `AGENTS.md` con patrones y comandos específicos. Esta combinación mantiene funcionalidad y contratos en paridad entre Django/Angular, NestJS/React y FastAPI/Vue.
 
 `.grok/` contiene enlaces locales a las skills, pero no es una segunda copia versionada.
