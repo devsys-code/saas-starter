@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { I18n } from '../../../cor/i18n';
 import { Button } from '../../../utl/frm/button/button';
 import { Field } from '../../../utl/frm/field/field';
@@ -11,7 +11,7 @@ import { BseService } from '../bse.service';
 
 @Component({
   selector: 'app-login-page',
-  imports: [RouterLink, Card, Icon, Alert, Field, Input, Button],
+  imports: [Card, Icon, Alert, Field, Input, Button],
   templateUrl: './login-page.html',
 })
 export class LoginPage {
@@ -19,7 +19,6 @@ export class LoginPage {
   private readonly bseService = inject(BseService);
   private readonly router = inject(Router);
 
-  protected readonly tenantSlug = signal('');
   protected readonly email = signal('');
   protected readonly password = signal('');
   protected readonly error = signal<string | null>(null);
@@ -40,7 +39,6 @@ export class LoginPage {
       await this.bseService.login({
         email: this.email(),
         password: this.password(),
-        tenant_slug: this.tenantSlug(),
       });
       void this.router.navigateByUrl('/task', { replaceUrl: true });
     } catch (err) {

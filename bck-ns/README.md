@@ -28,8 +28,10 @@
 ## Project setup
 
 ```bash
-$ npm install
+$ npm ci
 ```
+
+Create `.env` from `.env.example` without overwriting an existing local file, then set `DATABASE_URL` and a private, random `JWT_SECRET` before starting the API. Startup fails if `JWT_SECRET` is missing.
 
 ## Compile and run the project
 

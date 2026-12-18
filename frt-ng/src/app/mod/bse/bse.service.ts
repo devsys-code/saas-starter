@@ -54,7 +54,7 @@ export class BseService {
     }
   }
 
-  async registerTenant(payload: RegisterTenantPayload): Promise<AuthSession> {
+  async registerTenant(payload: RegisterTenantPayload): Promise<void> {
     const body = {
       name: payload.tenant_name.trim(),
       slug: payload.tenant_slug.trim(),
@@ -64,9 +64,6 @@ export class BseService {
       last_name: payload.last_name.trim(),
       ...(payload.phone?.trim() ? { phone: payload.phone.trim() } : {}),
     };
-    const session = await lastValueFrom(this.http.post<AuthSession>(this.url('tenant/create'), body));
-    this.queryClient.clear();
-    this.auth.setSession(session);
-    return session;
+    await lastValueFrom(this.http.post(this.url('tenant/create'), body));
   }
 }

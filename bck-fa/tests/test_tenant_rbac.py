@@ -1,5 +1,8 @@
+import os
 import unittest
 import uuid
+
+os.environ.setdefault('JWT_SECRET', 'test-only-jwt-secret-for-bck-fa')
 
 from fastapi.testclient import TestClient
 from sqlalchemy import delete
@@ -7,6 +10,7 @@ from sqlalchemy import delete
 from cnf.app import app
 from cnf.db import SessionLocal
 from mod.tnt.tnt.models import Tenant
+from mod.tnt.tnt.util import _get_or_create_default_currency
 from mod.tsk.tsk.models import Task
 from mod.usr.per.models import Person
 from mod.usr.usr.models import User
@@ -20,8 +24,9 @@ class TestTenantRbac(unittest.TestCase):
     slug1 = f't1-{uuid.uuid4().hex[:8]}'
     slug2 = f't2-{uuid.uuid4().hex[:8]}'
     with SessionLocal() as db:
-      t1 = Tenant(name='Org One', slug=slug1)
-      t2 = Tenant(name='Org Two', slug=slug2)
+      usd_id = _get_or_create_default_currency(db, 'USD')
+      t1 = Tenant(name='Org One', slug=slug1, reference_currency_id=usd_id, currency_id=usd_id)
+      t2 = Tenant(name='Org Two', slug=slug2, reference_currency_id=usd_id, currency_id=usd_id)
       db.add_all([t1, t2])
       db.flush()
       admin1 = User(tenant_id=t1.id, email='admin@one.com', password=hash_password('Secret123!'), role='admin')

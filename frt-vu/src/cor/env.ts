@@ -22,7 +22,7 @@ export const ENV: AppEnv = {
   apiBaseUrl: (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, ''),
   apiTrailingSlash: parseBoolean(import.meta.env.VITE_API_TRAILING_SLASH, false),
   apiTimeoutMs: parseNumber(import.meta.env.VITE_API_TIMEOUT_MS, 15000),
-  appName: import.meta.env.VITE_APP_NAME || 'TEST002',
+  appName: import.meta.env.VITE_APP_NAME || 'SaaS Starter',
   defaultLocale: rawLocale === 'en' ? 'en' : 'es',
 };
 

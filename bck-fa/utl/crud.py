@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import math
 import re
-from typing import Any, Generic, TypeVar
+from typing import Any, Callable, Generic, TypeVar
 import uuid
 
 from fastapi import HTTPException, status
@@ -161,7 +161,15 @@ class BaseService:
       'results': results,
     }
 
-  def detail(self, db: Session, item_id: uuid.UUID, is_active: bool | None = None) -> Any:
+  def detail(
+    self,
+    db: Session,
+    item_id: uuid.UUID,
+    is_active: bool | None = None,
+    pre_detail: Callable[[uuid.UUID], None] | None = None,
+  ) -> Any:
+    if pre_detail is not None:
+      pre_detail(item_id)
     enforce_active_access(get_tenant_context(), is_active)
     stmt = self._apply_scope(select(self.model).where(self.model.id == item_id))
     if is_active is not None:
@@ -171,7 +179,15 @@ class BaseService:
       raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f'{self.model.__name__} not found')
     return instance
 
-  def create(self, db: Session, payload: BaseModel, extra_data: dict[str, Any] | None = None) -> Any:
+  def create(
+    self,
+    db: Session,
+    payload: BaseModel,
+    extra_data: dict[str, Any] | None = None,
+    create_fn: Callable[[Session, Any], Any] | None = None,
+  ) -> Any:
+    if create_fn is not None:
+      return create_fn(db, payload)
     data = payload.model_dump()
     for key, value in data.items():
       if hasattr(value, 'value'):
@@ -191,7 +207,22 @@ class BaseService:
     db.refresh(instance)
     return instance
 
-  def update(self, db: Session, item_id: uuid.UUID, payload: BaseModel, exclude_unset: bool = True, extra_data: dict[str, Any] | None = None) -> Any:
+  def update(
+    self,
+    db: Session,
+    item_id: uuid.UUID,
+    payload: BaseModel,
+    exclude_unset: bool = True,
+    extra_data: dict[str, Any] | None = None,
+    pre_update: Callable[[Session, uuid.UUID, Any], dict[str, Any] | None] | None = None,
+    update_fn: Callable[[Session, uuid.UUID, Any], Any] | None = None,
+  ) -> Any:
+    if update_fn is not None:
+      return update_fn(db, item_id, payload)
+    if pre_update is not None:
+      hook_extra = pre_update(db, item_id, payload)
+      if hook_extra:
+        extra_data = {**(extra_data or {}), **hook_extra}
     data = payload.model_dump(exclude_unset=exclude_unset)
     for key, value in data.items():
       if hasattr(value, 'value'):
@@ -213,7 +244,14 @@ class BaseService:
     db.commit()
     return instance
 
-  def delete(self, db: Session, item_id: uuid.UUID) -> Any:
+  def delete(
+    self,
+    db: Session,
+    item_id: uuid.UUID,
+    delete_fn: Callable[[Session, uuid.UUID], Any] | None = None,
+  ) -> Any:
+    if delete_fn is not None:
+      return delete_fn(db, item_id)
     now = datetime.now(timezone.utc)
     stmt = self._apply_scope(
       update(self.model).where(self.model.id == item_id, self.model.is_active == True)  # noqa: E712
@@ -225,7 +263,14 @@ class BaseService:
     db.commit()
     return instance
 
-  def restore(self, db: Session, item_id: uuid.UUID) -> Any:
+  def restore(
+    self,
+    db: Session,
+    item_id: uuid.UUID,
+    restore_fn: Callable[[Session, uuid.UUID], Any] | None = None,
+  ) -> Any:
+    if restore_fn is not None:
+      return restore_fn(db, item_id)
     now = datetime.now(timezone.utc)
     stmt = self._apply_scope(
       update(self.model).where(self.model.id == item_id, self.model.is_active == False)  # noqa: E712

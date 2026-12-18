@@ -14,8 +14,14 @@ export class CreateTaskDto {
   @DtoField({ type: 'string', max: 2000, optional: true, nullable: true, example: 'Detalle opcional' })
   description?: string | null;
 
+  @DtoField({ type: 'number', min: 0, optional: true, default: 0, example: 25.5 })
+  price?: number;
+
   @DtoField({ type: 'enum', enum: TaskStatus, optional: true, default: TaskStatus.yellow })
   status?: TaskStatus;
+
+  @DtoField({ type: 'datetime', optional: true, nullable: true, example: '2026-12-31T23:59:59Z' })
+  due_date?: string | null;
 }
 
 export class UpdateTaskDto {
@@ -28,6 +34,12 @@ export class UpdateTaskDto {
   @DtoField({ type: 'string', max: 2000, optional: true, nullable: true, example: 'Detalle opcional' })
   description?: string | null;
 
+  @DtoField({ type: 'number', min: 0, optional: true, nullable: false, example: 25.5 })
+  price?: number;
+
   @DtoField({ type: 'enum', enum: TaskStatus, optional: true, nullable: false, default: TaskStatus.yellow })
   status?: TaskStatus;
+
+  @DtoField({ type: 'datetime', optional: true, nullable: true, example: '2026-12-31T23:59:59Z' })
+  due_date?: string | null;
 }

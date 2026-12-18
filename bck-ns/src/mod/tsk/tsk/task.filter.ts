@@ -6,12 +6,13 @@ export const TASK_FILTER_CONFIG: FilterConfig = {
   exactFields: ['status'],
   enumFields: { status: Object.values(TaskStatus) },
   boolFields: ['is_active'],
-  dateFields: ['created_at', 'updated_at', 'deleted_at'],
+  numberFields: ['price'],
+  dateFields: ['due_date', 'created_at', 'updated_at', 'deleted_at'],
   uuidFields: ['id', 'tenant_id', 'user_id'],
   searchTextFields: ['title', 'description'],
   searchEnumFields: { status: Object.values(TaskStatus) },
   searchUuidFields: ['id', 'tenant_id', 'user_id'],
-  orderingFields: ['id', 'tenant_id', 'user_id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
+  orderingFields: ['id', 'tenant_id', 'user_id', 'title', 'description', 'price', 'status', 'due_date', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
   defaultOrdering: '-created_at',
 };
 

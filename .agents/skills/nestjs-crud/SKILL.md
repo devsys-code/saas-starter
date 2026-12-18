@@ -5,7 +5,7 @@ description: Genera o amplía un CRUD (modelo Prisma multi-archivo, migración c
 
 # Skill `nestjs-crud` (`bck-ns`)
 
-Genera un CRUD completo en `C:\PROYECTO\TEST002\bck-ns` copiando 1:1 el patrón real de `src/mod/tsk/tsk` (`Task`) y `prisma/mod/tsk/task.prisma`.
+Genera un CRUD completo en `bck-ns/` copiando 1:1 el patrón real de `src/mod/tsk/tsk` (`Task`) y `prisma/mod/tsk/task.prisma`.
 
 ## Reglas de diseño
 
@@ -108,6 +108,10 @@ Nombres derivados:
 - **Lectura anidada y sin N+1:** requiere pasar `include` opcional como 4.º parámetro de `BaseService` (`src/utl/crud.service.ts`) en `findMany`, `findFirst` y `create`.
 - **Filtros y orden por campo relacionado:** requiere `relationPaths?: Record<string, readonly string[]>` en `FilterConfig` (`src/utl/filter.ts`) para anidar `{ persona: { nombre: ... } }` en `where` (incluyendo `OR` de `search`) y en `orderBy`.
 - **N:M (no probado en auditoría):** modelo de unión explícito `<Hijo><Rel>` con `@@id([<hijo>_id, <rel>_id])` y `@@map("<modulo>_<hijo>_<rel>")`, más `prisma.$transaction([...])` en el servicio.
+- **Composición entre módulos (DRY) y lectura aplanada:**
+  - Si un módulo crea o actualiza otra entidad (ej. `per` gestionando `usr`, o `tnt` creando su `admin`), reutiliza los helpers/DTOs del módulo propietario dentro de `prisma.$transaction` sin duplicar hashing, normalización ni validaciones de rol, y sin emitir `access_token` en el alta.
+  - En módulos compuestos (`per`), aplana los campos relacionados en el mismo nivel del JSON de `list`/`detail` con prefijo `<rel>_` (ej. `user_id`, `user_email`, `user_role`, `user_tenant_id`, `user_is_active`) usando un único helper `flatten*` y `include` sin N+1.
+  - Si un módulo queda restringido a autogestión (ej. `usr` con solo `detail` y `update`), valida `id === ctx.userId` y expón únicamente los endpoints permitidos.
 
 ---
 

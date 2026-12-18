@@ -5,7 +5,7 @@ description: Genera o amplía un CRUD (modelo, migración, serializer, filtro, v
 
 # Skill `django-crud` (`bck-dj`)
 
-Genera un CRUD completo en `C:\PROYECTO\TEST002\bck-dj` copiando 1:1 el patrón real de `mod/tsk/tsk` (`Task`).
+Genera un CRUD completo en `bck-dj/` copiando 1:1 el patrón real de `mod/tsk/tsk` (`Task`).
 
 ## Reglas de diseño
 
@@ -113,6 +113,10 @@ Nombres derivados:
 12. **Crear `tests.py`** copiando `reference/task/tests.py`:
     - Adaptar `@override_settings(SECURE_SSL_REDIRECT=False)` y todos los tests a la nueva entidad (404 JSON, docs protegidas, escape `%`/`_`, PUT defaults si aplica, PATCH parcial y completo, `max_length`, límites de `size` y `size=0`, `deleted_at`, 503, detalle `is_active`, ordering + OpenAPI, y `DELETE …/delete/` → 405 manteniendo fila activa).
     - Si hay relaciones, añadir tests de FK inexistente/inactiva/mal formada → 400, unicidad 1:1 → 400, lectura anidada y `assertNumQueries(2)` en el listado.
+- **Composición entre módulos (DRY) y lectura aplanada:**
+  - Si un módulo crea o actualiza otra entidad (ej. `per` gestionando `usr`, o `tnt` creando su `admin`), reutiliza el serializer del módulo propietario (`UserSerializer.as_create()` / `as_update()`) dentro de `transaction.atomic()` sin duplicar hashing ni validaciones de rol, y sin emitir `access_token` en el alta.
+  - En módulos compuestos (`per`), expón los campos relacionados aplanados en el mismo nivel del serializer de `list`/`detail` con prefijo `<rel>_` (ej. `user_id`, `user_email`, `user_role`, `user_tenant_id`, `user_is_active`) usando `source='<rel>.<campo>'` y `select_related('<rel>')` para evitar N+1.
+  - Si un módulo queda restringido a autogestión (ej. `usr` con solo `detail` y `update`), valida `str(instance.id) == str(ctx.user_id)` y expón únicamente esas vistas/URLs.
 13. **Actualizar `mod/tsk/tsk/tests.py`:**
     - En `test_ordering_validation_and_behavior`, cambiar `if path == '/api/task/':` por un conjunto `if path in {'/api/task/', '/api/<entidad>/', ...}:` para incluir las nuevas rutas de listado; de lo contrario la suite de `Task` fallará. Avisar al usuario de este cambio.
 

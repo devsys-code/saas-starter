@@ -51,6 +51,12 @@ export function PersonDetail({ person, busy, onEdit, onDelete, onRestore }: Pers
         <DetailField label={t('person.field.lastName')}>
           <span className="text-base font-semibold">{person.last_name}</span>
         </DetailField>
+        <DetailField label={t('user.field.email')}>
+          <span>{person.user_email ?? '—'}</span>
+        </DetailField>
+        <DetailField label={t('user.field.role')}>
+          <Badge variant="neutral">{person.user_role ?? '—'}</Badge>
+        </DetailField>
         <DetailField label={t('person.field.phone')}>
           {person.phone ? <span>{person.phone}</span> : <span className="text-muted">—</span>}
         </DetailField>

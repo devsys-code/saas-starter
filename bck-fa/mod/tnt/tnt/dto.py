@@ -26,6 +26,9 @@ class TenantOut(BaseModel):
   id: uuid.UUID
   name: str
   slug: str
+  country_code: str
+  reference_currency_id: uuid.UUID
+  currency_id: uuid.UUID
   is_active: bool
   created_at: datetime
   updated_at: datetime
@@ -59,11 +62,19 @@ class TenantRegister(BaseModel):
 
   name: NoNulStr = Field(min_length=1, max_length=120)
   slug: NoNulStr = Field(min_length=1, max_length=80)
+  country_code: NoNulStr = Field(default='US', min_length=2, max_length=2)
+  reference_currency_id: uuid.UUID | None = None
+  currency_id: uuid.UUID | None = None
   email: NoNulStr = Field(min_length=3, max_length=150)
   password: NoNulStr = Field(min_length=6, max_length=255)
   first_name: NoNulStr = Field(min_length=1, max_length=80)
   last_name: NoNulStr = Field(min_length=1, max_length=80)
   phone: NoNulStr | None = Field(default=None, max_length=30)
+
+  @field_validator('country_code')
+  @classmethod
+  def normalize_country_code(cls, v: str) -> str:
+    return v.upper()
 
   @field_validator('slug')
   @classmethod
@@ -76,8 +87,11 @@ class TenantUpdate(BaseModel):
 
   name: str | None = Field(default=None, min_length=1, max_length=120)
   slug: str | None = Field(default=None, min_length=1, max_length=80)
+  country_code: str | None = Field(default=None, min_length=2, max_length=2)
+  reference_currency_id: uuid.UUID | None = None
+  currency_id: uuid.UUID | None = None
 
-  @field_validator('name', 'slug', mode='before')
+  @field_validator('name', 'slug', 'country_code', 'reference_currency_id', 'currency_id', mode='before')
   @classmethod
   def reject_explicit_null(cls, v: object) -> object:
     if v is None:
@@ -88,6 +102,11 @@ class TenantUpdate(BaseModel):
   @classmethod
   def validate_text(cls, v: str | None) -> str | None:
     return _reject_nul(v)
+
+  @field_validator('country_code')
+  @classmethod
+  def normalize_country_code(cls, v: str | None) -> str | None:
+    return v.upper() if v is not None else None
 
   @field_validator('slug')
   @classmethod

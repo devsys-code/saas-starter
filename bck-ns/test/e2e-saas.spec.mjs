@@ -9,6 +9,8 @@ import { AppFilter } from '../dist/src/utl/all-exceptions.filter.js';
 import { hashPassword } from '../dist/src/utl/security.util.js';
 import { TaskService } from '../dist/src/mod/tsk/tsk/tsk.service.js';
 
+process.env.JWT_SECRET = 'test-only-secret-for-e2e';
+
 const TENANT_A = '01950000-0000-7000-8000-0000000000a0';
 const TENANT_B = '01950000-0000-7000-8000-0000000000b0';
 const USER_A_ADMIN = '01950000-0000-7000-8000-0000000000a1';
@@ -57,6 +59,7 @@ function createInMemoryPrisma() {
       { id: USER_A_MEMBER2, tenant_id: TENANT_A, email: 'm2@acme.com', password: passHash, role: 'member', is_active: true, deleted_at: null, created_at: new Date(), updated_at: new Date() },
       { id: USER_B_ADMIN, tenant_id: TENANT_B, email: 'shared@acme.com', password: passHash, role: 'admin', is_active: true, deleted_at: null, created_at: new Date(), updated_at: new Date() },
     ],
+    currencies: [],
     persons: [],
     tasks: [
       { id: TASK_B_ID, tenant_id: TENANT_B, user_id: USER_B_ADMIN, title: 'SECRETO-DE-B', description: null, status: 'red', is_active: true, deleted_at: null, created_at: new Date(), updated_at: new Date() },
@@ -133,6 +136,7 @@ function createInMemoryPrisma() {
   const prisma = {
     store,
     tenant: makeDelegate('tenants'),
+    currency: makeDelegate('currencies'),
     user: makeDelegate('users'),
     person: makeDelegate('persons'),
     task: makeDelegate('tasks'),
@@ -350,7 +354,8 @@ describe('E2E SaaS Multi-Tenant & Security (Fastify app.inject)', () => {
         },
       });
       assert.equal(validTenant.statusCode, 201);
-      assert.ok(validTenant.json().access_token);
+      assert.ok(validTenant.json().tenant);
+      assert.ok(validTenant.json().user);
 
       // Rate limit on auth/login (3 already sent above -> 7 more allowed, 11th -> 429)
       for (let i = 0; i < 7; i++) {

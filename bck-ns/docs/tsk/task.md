@@ -13,6 +13,8 @@
 | `title` | string | sí | **obligatorio** al crear | 1–200, se recortan espacios, sin NUL |
 | `description` | string \| null | sí | opcional | máx. 2000, sin NUL |
 | `status` | `red` \| `yellow` \| `green` | sí | opcional | por defecto `yellow` |
+| `price` | string \| number (decimal 18,4) \| null | sí | opcional | precio opcional |
+| `due_date` | datetime \| null | sí | opcional | fecha límite ISO 8601 UTC |
 | `is_active` | boolean | sí | no | `false` = borrado lógico |
 | `created_at`, `updated_at` | datetime | sí | no | |
 | `deleted_at` | datetime \| null | sí | no | |
@@ -25,8 +27,8 @@ Propiedades extra en el body → 400 `["property id should not exist"]`.
 |---|---|---|---|
 | Listar | `GET /api/task` | — | 200 paginado |
 | Detalle | `GET /api/task/{id}` | — | 200 |
-| Crear | `POST /api/task/create` | `title`, `description?`, `status?` | 201 |
-| Actualizar (parcial o completo) | `PATCH /api/task/{id}/update` | cualquier subconjunto de `title`, `description`, `status`, o todos | 200 |
+| Crear | `POST /api/task/create` | `title`, `description?`, `status?`, `price?`, `due_date?` | 201 |
+| Actualizar (parcial o completo) | `PATCH /api/task/{id}/update` | cualquier subconjunto de `title`, `description`, `status`, `price`, `due_date`, o todos | 200 |
 | Borrar (lógico) | `PATCH /api/task/{id}/delete` | — | 200 (`is_active=false`) |
 | Restaurar | `PATCH /api/task/{id}/restore` | — | 200 (`is_active=true`) |
 

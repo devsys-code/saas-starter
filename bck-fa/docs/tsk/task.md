@@ -1,6 +1,6 @@
 # API Task (módulo `tsk`): guía para frontend
 
-- **Base URL:** `http://localhost:8000/api/task/` (las rutas **terminan en `/`**; sin barra se recibe 307)
+- **Base URL:** `http://localhost:8001/api/task/` (las rutas **terminan en `/`**; sin barra se recibe 307)
 - **Formato:** JSON, fechas ISO 8601 UTC (`2026-12-10T21:47:32.993778Z`), ids UUID v7.
 - **Autenticación:** no requerida actualmente.
 - **Swagger:** `GET /docs`, esquema en `GET /openapi.json`.

@@ -22,17 +22,17 @@ class TaskSerializer(BaseSerializer):
   )
 
   action_fields = {
-    'list': ['id', 'tenant_id', 'user_id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
-    'detail': ['id', 'tenant_id', 'user_id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
-    'create': ['tenant_id', 'user_id', 'title', 'description', 'status'],
-    'update': ['user_id', 'title', 'description', 'status'],
+    'list': ['id', 'tenant_id', 'user_id', 'title', 'description', 'price', 'status', 'due_date', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
+    'detail': ['id', 'tenant_id', 'user_id', 'title', 'description', 'price', 'status', 'due_date', 'is_active', 'created_at', 'updated_at', 'deleted_at'],
+    'create': ['tenant_id', 'user_id', 'title', 'description', 'price', 'status', 'due_date'],
+    'update': ['user_id', 'title', 'description', 'price', 'status', 'due_date'],
     'delete': [],
     'restore': [],
   }
 
   class Meta:
     model = Task
-    fields = ['id', 'tenant_id', 'user_id', 'title', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'deleted_at']
+    fields = ['id', 'tenant_id', 'user_id', 'title', 'description', 'price', 'status', 'due_date', 'is_active', 'created_at', 'updated_at', 'deleted_at']
     extra_kwargs = {
       'description': {'max_length': 2000},
     }

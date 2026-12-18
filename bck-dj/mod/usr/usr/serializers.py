@@ -20,6 +20,7 @@ class UserSerializer(BaseSerializer):
     'detail': ('id', 'tenant_id', 'email', 'role', 'is_active', 'created_at', 'updated_at', 'deleted_at'),
     'create': ('tenant_id', 'email', 'password', 'role'),
     'update': ('email', 'password', 'role'),
+    'self_update': ('password',),
     'delete': (),
     'restore': (),
   }
@@ -50,6 +51,10 @@ class UserSerializer(BaseSerializer):
   @classmethod
   def as_update(cls):
     return cls.for_action('update')
+
+  @classmethod
+  def as_self_update(cls):
+    return cls.for_action('self_update')
 
   @classmethod
   def as_delete(cls):

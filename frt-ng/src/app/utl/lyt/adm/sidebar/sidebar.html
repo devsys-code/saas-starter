@@ -33,23 +33,6 @@
           <span class="truncate">{{ i18n.t('nav.tenants') }}</span>
         </a>
       }
-      @if (role() === 'tenant' || role() === 'admin') {
-        <a
-          routerLink="/user"
-          routerLinkActive
-          #rlaUser="routerLinkActive"
-          [class]="
-            'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ' +
-            (rlaUser.isActive
-              ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20'
-              : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground')
-          "
-          (click)="isMobile ? closeMobile.emit() : null"
-        >
-          <app-icon name="users" [size]="14" />
-          <span class="truncate">{{ i18n.t('nav.users') }}</span>
-        </a>
-      }
       <a
         routerLink="/person"
         routerLinkActive
@@ -79,6 +62,22 @@
       >
         <app-icon name="tasks" [size]="14" />
         <span class="truncate">{{ i18n.t('nav.tasks') }}</span>
+      </a>
+      <a routerLink="/currency" routerLinkActive #rlaCur="routerLinkActive" [class]="'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ' + (rlaCur.isActive ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20' : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground')" (click)="isMobile ? closeMobile.emit() : null">
+        <app-icon name="layers" [size]="14" />
+        <span class="truncate">Currencies</span>
+      </a>
+      <a routerLink="/exchange-rate" routerLinkActive #rlaRat="routerLinkActive" [class]="'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ' + (rlaRat.isActive ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20' : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground')" (click)="isMobile ? closeMobile.emit() : null">
+        <app-icon name="layers" [size]="14" />
+        <span class="truncate">Exchange Rates</span>
+      </a>
+      <a routerLink="/subscription" routerLinkActive #rlaSub="routerLinkActive" [class]="'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ' + (rlaSub.isActive ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20' : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground')" (click)="isMobile ? closeMobile.emit() : null">
+        <app-icon name="layers" [size]="14" />
+        <span class="truncate">Subscriptions</span>
+      </a>
+      <a routerLink="/payment" routerLinkActive #rlaPay="routerLinkActive" [class]="'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors ' + (rlaPay.isActive ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20' : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground')" (click)="isMobile ? closeMobile.emit() : null">
+        <app-icon name="layers" [size]="14" />
+        <span class="truncate">Payments</span>
       </a>
     </nav>
 

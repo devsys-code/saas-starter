@@ -1,4 +1,4 @@
-# FrtNg
+# SaaS Starter — Angular
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
 
@@ -7,10 +7,10 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 To start a local development server, run:
 
 ```bash
-ng serve
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200/` after startup. The generated API environment reads `NG_APP_*` values from `process.env` first and uses `.env` as a local fallback.
 
 ## Code scaffolding
 

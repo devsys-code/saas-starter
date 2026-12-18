@@ -5,15 +5,17 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { AppFilter } from './utl/all-exceptions.filter.js';
+import { assertJwtSecretConfigured } from './utl/security.util.js';
 
 const bootstrap = async (): Promise<void> => {
   if (existsSync('.env')) process.loadEnvFile();
+  assertJwtSecretConfigured();
 
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter());
-  const corsOrigin = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(Boolean);
-  const defaultDevOrigins = ['http://localhost:4200', 'http://localhost:5173', 'http://127.0.0.1:4200', 'http://127.0.0.1:5173'];
+  const localOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+  const configuredOrigins = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(Boolean) ?? [];
   app.enableCors({
-    origin: corsOrigin?.length ? corsOrigin : process.env.NODE_ENV === 'production' ? false : defaultDevOrigins,
+    origin: [...new Set([...localOrigins, ...configuredOrigins])],
     methods: ['GET', 'HEAD', 'PATCH', 'POST', 'OPTIONS'],
   });
   app.useBodyParser('application/json', {}, (_req, body, done) => {

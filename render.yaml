@@ -1,0 +1,114 @@
+services:
+  - type: web
+    name: saas-starter-bck-dj
+    runtime: python
+    rootDir: bck-dj
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py migrate --noinput && gunicorn cnf.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.3
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: SECURE_PROXY_SSL_HEADER
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+  - type: web
+    name: saas-starter-bck-ns
+    runtime: node
+    rootDir: bck-ns
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && npm run start:prod
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: saas-starter-bck-fa
+    runtime: python
+    rootDir: bck-fa
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.3
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+  - type: web
+    name: saas-starter-frt-ng
+    runtime: static
+    rootDir: frt-ng
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist/frt-ng/browser
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NG_APP_API_BASE_URL
+        sync: false
+      - key: NG_APP_API_TRAILING_SLASH
+        value: "true"
+      - key: NG_APP_NAME
+        value: SaaS Starter
+      - key: NG_APP_DEFAULT_LOCALE
+        value: es
+
+  - type: web
+    name: saas-starter-frt-rx
+    runtime: static
+    rootDir: frt-rx
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: VITE_API_TRAILING_SLASH
+        value: "false"
+      - key: VITE_APP_NAME
+        value: SaaS Starter
+      - key: VITE_DEFAULT_LOCALE
+        value: es
+
+  - type: web
+    name: saas-starter-frt-vu
+    runtime: static
+    rootDir: frt-vu
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: VITE_API_TRAILING_SLASH
+        value: "true"
+      - key: VITE_APP_NAME
+        value: SaaS Starter
+      - key: VITE_DEFAULT_LOCALE
+        value: es

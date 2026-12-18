@@ -47,7 +47,7 @@ async function handleSubmit() {
       email: email.value,
       password: password.value,
     });
-    await router.replace('/task');
+    await router.replace('/login');
   } catch (err) {
     error.value = err instanceof ApiRequestError || err instanceof Error ? err.message : t('error.generic');
   } finally {
@@ -68,10 +68,7 @@ async function handleSubmit() {
     </div>
 
     <UiCard class="p-5">
-      <div class="mb-4 space-y-1">
-        <h1 class="text-sm font-semibold text-foreground">{{ t('auth.registerTitle') }}</h1>
-        <p class="text-xs text-muted-foreground">{{ t('auth.registerSubtitle') }}</p>
-      </div>
+      <h1 class="mb-4 text-center text-sm font-semibold text-foreground">{{ t('auth.registerTitle') }}</h1>
 
       <form class="space-y-2.5" novalidate @submit.prevent="handleSubmit">
         <UiAlert v-if="error" variant="danger">{{ error }}</UiAlert>
@@ -108,13 +105,6 @@ async function handleSubmit() {
           </FrmButton>
         </div>
       </form>
-
-      <p class="mt-4 text-center text-xs text-muted-foreground">
-        {{ t('auth.hasAccount') }}
-        <RouterLink to="/login" class="font-medium text-primary hover:underline">
-          {{ t('auth.goLogin') }}
-        </RouterLink>
-      </p>
     </UiCard>
   </div>
 </template>

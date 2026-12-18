@@ -51,6 +51,10 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  Currency: 'Currency',
+  ExchangeRate: 'ExchangeRate',
+  Payment: 'Payment',
+  Subscription: 'Subscription',
   Tenant: 'Tenant',
   Task: 'Task',
   Person: 'Person',
@@ -73,10 +77,82 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+export const CurrencyScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  symbol: 'symbol',
+  decimals: 'decimals',
+  is_base: 'is_base',
+  allows_subscription: 'allows_subscription',
+  is_active: 'is_active',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type CurrencyScalarFieldEnum = (typeof CurrencyScalarFieldEnum)[keyof typeof CurrencyScalarFieldEnum]
+
+
+export const ExchangeRateScalarFieldEnum = {
+  id: 'id',
+  from_currency_id: 'from_currency_id',
+  to_currency_id: 'to_currency_id',
+  rate: 'rate',
+  effective_at: 'effective_at',
+  source: 'source',
+  is_active: 'is_active',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type ExchangeRateScalarFieldEnum = (typeof ExchangeRateScalarFieldEnum)[keyof typeof ExchangeRateScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  subscription_id: 'subscription_id',
+  currency_id: 'currency_id',
+  amount: 'amount',
+  exchange_rate: 'exchange_rate',
+  base_amount: 'base_amount',
+  status: 'status',
+  paid_at: 'paid_at',
+  is_active: 'is_active',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const SubscriptionScalarFieldEnum = {
+  id: 'id',
+  tenant_id: 'tenant_id',
+  currency_id: 'currency_id',
+  plan_name: 'plan_name',
+  amount: 'amount',
+  status: 'status',
+  start_date: 'start_date',
+  end_date: 'end_date',
+  is_active: 'is_active',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
+
+
 export const TenantScalarFieldEnum = {
   id: 'id',
   name: 'name',
   slug: 'slug',
+  country_code: 'country_code',
+  reference_currency_id: 'reference_currency_id',
+  currency_id: 'currency_id',
   is_active: 'is_active',
   created_at: 'created_at',
   updated_at: 'updated_at',
@@ -92,7 +168,9 @@ export const TaskScalarFieldEnum = {
   user_id: 'user_id',
   title: 'title',
   description: 'description',
+  price: 'price',
   status: 'status',
+  due_date: 'due_date',
   is_active: 'is_active',
   created_at: 'created_at',
   updated_at: 'updated_at',

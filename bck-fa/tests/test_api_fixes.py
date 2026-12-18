@@ -1,7 +1,10 @@
 from datetime import datetime, timedelta, timezone
 import json
+import os
 import unittest
 import uuid
+
+os.environ.setdefault('JWT_SECRET', 'test-only-jwt-secret-for-bck-fa')
 
 from fastapi.testclient import TestClient
 from sqlalchemy import delete
@@ -33,7 +36,13 @@ class TestApiFixes(unittest.TestCase):
     data = reg.json()
     cls._tenant_id = uuid.UUID(data['tenant']['id'])
     cls._user_id = uuid.UUID(data['user']['id'])
-    cls.client.headers.update({'Authorization': f"Bearer {data['access_token']}"})
+    login = cls.client.post('/api/auth/login/', json={
+      'email': f'admin@{slug}.com',
+      'password': 'Password123!',
+      'tenant_slug': slug,
+    })
+    assert login.status_code == 200, login.text
+    cls.client.headers.update({'Authorization': f"Bearer {login.json()['access_token']}"})
 
   @classmethod
   def tearDownClass(cls):

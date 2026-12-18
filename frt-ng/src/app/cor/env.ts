@@ -1,4 +1,4 @@
-// Archivo generado automáticamente desde .env por scripts/generate-env.mjs
+// Archivo generado automáticamente desde variables de entorno o .env local
 export interface AppEnv {
   apiBaseUrl: string;
   apiTrailingSlash: boolean;

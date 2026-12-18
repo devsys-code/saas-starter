@@ -2,13 +2,31 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { BadRequestException, ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { hashPassword, signJwt, verifyJwt, verifyPassword } from '../dist/src/utl/security.util.js';
+import {
+  assertJwtSecretConfigured,
+  hashPassword,
+  signJwt,
+  verifyJwt,
+  verifyPassword,
+} from '../dist/src/utl/security.util.js';
 import { enforceActiveAccess, resolveTenantScope, runWithTenantContext } from '../dist/src/utl/tenant.util.js';
 import { AuthGuard, RolesGuard } from '../dist/src/utl/auth.guard.js';
 import { TaskService } from '../dist/src/mod/tsk/tsk/tsk.service.js';
 import { UserService } from '../dist/src/mod/usr/usr/usr.service.js';
 
+const testJwtSecret = 'test-only-secret-for-unit-tests';
+process.env.JWT_SECRET = testJwtSecret;
+
 describe('Multi-tenant security & RBAC', () => {
+  it('requires JWT_SECRET before startup', () => {
+    delete process.env.JWT_SECRET;
+    try {
+      assert.throws(() => assertJwtSecretConfigured(), /JWT_SECRET must be set/);
+    } finally {
+      process.env.JWT_SECRET = testJwtSecret;
+    }
+  });
+
   it('hashes and verifies passwords with scrypt', () => {
     const hash = hashPassword('MySecret123!');
     assert.ok(hash.startsWith('scrypt$'));

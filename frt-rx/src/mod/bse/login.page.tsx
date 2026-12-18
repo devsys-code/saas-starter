@@ -1,5 +1,5 @@
 import { type FormEvent, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ApiRequestError } from '../../cor/http.ts';
 import { useI18n } from '../../cor/i18n-context.ts';
 import { Button } from '../../utl/frm/button.tsx';
@@ -15,7 +15,6 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [tenantSlug, setTenantSlug] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
@@ -31,7 +30,7 @@ export default function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await authService.login({ email, password, tenant_slug: tenantSlug });
+      await authService.login({ email, password });
       void navigate('/task', { replace: true });
     } catch (err) {
       setError(err instanceof ApiRequestError || err instanceof Error ? err.message : t('error.generic'));
@@ -53,22 +52,10 @@ export default function LoginPage() {
       </div>
 
       <Card className="p-5">
-        <div className="mb-4 space-y-1">
-          <h1 className="text-sm font-semibold text-foreground">{t('auth.loginTitle')}</h1>
-          <p className="text-xs text-muted-foreground">{t('auth.loginSubtitle')}</p>
-        </div>
+        <h1 className="mb-4 text-center text-sm font-semibold text-foreground">{t('auth.loginTitle')}</h1>
 
         <form onSubmit={handleSubmit} className="space-y-3" noValidate>
           {error ? <Alert variant="danger">{error}</Alert> : null}
-
-          <Field label={t('auth.tenantSlug')} htmlFor="login-slug">
-            <Input
-              id="login-slug"
-              value={tenantSlug}
-              onChange={(e) => setTenantSlug(e.target.value)}
-              placeholder="acme-corp"
-            />
-          </Field>
 
           <Field label={t('auth.email')} htmlFor="login-email" required>
             <Input
@@ -96,13 +83,6 @@ export default function LoginPage() {
             </Button>
           </div>
         </form>
-
-        <p className="mt-4 text-center text-xs text-muted-foreground">
-          {t('auth.noAccount')}{' '}
-          <Link to="/register" className="font-medium text-primary hover:underline">
-            {t('auth.goRegister')}
-          </Link>
-        </p>
       </Card>
     </div>
   );

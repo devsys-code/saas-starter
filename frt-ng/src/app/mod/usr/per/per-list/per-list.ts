@@ -99,6 +99,8 @@ export class PerList {
       });
     }
     cols.push(
+      { key: 'email', label: this.i18n.t('user.field.email') },
+      { key: 'role', label: this.i18n.t('user.field.role') },
       {
         key: 'first_name',
         label: this.i18n.t('person.field.firstName'),

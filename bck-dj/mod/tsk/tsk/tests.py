@@ -5,6 +5,7 @@ from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from mod.tnt.tnt.models import Tenant
+from mod.tnt.tnt.util import get_or_create_default_currency
 from mod.tsk.tsk.models import Task
 from mod.usr.usr.models import User
 from utl.security import hash_password, sign_jwt
@@ -13,7 +14,8 @@ from utl.security import hash_password, sign_jwt
 @override_settings(SECURE_SSL_REDIRECT=False)
 class TaskApiFixesTests(APITestCase):
   def setUp(self):
-    self.tenant = Tenant.objects.create(name='Test Org', slug='test-org')
+    usd = get_or_create_default_currency('USD')
+    self.tenant = Tenant.objects.create(name='Test Org', slug='test-org', reference_currency=usd, currency=usd)
     self.admin_user = User.objects.create(
       tenant=self.tenant,
       email='admin@test.org',
@@ -170,7 +172,16 @@ class TaskApiFixesTests(APITestCase):
     self.assertIn('Por defecto: -created_at', ordering_desc)
 
     for path, path_item in schema['paths'].items():
-      if path in {'/api/task/', '/api/tenant/', '/api/user/', '/api/person/'}:
+      if path in {
+        '/api/task/',
+        '/api/tenant/',
+        '/api/user/',
+        '/api/person/',
+        '/api/currency/',
+        '/api/exchange-rate/',
+        '/api/subscription/',
+        '/api/payment/',
+      }:
         continue
       for operation in path_item.values():
         if isinstance(operation, dict):
@@ -212,7 +223,12 @@ class TaskApiFixesTests(APITestCase):
     self.assertIn('title', resp_bad.json())
 
   def test_cross_tenant_user_id_rejected_on_create_and_update(self):
-    other_tenant = Tenant.objects.create(name='Other Org', slug='other-org')
+    other_tenant = Tenant.objects.create(
+      name='Other Org',
+      slug='other-org',
+      reference_currency=self.tenant.reference_currency,
+      currency=self.tenant.currency,
+    )
     other_user = User.objects.create(
       tenant=other_tenant,
       email='other@other.org',

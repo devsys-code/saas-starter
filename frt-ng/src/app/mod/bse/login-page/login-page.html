@@ -9,24 +9,12 @@
   </div>
 
   <app-card extraClass="p-5">
-    <div class="mb-4 space-y-1">
-      <h1 class="text-sm font-semibold text-foreground">{{ i18n.t('auth.loginTitle') }}</h1>
-      <p class="text-xs text-muted-foreground">{{ i18n.t('auth.loginSubtitle') }}</p>
-    </div>
+    <h1 class="mb-4 text-center text-sm font-semibold text-foreground">{{ i18n.t('auth.loginTitle') }}</h1>
 
     <form class="space-y-3" novalidate (submit)="onSubmit($event)">
       @if (error(); as err) {
         <app-alert variant="danger">{{ err }}</app-alert>
       }
-
-      <app-field [label]="i18n.t('auth.tenantSlug')" htmlFor="login-slug">
-        <app-input
-          inputId="login-slug"
-          [value]="tenantSlug()"
-          placeholder="acme-corp"
-          (valueChange)="tenantSlug.set($event)"
-        />
-      </app-field>
 
       <app-field [label]="i18n.t('auth.email')" htmlFor="login-email" [required]="true">
         <app-input
@@ -54,12 +42,5 @@
         </app-button>
       </div>
     </form>
-
-    <p class="mt-4 text-center text-xs text-muted-foreground">
-      {{ i18n.t('auth.noAccount') }}
-      <a routerLink="/register" class="font-medium text-primary hover:underline">
-        {{ i18n.t('auth.goRegister') }}
-      </a>
-    </p>
   </app-card>
 </div>

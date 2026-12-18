@@ -14,7 +14,6 @@ import { authService } from './bse.service';
 const { t } = useI18n();
 const router = useRouter();
 
-const tenantSlug = ref('');
 const email = ref('');
 const password = ref('');
 const error = ref<string | null>(null);
@@ -32,7 +31,6 @@ async function handleSubmit() {
     await authService.login({
       email: email.value,
       password: password.value,
-      tenant_slug: tenantSlug.value,
     });
     await router.replace('/task');
   } catch (err) {
@@ -55,17 +53,10 @@ async function handleSubmit() {
     </div>
 
     <UiCard class="p-5">
-      <div class="mb-4 space-y-1">
-        <h1 class="text-sm font-semibold text-foreground">{{ t('auth.loginTitle') }}</h1>
-        <p class="text-xs text-muted-foreground">{{ t('auth.loginSubtitle') }}</p>
-      </div>
+      <h1 class="mb-4 text-center text-sm font-semibold text-foreground">{{ t('auth.loginTitle') }}</h1>
 
       <form class="space-y-3" novalidate @submit.prevent="handleSubmit">
         <UiAlert v-if="error" variant="danger">{{ error }}</UiAlert>
-
-        <FrmField :label="t('auth.tenantSlug')" html-for="login-slug">
-          <FrmInput id="login-slug" v-model="tenantSlug" placeholder="acme-corp" />
-        </FrmField>
 
         <FrmField :label="t('auth.email')" html-for="login-email" required>
           <FrmInput id="login-email" v-model="email" type="email" placeholder="admin@acme.com" />
@@ -81,13 +72,6 @@ async function handleSubmit() {
           </FrmButton>
         </div>
       </form>
-
-      <p class="mt-4 text-center text-xs text-muted-foreground">
-        {{ t('auth.noAccount') }}
-        <RouterLink to="/register" class="font-medium text-primary hover:underline">
-          {{ t('auth.goRegister') }}
-        </RouterLink>
-      </p>
     </UiCard>
   </div>
 </template>

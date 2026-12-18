@@ -1,0 +1,27 @@
+model Currency {
+  id                  String    @id @db.Uuid
+  code                String    @unique @db.VarChar(10)
+  name                String    @db.VarChar(80)
+  symbol              String    @db.VarChar(10)
+  decimals            Int       @default(2)
+  is_base             Boolean   @default(false)
+  allows_subscription Boolean   @default(true)
+  is_active           Boolean   @default(true)
+  created_at          DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime  @updatedAt @db.Timestamptz(6)
+  deleted_at          DateTime? @db.Timestamptz(6)
+
+  reference_tenants Tenant[]       @relation("TenantReferenceCurrency")
+  local_tenants     Tenant[]       @relation("TenantLocalCurrency")
+  from_rates        ExchangeRate[] @relation("ExchangeRateFromCurrency")
+  to_rates          ExchangeRate[] @relation("ExchangeRateToCurrency")
+  subscriptions     Subscription[]
+  payments          Payment[]
+
+  @@index([is_active])
+  @@index([created_at(sort: Desc)])
+  @@index([is_active, created_at(sort: Desc)])
+  @@index([code(ops: raw("gin_trgm_ops"))], type: Gin, map: "fin_currency_code_trgm_idx")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "fin_currency_name_trgm_idx")
+  @@map("fin_currency")
+}

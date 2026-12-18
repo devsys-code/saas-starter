@@ -22,6 +22,7 @@ export interface TenantScopeConfig {
   injectTenant?: boolean;
   injectMemberOnCreate?: boolean;
   omit?: Record<string, boolean>;
+  include?: Record<string, unknown>;
 }
 
 export type TransformHook<TInput> = (input: TInput) => Promise<Record<string, unknown>> | Record<string, unknown>;
@@ -89,6 +90,7 @@ export class BaseService<T, TCreate extends object, TUpdate extends object> {
     const orderBy = buildOrderBy(query.ordering, activeFilter);
     const { page, size, skip, take } = getPaginationParams(query);
     const omit = this.scopeConfig?.omit;
+    const include = this.scopeConfig?.include;
 
     const [count, results] = await Promise.all([
       this.delegate.count({ where }),
@@ -98,6 +100,7 @@ export class BaseService<T, TCreate extends object, TUpdate extends object> {
         ...(skip !== undefined ? { skip } : {}),
         ...(take !== undefined ? { take } : {}),
         ...(omit ? { omit } : {}),
+        ...(include ? { include } : {}),
       }),
     ]);
 
@@ -136,7 +139,8 @@ export class BaseService<T, TCreate extends object, TUpdate extends object> {
     const base = isActive !== undefined ? { id, ...buildActiveFilter(isActive) } : { id };
     const where = mergeWhere(base, this.buildScopeParts());
     const omit = this.scopeConfig?.omit;
-    const item = await this.delegate.findFirst({ where, ...(omit ? { omit } : {}) });
+    const include = this.scopeConfig?.include;
+    const item = await this.delegate.findFirst({ where, ...(omit ? { omit } : {}), ...(include ? { include } : {}) });
     if (!item) {
       throw new NotFoundException(`${this.entityName} not found`);
     }

@@ -4,6 +4,7 @@
 - **Framework**: Django 6.1.4 + Django REST Framework 3.18.3
 - **CORS**: `django-cors-headers`
 - **OpenAPI / Swagger**: `drf-spectacular` 0.30.0
+- **Dependencias**: `requirements.txt` con versiones fijadas y Gunicorn para producción.
 - **Entorno virtual**: `env/` (`.\env\Scripts\python.exe`)
 
 ## Estructura
@@ -17,3 +18,4 @@
 - Separar serializers por operación (lectura / escritura) y usar `@extend_schema` / `@extend_schema_view` de `drf-spectacular`.
 - Evitar consultas N+1 usando `select_related` y `prefetch_related` en `get_queryset()`.
 - Verificar cambios con `.\env\Scripts\python.exe manage.py check`.
+- El frontend emparejado es `frt-ng` (`http://localhost:4200`); mantener su origen local y los orígenes de producción de `CORS_ALLOWED_ORIGINS`.

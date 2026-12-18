@@ -90,12 +90,9 @@ describe('authService cache & session isolation', () => {
     expect(keyA).not.toEqual(keyB);
   });
 
-  it('clears queryClient cache on registerTenant', async () => {
+  it('does not auto-login or overwrite session on registerTenant', async () => {
     setSession(makeSession('t-alfa', 'alfa', 'u-1'));
-    queryClient.setQueryData(['tasks', 'stale'], { count: 1, results: [] });
-
-    const newSession = makeSession('t-gamma', 'gamma', 'u-3');
-    vi.spyOn(httpClient, 'post').mockResolvedValueOnce({ data: newSession });
+    const postSpy = vi.spyOn(httpClient, 'post').mockResolvedValueOnce({ data: { tenant: { id: 't-gamma' } } });
 
     await authService.registerTenant({
       tenant_name: 'Gamma',
@@ -106,7 +103,7 @@ describe('authService cache & session isolation', () => {
       last_name: 'Lovelace',
     });
 
-    expect(getSession()?.tenant.id).toBe('t-gamma');
-    expect(queryClient.getQueryCache().getAll().length).toBe(0);
+    expect(postSpy).toHaveBeenCalledTimes(1);
+    expect(getSession()?.tenant.id).toBe('t-alfa');
   });
 });

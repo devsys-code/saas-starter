@@ -5,7 +5,7 @@ description: Genera o amplía un CRUD (modelo SQLAlchemy, migración Alembic, DT
 
 # Skill `fastapi-crud` (`bck-fa`)
 
-Genera un CRUD completo en `C:\PROYECTO\TEST002\bck-fa` copiando 1:1 el patrón real de `mod/tsk/tsk` (`Task`).
+Genera un CRUD completo en `bck-fa/` copiando 1:1 el patrón real de `mod/tsk/tsk` (`Task`).
 
 ## Reglas de diseño
 
@@ -118,6 +118,10 @@ Nombres derivados:
 - **Soft-delete del padre:** por defecto no se bloquea ni propaga; el hijo muestra `<rel>.is_active=false`.
 - **Escritura:** `<rel>_id: uuid.UUID` en `Create` y opcional (rechazando `null`) en `Update`. En `<Entidad>Service`, validar que exista y esté activo (y en 1:1 que no esté asignado), lanzando `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail='<rel>_id: ...')`.
 - **Lectura anidada y sin N+1:** en el modelo, `relationship(lazy='joined', innerjoin=True)` (para N:M, `lazy='selectin'`). En `Out`, declarar `<rel>_id` y `<rel>: <Padre>ResumenOut`.
+- **Composición entre módulos (DRY) y lectura aplanada:**
+  - Si un módulo crea o actualiza otra entidad (ej. `per` gestionando `usr`, o `tnt` creando su `admin`), reutiliza los métodos/DTOs del servicio propietario (`create_*_record`, `update_*_record`, `validate_*_delete`) en la misma sesión transaccional sin duplicar hashing ni validaciones de rol, y sin emitir `access_token` en el alta.
+  - En módulos compuestos (`per`), expón los campos relacionados aplanados en el mismo nivel del DTO `*Out` con prefijo `<rel>_` (ej. `user_id`, `user_email`, `user_role`, `user_tenant_id`, `user_is_active`) mediante `@property` en el modelo y `lazy='joined'` para evitar N+1.
+  - Si un módulo queda restringido a autogestión (ej. `usr` con solo `detail` y `update`), valida `ctx.user_id == item_id` y expón únicamente esas rutas.
 - **Filtros y orden por campo relacionado:** usar `column_property(select(<Padre>.<campo>).where(<Padre>.id == <rel>_id).correlate_except(<Padre>).scalar_subquery())` en el modelo para poder incluir `<rel>_<campo>` directamente en `string_fields`, `search_text_fields` y `ordering_fields` de `<Entidad>Filter`. Incluir `<rel>_id` en `uuid_fields`.
 - **N:M (no probado en auditoría):** tabla de asociación `Table('<modulo>_<entidad>_<rel>', Base.metadata, ...)` + `relationship(secondary=..., lazy='selectin')`, entrada `<rel>_ids` y manejo explícito en el servicio antes del `commit`.
 

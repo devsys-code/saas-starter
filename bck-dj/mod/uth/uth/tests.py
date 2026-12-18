@@ -3,6 +3,7 @@ from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from mod.tnt.tnt.models import Tenant
+from mod.tnt.tnt.util import get_or_create_default_currency
 from mod.tsk.tsk.models import Task
 from mod.usr.usr.models import User
 from utl.security import hash_password, sign_jwt
@@ -11,8 +12,9 @@ from utl.security import hash_password, sign_jwt
 @override_settings(SECURE_SSL_REDIRECT=False)
 class MultiTenantRbacTests(APITestCase):
   def setUp(self):
-    self.t1 = Tenant.objects.create(name='Org One', slug='org-one')
-    self.t2 = Tenant.objects.create(name='Org Two', slug='org-two')
+    usd = get_or_create_default_currency('USD')
+    self.t1 = Tenant.objects.create(name='Org One', slug='org-one', reference_currency=usd, currency=usd)
+    self.t2 = Tenant.objects.create(name='Org Two', slug='org-two', reference_currency=usd, currency=usd)
     self.admin1 = User.objects.create(tenant=self.t1, email='admin@one.com', password=hash_password('Secret123!'), role='admin')
     self.member1 = User.objects.create(tenant=self.t1, email='member@one.com', password=hash_password('Secret123!'), role='member')
     self.viewer1 = User.objects.create(tenant=self.t1, email='viewer@one.com', password=hash_password('Secret123!'), role='viewer')
@@ -34,7 +36,7 @@ class MultiTenantRbacTests(APITestCase):
       'last_name': 'Lovelace',
     }, format='json')
     self.assertEqual(reg.status_code, 201)
-    self.assertIn('access_token', reg.json())
+    self.assertNotIn('access_token', reg.json())
     self.assertEqual(reg.json()['user']['role'], 'admin')
 
     login = self.client.post('/api/auth/login/', {

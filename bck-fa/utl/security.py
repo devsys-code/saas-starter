@@ -9,7 +9,10 @@ from typing import Any
 
 
 def _get_jwt_secret() -> str:
-  return os.getenv('JWT_SECRET') or os.getenv('SECRET_KEY') or 'dev-secret-change-in-production'
+  secret = os.getenv('JWT_SECRET')
+  if not secret:
+    raise RuntimeError('JWT_SECRET environment variable is required before starting bck-fa')
+  return secret
 
 
 def hash_password(password: str) -> str:

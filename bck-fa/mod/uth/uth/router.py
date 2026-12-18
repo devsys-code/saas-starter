@@ -12,16 +12,8 @@ from utl.tenant import TenantContext, get_current_tenant
 router = APIRouter(prefix='/api/auth', tags=['Auth'])
 
 
-def build_auth_payload(tenant: Tenant, user: User, person: Person | None) -> dict:
-  token = sign_jwt({
-    'sub': str(user.id),
-    'tenant_id': str(tenant.id),
-    'email': user.email,
-    'role': user.role,
-  })
+def build_tenant_user_payload(tenant: Tenant, user: User, person: Person | None) -> dict:
   return {
-    'access_token': token,
-    'token_type': 'Bearer',
     'tenant': {
       'id': str(tenant.id),
       'name': tenant.name,
@@ -41,6 +33,20 @@ def build_auth_payload(tenant: Tenant, user: User, person: Person | None) -> dic
         'phone': person.phone,
       } if person else None,
     },
+  }
+
+
+def build_auth_payload(tenant: Tenant, user: User, person: Person | None) -> dict:
+  token = sign_jwt({
+    'sub': str(user.id),
+    'tenant_id': str(tenant.id),
+    'email': user.email,
+    'role': user.role,
+  })
+  return {
+    'access_token': token,
+    'token_type': 'Bearer',
+    **build_tenant_user_payload(tenant, user, person),
   }
 
 

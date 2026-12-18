@@ -9,7 +9,17 @@ export interface JwtClaims {
   exp: number;
 }
 
-const getJwtSecret = (): string => process.env.JWT_SECRET || 'dev-secret-change-in-production';
+const getJwtSecret = (): string => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret?.trim()) {
+    throw new Error('JWT_SECRET must be set to a non-empty value before starting the API');
+  }
+  return secret;
+};
+
+export const assertJwtSecretConfigured = (): void => {
+  getJwtSecret();
+};
 
 export const hashPassword = (password: string): string => {
   const salt = randomBytes(16).toString('hex');

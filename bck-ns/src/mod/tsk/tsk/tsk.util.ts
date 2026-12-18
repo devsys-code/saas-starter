@@ -17,7 +17,9 @@ export const prepareTaskCreate =
       ...(dto.user_id !== undefined ? { user_id: dto.user_id } : {}),
       title: dto.title,
       ...(dto.description !== undefined ? { description: dto.description } : {}),
+      ...(dto.price !== undefined ? { price: dto.price } : {}),
       ...(dto.status !== undefined ? { status: dto.status } : {}),
+      ...(dto.due_date !== undefined ? { due_date: dto.due_date ? new Date(dto.due_date) : null } : {}),
     };
   };
 
@@ -33,6 +35,8 @@ export const prepareTaskUpdate =
       ...(dto.user_id !== undefined ? { user_id: dto.user_id } : {}),
       ...(dto.title !== undefined ? { title: dto.title } : {}),
       ...(dto.description !== undefined ? { description: dto.description } : {}),
+      ...(dto.price !== undefined ? { price: dto.price } : {}),
       ...(dto.status !== undefined ? { status: dto.status } : {}),
+      ...(dto.due_date !== undefined ? { due_date: dto.due_date ? new Date(dto.due_date) : null } : {}),
     };
   };

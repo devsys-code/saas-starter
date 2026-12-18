@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { I18n } from '../../../cor/i18n';
 import { Button } from '../../../utl/frm/button/button';
 import { Field } from '../../../utl/frm/field/field';
@@ -11,7 +11,7 @@ import { BseService } from '../bse.service';
 
 @Component({
   selector: 'app-register-page',
-  imports: [RouterLink, Card, Icon, Alert, Field, Input, Button],
+  imports: [Card, Icon, Alert, Field, Input, Button],
   templateUrl: './register-page.html',
 })
 export class RegisterPage {
@@ -55,7 +55,7 @@ export class RegisterPage {
         email: this.email(),
         password: this.password(),
       });
-      void this.router.navigateByUrl('/task', { replaceUrl: true });
+      void this.router.navigateByUrl('/login', { replaceUrl: true });
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : this.i18n.t('error.generic'));
     } finally {

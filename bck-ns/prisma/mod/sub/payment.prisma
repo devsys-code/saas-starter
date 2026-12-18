@@ -1,0 +1,31 @@
+enum PaymentStatus {
+  red
+  yellow
+  green
+}
+
+model Payment {
+  id              String        @id @db.Uuid
+  subscription_id String        @db.Uuid
+  currency_id     String        @db.Uuid
+  amount          Decimal       @db.Decimal(10, 2)
+  exchange_rate   Decimal       @default(1) @db.Decimal(18, 6)
+  base_amount     Decimal       @db.Decimal(10, 2)
+  status          PaymentStatus @default(green)
+  paid_at         DateTime?     @db.Timestamptz(6)
+  is_active       Boolean       @default(true)
+  created_at      DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime      @updatedAt @db.Timestamptz(6)
+  deleted_at      DateTime?     @db.Timestamptz(6)
+
+  subscription Subscription @relation(fields: [subscription_id], references: [id], onDelete: Restrict)
+  currency     Currency     @relation(fields: [currency_id], references: [id], onDelete: Restrict)
+
+  @@index([subscription_id])
+  @@index([currency_id])
+  @@index([status])
+  @@index([is_active])
+  @@index([created_at(sort: Desc)])
+  @@index([is_active, created_at(sort: Desc)])
+  @@map("sub_payment")
+}

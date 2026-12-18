@@ -45,6 +45,22 @@ export const routes: Routes = [
         path: 'task',
         loadChildren: () => import('./mod/tsk/tsk/tsk.routes').then((m) => m.TSK_ROUTES),
       },
+      {
+        path: 'currency',
+        loadComponent: () => import('./mod/fin/cur/cur-page/cur-page').then((m) => m.CurPage),
+      },
+      {
+        path: 'exchange-rate',
+        loadComponent: () => import('./mod/fin/rat/rat-page/rat-page').then((m) => m.RatPage),
+      },
+      {
+        path: 'subscription',
+        loadComponent: () => import('./mod/sub/sub/sub-page/sub-page').then((m) => m.SubPage),
+      },
+      {
+        path: 'payment',
+        loadComponent: () => import('./mod/sub/pay/pay-page/pay-page').then((m) => m.PayPage),
+      },
     ],
   },
   { path: '**', redirectTo: 'task' },

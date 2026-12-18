@@ -1,11 +1,15 @@
 import type { ExportColumn, ExportPayload } from '../../../cor/export';
 import { createCrudQueries } from '../../../utl/fnc/crud.query';
 import { BaseCrudService } from '../../../utl/fnc/crud.service';
-import type { Person, PersonFilter } from './per.type';
+import type { Person, PersonFilter, PersonFormPayload } from './per.type';
 
 const PERSON_EXPORT_COLUMNS: ExportColumn<Person>[] = [
   { key: 'id', header: 'id' },
   { key: 'user_id', header: 'user_id' },
+  { key: 'user_tenant_id', header: 'user_tenant_id' },
+  { key: 'user_email', header: 'user_email' },
+  { key: 'user_role', header: 'user_role' },
+  { key: 'user_is_active', header: 'user_is_active' },
   { key: 'first_name', header: 'first_name' },
   { key: 'last_name', header: 'last_name' },
   { key: 'phone', header: 'phone' },
@@ -24,9 +28,9 @@ export class PersonService extends BaseCrudService<Person, PersonFilter> {
 
   detailPerson = (id: string, isActive = true, signal?: AbortSignal) => this.detail(id, isActive, signal);
 
-  createPerson = (dto: Partial<Person>) => this.create(dto);
+  createPerson = (dto: PersonFormPayload) => this.create(dto as Partial<Person>);
 
-  updatePerson = (id: string, dto: Partial<Person>) => this.update(id, dto);
+  updatePerson = (id: string, dto: PersonFormPayload) => this.update(id, dto as Partial<Person>);
 
   deletePerson = (id: string) => this.delete(id);
 

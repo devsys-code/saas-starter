@@ -86,11 +86,10 @@ describe('BseService', () => {
     expect(storage.getItem('app_session')).toBeNull();
   });
 
-  it('clears query cache and stores session on registerTenant', async () => {
-    queryClient.setQueryData(['tasks', 'list'], ['SECRETO-ALFA']);
-    postMock.mockReturnValue(of(SESSION_B));
+  it('does not store session on registerTenant', async () => {
+    postMock.mockReturnValue(of({ tenant: { id: 't-b' } }));
 
-    const session = await service.registerTenant({
+    await service.registerTenant({
       tenant_name: 'Beta',
       tenant_slug: 'beta',
       email: 'b@beta.test',
@@ -99,8 +98,7 @@ describe('BseService', () => {
       last_name: 'Beta',
     });
 
-    expect(session).toEqual(SESSION_B);
-    expect(queryClient.getQueryData(['tasks', 'list'])).toBeUndefined();
-    expect(auth.session()).toEqual(SESSION_B);
+    expect(postMock).toHaveBeenCalledTimes(1);
+    expect(auth.session()).toBeNull();
   });
 });

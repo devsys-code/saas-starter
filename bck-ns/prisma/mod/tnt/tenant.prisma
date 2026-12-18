@@ -1,15 +1,24 @@
 model Tenant {
-  id         String    @id @db.Uuid
-  name       String    @db.VarChar(120)
-  slug       String    @unique @db.VarChar(80)
-  is_active  Boolean   @default(true)
-  created_at DateTime  @default(now()) @db.Timestamptz(6)
-  updated_at DateTime  @updatedAt @db.Timestamptz(6)
-  deleted_at DateTime? @db.Timestamptz(6)
+  id                    String    @id @db.Uuid
+  name                  String    @db.VarChar(120)
+  slug                  String    @unique @db.VarChar(80)
+  country_code          String    @default("US") @db.VarChar(2)
+  reference_currency_id String    @db.Uuid
+  currency_id           String    @db.Uuid
+  is_active             Boolean   @default(true)
+  created_at            DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime  @updatedAt @db.Timestamptz(6)
+  deleted_at            DateTime? @db.Timestamptz(6)
 
-  users User[]
-  tasks Task[]
+  reference_currency Currency      @relation("TenantReferenceCurrency", fields: [reference_currency_id], references: [id], onDelete: Restrict)
+  currency           Currency      @relation("TenantLocalCurrency", fields: [currency_id], references: [id], onDelete: Restrict)
+  subscription       Subscription?
+  users              User[]
+  tasks              Task[]
 
+  @@index([reference_currency_id])
+  @@index([currency_id])
+  @@index([country_code])
   @@index([is_active])
   @@index([created_at(sort: Desc)])
   @@index([is_active, created_at(sort: Desc)])

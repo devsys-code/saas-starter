@@ -9,6 +9,24 @@
 * 🟢 You can import this file directly.
 */
 
+export const PaymentStatus = {
+  red: 'red',
+  yellow: 'yellow',
+  green: 'green'
+} as const
+
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
+
+
+export const SubscriptionStatus = {
+  red: 'red',
+  yellow: 'yellow',
+  green: 'green'
+} as const
+
+export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]
+
+
 export const TaskStatus = {
   red: 'red',
   yellow: 'yellow',

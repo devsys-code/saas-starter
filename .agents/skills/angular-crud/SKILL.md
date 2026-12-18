@@ -5,7 +5,7 @@ description: Genera o amplía un CRUD completo (tipos, servicio TanStack Query, 
 
 # Skill `angular-crud` (`frt-ng`)
 
-Genera un CRUD completo en `C:\PROYECTO\TEST002\frt-ng` replicando 1:1 el patrón real de `src/app/mod/tsk/tsk` (`Task`).
+Genera un CRUD completo en `frt-ng/` replicando 1:1 el patrón real de `src/app/mod/tsk/tsk` (`Task`).
 
 ## Flujo obligatorio de Sincronización Previa (Auto-actualización)
 

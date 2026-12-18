@@ -78,6 +78,16 @@ export function PersonList({
       ),
     },
     {
+      key: 'email',
+      label: t('user.field.email'),
+      render: (row) => <span className="whitespace-nowrap">{row.user_email ?? '—'}</span>,
+    },
+    {
+      key: 'role',
+      label: t('user.field.role'),
+      render: (row) => <span className="whitespace-nowrap">{row.user_role ?? '—'}</span>,
+    },
+    {
       key: 'created_at',
       label: t('person.field.createdAt'),
       sortable: true,

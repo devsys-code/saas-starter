@@ -1,19 +1,26 @@
 # Documentación local
 doc/
+!doc/
+doc/*
+!doc/produccion.md
 
 # Entornos virtuales y dependencias
 env/
 venv/
 .venv/
 node_modules/
+.grok/
 
 # Variables de entorno
 .env
 .env.*
+!.env.example
+!**/.env.example
 
 # Python cache
 __pycache__/
 *.py[cod]
+*.sqlite3
 
 # Logs
 *.log

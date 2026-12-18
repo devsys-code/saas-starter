@@ -1,4 +1,7 @@
-from sqlalchemy import Index, String, text
+import uuid
+
+from sqlalchemy import ForeignKey, Index, String, text
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from cnf.db import Base, BaseMixin
@@ -15,3 +18,6 @@ class Tenant(BaseMixin, Base):
 
   name: Mapped[str] = mapped_column(String(120), nullable=False)
   slug: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
+  country_code: Mapped[str] = mapped_column(String(2), default='US', nullable=False, index=True)
+  reference_currency_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey('fin_currency.id', ondelete='RESTRICT'), nullable=False, index=True)
+  currency_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey('fin_currency.id', ondelete='RESTRICT'), nullable=False, index=True)

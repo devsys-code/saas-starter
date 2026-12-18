@@ -16,12 +16,6 @@ export class CreateUserDto {
 }
 
 export class UpdateUserDto {
-  @DtoField({ type: 'string', min: 3, max: 150, optional: true, nullable: false, example: 'admin@acme.com' })
-  email?: string;
-
   @DtoField({ type: 'string', min: 6, max: 255, optional: true, nullable: false, example: 'NewSecret123!' })
   password?: string;
-
-  @DtoField({ type: 'enum', enum: UserRole, optional: true, nullable: false })
-  role?: UserRole;
 }

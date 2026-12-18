@@ -12,6 +12,10 @@ const TenantPage = lazy(() => import('../mod/tnt/tnt/tnt.page.tsx'));
 const UserPage = lazy(() => import('../mod/usr/usr/usr.page.tsx'));
 const PersonPage = lazy(() => import('../mod/usr/per/per.page.tsx'));
 const TaskPage = lazy(() => import('../mod/tsk/tsk/tsk.page.tsx'));
+const CurrencyPage = lazy(() => import('../mod/fin/cur/cur.page.tsx'));
+const ExchangeRatePage = lazy(() => import('../mod/fin/rat/rat.page.tsx'));
+const SubscriptionPage = lazy(() => import('../mod/sub/sub/sub.page.tsx'));
+const PaymentPage = lazy(() => import('../mod/sub/pay/pay.page.tsx'));
 
 export function AppRoutes() {
   return (
@@ -84,6 +88,46 @@ export function AppRoutes() {
               <AuthGuard>
                 <PageLayout>
                   <TaskPage />
+                </PageLayout>
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/currency"
+            element={
+              <AuthGuard>
+                <PageLayout>
+                  <CurrencyPage />
+                </PageLayout>
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/exchange-rate"
+            element={
+              <AuthGuard>
+                <PageLayout>
+                  <ExchangeRatePage />
+                </PageLayout>
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/subscription"
+            element={
+              <AuthGuard>
+                <PageLayout>
+                  <SubscriptionPage />
+                </PageLayout>
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/payment"
+            element={
+              <AuthGuard>
+                <PageLayout>
+                  <PaymentPage />
                 </PageLayout>
               </AuthGuard>
             }

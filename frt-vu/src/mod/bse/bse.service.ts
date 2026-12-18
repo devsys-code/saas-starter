@@ -43,7 +43,7 @@ export const authService = {
     }
   },
 
-  async registerTenant(payload: RegisterTenantPayload): Promise<AuthSession> {
+  async registerTenant(payload: RegisterTenantPayload): Promise<void> {
     const body = {
       name: payload.tenant_name.trim(),
       slug: payload.tenant_slug.trim(),
@@ -53,9 +53,6 @@ export const authService = {
       last_name: payload.last_name.trim(),
       ...(payload.phone?.trim() ? { phone: payload.phone.trim() } : {}),
     };
-    const { data } = await httpClient.post<AuthSession>(buildApiPath('tenant/create/'), body);
-    queryClient.clear();
-    setSession(data);
-    return data;
+    await httpClient.post(buildApiPath('tenant/create/'), body);
   },
 };

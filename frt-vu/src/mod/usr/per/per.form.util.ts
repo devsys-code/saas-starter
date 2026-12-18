@@ -1,16 +1,26 @@
-import type { Person } from './per.type';
+import { USER_ROLE, type UserRole } from '../usr/usr.type';
+import type { Person, PersonFormPayload } from './per.type';
 
 export type PersonFormValidationResult =
-  | { ok: true; payload: Partial<Person> }
-  | { ok: false; field: 'user_id' | 'first_name' | 'last_name' | 'phone'; errorKey: string };
+  | { ok: true; payload: PersonFormPayload }
+  | { ok: false; field: 'email' | 'password' | 'role' | 'first_name' | 'last_name' | 'phone'; errorKey: string };
 
 export function validatePersonFormPayload(
-  values: { user_id: string; first_name: string; last_name: string; phone: string },
+  values: { email: string; password: string; role: UserRole; first_name: string; last_name: string; phone: string },
   initial?: Person | null,
+  canEditUserFields = true,
 ): PersonFormValidationResult {
-  const trimmedUserId = values.user_id.trim();
-  if (!initial && trimmedUserId.length < 1) {
-    return { ok: false, field: 'user_id', errorKey: 'person.validation.userRequired' };
+  const trimmedEmail = values.email.trim().toLowerCase();
+  if (!initial || canEditUserFields) {
+    if (trimmedEmail.length < 3 || trimmedEmail.length > 150 || !trimmedEmail.includes('@')) {
+      return { ok: false, field: 'email', errorKey: 'user.validation.emailRequired' };
+    }
+    if (!initial && values.password.length < 6) {
+      return { ok: false, field: 'password', errorKey: 'user.validation.passwordMin' };
+    }
+    if (initial && values.password.length > 0 && values.password.length < 6) {
+      return { ok: false, field: 'password', errorKey: 'user.validation.passwordMin' };
+    }
   }
 
   const trimmedFirst = values.first_name.trim();
@@ -29,17 +39,24 @@ export function validatePersonFormPayload(
   }
 
   if (initial) {
-    const patch: Partial<Person> = {};
+    const patch: PersonFormPayload = {};
     if (trimmedFirst !== initial.first_name) patch.first_name = trimmedFirst;
     if (trimmedLast !== initial.last_name) patch.last_name = trimmedLast;
     if (normalizedPhone !== (initial.phone ?? null)) patch.phone = normalizedPhone;
+    if (canEditUserFields) {
+      if (trimmedEmail !== (initial.user_email ?? '')) patch.email = trimmedEmail;
+      if (values.password.length > 0) patch.password = values.password;
+      if (values.role !== (initial.user_role ?? USER_ROLE.MEMBER)) patch.role = values.role;
+    }
     return { ok: true, payload: patch };
   }
 
   return {
     ok: true,
     payload: {
-      user_id: trimmedUserId,
+      email: trimmedEmail,
+      password: values.password,
+      role: values.role,
       first_name: trimmedFirst,
       last_name: trimmedLast,
       ...(normalizedPhone !== null ? { phone: normalizedPhone } : {}),

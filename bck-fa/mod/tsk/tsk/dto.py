@@ -29,7 +29,9 @@ class TaskOut(BaseModel):
   user_id: uuid.UUID | None = None
   title: str
   description: str | None
+  price: float
   status: TaskStatus
+  due_date: datetime | None = None
   is_active: bool
   created_at: datetime
   updated_at: datetime
@@ -43,7 +45,9 @@ class TaskCreate(BaseModel):
   user_id: uuid.UUID | None = None
   title: NoNulStr = Field(min_length=1, max_length=150)
   description: NoNulStr | None = Field(default=None, max_length=2000)
+  price: float = Field(default=0, ge=0)
   status: TaskStatus = TaskStatus.YELLOW
+  due_date: datetime | None = None
 
 
 class TaskUpdate(BaseModel):
@@ -52,9 +56,11 @@ class TaskUpdate(BaseModel):
   user_id: uuid.UUID | None = None
   title: NoNulStr | None = Field(default=None, min_length=1, max_length=150)
   description: NoNulStr | None = Field(default=None, max_length=2000)
+  price: float | None = Field(default=None, ge=0)
   status: TaskStatus | None = None
+  due_date: datetime | None = None
 
-  @field_validator('title', 'status', mode='before')
+  @field_validator('title', 'price', 'status', mode='before')
   @classmethod
   def reject_explicit_null(cls, value):
     if value is None:

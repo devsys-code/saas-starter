@@ -46,26 +46,6 @@ const role = computed(() => authSession.value?.user.role);
           <span class="truncate">{{ t('nav.tenants') }}</span>
         </a>
       </RouterLink>
-      <RouterLink
-        v-if="role === 'tenant' || role === 'admin'"
-        v-slot="{ href, navigate, isActive }"
-        to="/user"
-        custom
-      >
-        <a
-          :href="href"
-          :class="[
-            'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors',
-            isActive
-              ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20'
-              : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground',
-          ]"
-          @click="navigate($event); emit('navigate')"
-        >
-          <UiIcon name="users" :size="14" />
-          <span class="truncate">{{ t('nav.users') }}</span>
-        </a>
-      </RouterLink>
       <RouterLink v-slot="{ href, navigate, isActive }" to="/person" custom>
         <a
           :href="href"
@@ -94,6 +74,30 @@ const role = computed(() => authSession.value?.user.role);
         >
           <UiIcon name="tasks" :size="14" />
           <span class="truncate">{{ t('nav.tasks') }}</span>
+        </a>
+      </RouterLink>
+      <RouterLink v-slot="{ href, navigate, isActive }" to="/currency" custom>
+        <a :href="href" :class="['flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors', isActive ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20' : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground']" @click="navigate($event); emit('navigate')">
+          <UiIcon name="layers" :size="14" />
+          <span class="truncate">Currencies</span>
+        </a>
+      </RouterLink>
+      <RouterLink v-slot="{ href, navigate, isActive }" to="/exchange-rate" custom>
+        <a :href="href" :class="['flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors', isActive ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20' : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground']" @click="navigate($event); emit('navigate')">
+          <UiIcon name="layers" :size="14" />
+          <span class="truncate">Exchange Rates</span>
+        </a>
+      </RouterLink>
+      <RouterLink v-slot="{ href, navigate, isActive }" to="/subscription" custom>
+        <a :href="href" :class="['flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors', isActive ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20' : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground']" @click="navigate($event); emit('navigate')">
+          <UiIcon name="layers" :size="14" />
+          <span class="truncate">Subscriptions</span>
+        </a>
+      </RouterLink>
+      <RouterLink v-slot="{ href, navigate, isActive }" to="/payment" custom>
+        <a :href="href" :class="['flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors', isActive ? 'bg-primary/10 font-semibold text-primary ring-1 ring-primary/20' : 'font-medium text-sidebar-foreground/75 hover:bg-accent hover:text-foreground']" @click="navigate($event); emit('navigate')">
+          <UiIcon name="layers" :size="14" />
+          <span class="truncate">Payments</span>
         </a>
       </RouterLink>
     </nav>

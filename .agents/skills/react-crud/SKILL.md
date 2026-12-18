@@ -5,7 +5,7 @@ description: Genera o amplía un CRUD completo (tipos, servicio TanStack Query, 
 
 # Skill `react-crud` (`frt-rx`)
 
-Genera un CRUD completo en `C:\PROYECTO\TEST002\frt-rx` replicando 1:1 el patrón real de `src/mod/tsk/tsk` (`Task`). `frt-rx` es además la referencia visual de diseño del monorepo.
+Genera un CRUD completo en `frt-rx/` replicando 1:1 el patrón real de `src/mod/tsk/tsk` (`Task`). `frt-rx` es además la referencia visual de diseño del monorepo.
 
 ## Flujo obligatorio de Sincronización Previa (Auto-actualización)
 

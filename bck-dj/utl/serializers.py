@@ -21,6 +21,30 @@ class BaseSerializer(serializers.ModelSerializer):
   def for_action(cls, action: str):
     return type(f'{cls.__name__}_{action}', (cls,), {'_bound_action': action})
 
+  @classmethod
+  def as_list(cls):
+    return cls.for_action('list')
+
+  @classmethod
+  def as_detail(cls):
+    return cls.for_action('detail')
+
+  @classmethod
+  def as_create(cls):
+    return cls.for_action('create')
+
+  @classmethod
+  def as_update(cls):
+    return cls.for_action('update')
+
+  @classmethod
+  def as_delete(cls):
+    return cls.for_action('delete')
+
+  @classmethod
+  def as_restore(cls):
+    return cls.for_action('restore')
+
   def get_fields(self):
     fields = super().get_fields()
     bound_action = getattr(self, '_bound_action', None)

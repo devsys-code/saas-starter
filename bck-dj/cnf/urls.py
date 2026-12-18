@@ -22,6 +22,10 @@ urlpatterns = [
   path('api/', include('mod.usr.usr.urls')),
   path('api/', include('mod.usr.per.urls')),
   path('api/', include('mod.tsk.tsk.urls')),
+  path('api/', include('mod.fin.cur.urls')),
+  path('api/', include('mod.fin.rat.urls')),
+  path('api/', include('mod.sub.sub.urls')),
+  path('api/', include('mod.sub.pay.urls')),
 ]
 
 handler404 = 'utl.exceptions.json_404_handler'

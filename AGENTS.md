@@ -1,4 +1,4 @@
-# AGENTS.md — TEST002
+# AGENTS.md — SaaS Starter
 
 Workspace multi-proyecto con 3 backends y 3 frontends. Las skills compartidas se encuentran en `.agents/skills/` (con enlaces en `.grok/skills/`).
 

@@ -64,6 +64,10 @@ INSTALLED_APPS = [
   'mod.usr.per',
   'mod.uth.uth',
   'mod.tsk.tsk',
+  'mod.fin.cur',
+  'mod.fin.rat',
+  'mod.sub.sub',
+  'mod.sub.pay',
 ]
 
 MIDDLEWARE = [
@@ -207,14 +211,13 @@ if not DEBUG:
   if _env_bool('SECURE_PROXY_SSL_HEADER', False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-CORS_ALLOWED_ORIGINS = [
+local_cors_origins = ['http://localhost:4200', 'http://127.0.0.1:4200']
+configured_cors_origins = [
   origin.strip()
-  for origin in os.getenv(
-    'CORS_ALLOWED_ORIGINS',
-    'http://localhost:4200,http://localhost:5173,http://127.0.0.1:4200,http://127.0.0.1:5173',
-  ).split(',')
+  for origin in os.getenv('CORS_ALLOWED_ORIGINS', '').split(',')
   if origin.strip()
 ]
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys([*local_cors_origins, *configured_cors_origins]))
 
 REST_FRAMEWORK = {
   'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',

@@ -29,6 +29,12 @@
     <app-detail-field [label]="i18n.t('person.field.lastName')">
       <span class="text-base font-semibold">{{ person().last_name }}</span>
     </app-detail-field>
+    <app-detail-field [label]="i18n.t('user.field.email')">
+      <span>{{ person().user_email ?? '—' }}</span>
+    </app-detail-field>
+    <app-detail-field [label]="i18n.t('user.field.role')">
+      <app-badge variant="neutral">{{ person().user_role ?? '—' }}</app-badge>
+    </app-detail-field>
     <app-detail-field [label]="i18n.t('person.field.phone')">
       @if (person().phone) {
         <span>{{ person().phone }}</span>

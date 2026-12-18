@@ -5,7 +5,7 @@ description: Genera o amplía un CRUD completo (tipos, servicio TanStack Query, 
 
 # Skill `vue-crud` (`frt-vu`)
 
-Genera un CRUD completo en `C:\PROYECTO\TEST002\frt-vu` replicando 1:1 el patrón real de `src/mod/tsk/tsk` (`Task`).
+Genera un CRUD completo en `frt-vu/` replicando 1:1 el patrón real de `src/mod/tsk/tsk` (`Task`).
 
 ## Flujo obligatorio de Sincronización Previa (Auto-actualización)
 

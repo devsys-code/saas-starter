@@ -51,6 +51,12 @@ const { t, formatDate } = useI18n();
       <UiDetailField :label="t('person.field.lastName')">
         <span class="text-base font-semibold">{{ person.last_name }}</span>
       </UiDetailField>
+      <UiDetailField :label="t('user.field.email')">
+        <span>{{ person.user_email ?? '—' }}</span>
+      </UiDetailField>
+      <UiDetailField :label="t('user.field.role')">
+        <UiBadge variant="neutral">{{ person.user_role ?? '—' }}</UiBadge>
+      </UiDetailField>
       <UiDetailField :label="t('person.field.phone')">
         <span v-if="person.phone">{{ person.phone }}</span>
         <span v-else class="text-muted">—</span>

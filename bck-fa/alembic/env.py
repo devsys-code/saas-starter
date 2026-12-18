@@ -7,6 +7,10 @@ import mod.tnt.tnt.models  # noqa: F401
 import mod.usr.usr.models  # noqa: F401
 import mod.usr.per.models  # noqa: F401
 import mod.tsk.tsk.models  # noqa: F401
+import mod.fin.cur.models  # noqa: F401
+import mod.fin.rat.models  # noqa: F401
+import mod.sub.sub.models  # noqa: F401
+import mod.sub.pay.models  # noqa: F401
 
 config = context.config
 

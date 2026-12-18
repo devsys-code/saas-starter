@@ -28,6 +28,9 @@ export type TenantMinAggregateOutputType = {
   id: string | null
   name: string | null
   slug: string | null
+  country_code: string | null
+  reference_currency_id: string | null
+  currency_id: string | null
   is_active: boolean | null
   created_at: Date | null
   updated_at: Date | null
@@ -38,6 +41,9 @@ export type TenantMaxAggregateOutputType = {
   id: string | null
   name: string | null
   slug: string | null
+  country_code: string | null
+  reference_currency_id: string | null
+  currency_id: string | null
   is_active: boolean | null
   created_at: Date | null
   updated_at: Date | null
@@ -48,6 +54,9 @@ export type TenantCountAggregateOutputType = {
   id: number
   name: number
   slug: number
+  country_code: number
+  reference_currency_id: number
+  currency_id: number
   is_active: number
   created_at: number
   updated_at: number
@@ -60,6 +69,9 @@ export type TenantMinAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  country_code?: true
+  reference_currency_id?: true
+  currency_id?: true
   is_active?: true
   created_at?: true
   updated_at?: true
@@ -70,6 +82,9 @@ export type TenantMaxAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  country_code?: true
+  reference_currency_id?: true
+  currency_id?: true
   is_active?: true
   created_at?: true
   updated_at?: true
@@ -80,6 +95,9 @@ export type TenantCountAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  country_code?: true
+  reference_currency_id?: true
+  currency_id?: true
   is_active?: true
   created_at?: true
   updated_at?: true
@@ -163,6 +181,9 @@ export type TenantGroupByOutputType = {
   id: string
   name: string
   slug: string
+  country_code: string
+  reference_currency_id: string
+  currency_id: string
   is_active: boolean
   created_at: Date
   updated_at: Date
@@ -194,10 +215,16 @@ export type TenantWhereInput = {
   id?: Prisma.UuidFilter<"Tenant"> | string
   name?: Prisma.StringFilter<"Tenant"> | string
   slug?: Prisma.StringFilter<"Tenant"> | string
+  country_code?: Prisma.StringFilter<"Tenant"> | string
+  reference_currency_id?: Prisma.UuidFilter<"Tenant"> | string
+  currency_id?: Prisma.UuidFilter<"Tenant"> | string
   is_active?: Prisma.BoolFilter<"Tenant"> | boolean
   created_at?: Prisma.DateTimeFilter<"Tenant"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Tenant"> | Date | string
   deleted_at?: Prisma.DateTimeNullableFilter<"Tenant"> | Date | string | null
+  reference_currency?: Prisma.XOR<Prisma.CurrencyScalarRelationFilter, Prisma.CurrencyWhereInput>
+  currency?: Prisma.XOR<Prisma.CurrencyScalarRelationFilter, Prisma.CurrencyWhereInput>
+  subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
   users?: Prisma.UserListRelationFilter
   tasks?: Prisma.TaskListRelationFilter
 }
@@ -206,10 +233,16 @@ export type TenantOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  country_code?: Prisma.SortOrder
+  reference_currency_id?: Prisma.SortOrder
+  currency_id?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   deleted_at?: Prisma.SortOrderInput | Prisma.SortOrder
+  reference_currency?: Prisma.CurrencyOrderByWithRelationInput
+  currency?: Prisma.CurrencyOrderByWithRelationInput
+  subscription?: Prisma.SubscriptionOrderByWithRelationInput
   users?: Prisma.UserOrderByRelationAggregateInput
   tasks?: Prisma.TaskOrderByRelationAggregateInput
 }
@@ -221,10 +254,16 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.TenantWhereInput[]
   NOT?: Prisma.TenantWhereInput | Prisma.TenantWhereInput[]
   name?: Prisma.StringFilter<"Tenant"> | string
+  country_code?: Prisma.StringFilter<"Tenant"> | string
+  reference_currency_id?: Prisma.UuidFilter<"Tenant"> | string
+  currency_id?: Prisma.UuidFilter<"Tenant"> | string
   is_active?: Prisma.BoolFilter<"Tenant"> | boolean
   created_at?: Prisma.DateTimeFilter<"Tenant"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Tenant"> | Date | string
   deleted_at?: Prisma.DateTimeNullableFilter<"Tenant"> | Date | string | null
+  reference_currency?: Prisma.XOR<Prisma.CurrencyScalarRelationFilter, Prisma.CurrencyWhereInput>
+  currency?: Prisma.XOR<Prisma.CurrencyScalarRelationFilter, Prisma.CurrencyWhereInput>
+  subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
   users?: Prisma.UserListRelationFilter
   tasks?: Prisma.TaskListRelationFilter
 }, "id" | "slug">
@@ -233,6 +272,9 @@ export type TenantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  country_code?: Prisma.SortOrder
+  reference_currency_id?: Prisma.SortOrder
+  currency_id?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -249,6 +291,9 @@ export type TenantScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Tenant"> | string
   name?: Prisma.StringWithAggregatesFilter<"Tenant"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Tenant"> | string
+  country_code?: Prisma.StringWithAggregatesFilter<"Tenant"> | string
+  reference_currency_id?: Prisma.UuidWithAggregatesFilter<"Tenant"> | string
+  currency_id?: Prisma.UuidWithAggregatesFilter<"Tenant"> | string
   is_active?: Prisma.BoolWithAggregatesFilter<"Tenant"> | boolean
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Tenant"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"Tenant"> | Date | string
@@ -259,10 +304,14 @@ export type TenantCreateInput = {
   id: string
   name: string
   slug: string
+  country_code?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  reference_currency: Prisma.CurrencyCreateNestedOneWithoutReference_tenantsInput
+  currency: Prisma.CurrencyCreateNestedOneWithoutLocal_tenantsInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
   tasks?: Prisma.TaskCreateNestedManyWithoutTenantInput
 }
@@ -271,10 +320,14 @@ export type TenantUncheckedCreateInput = {
   id: string
   name: string
   slug: string
+  country_code?: string
+  reference_currency_id: string
+  currency_id: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutTenantInput
 }
@@ -283,10 +336,14 @@ export type TenantUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reference_currency?: Prisma.CurrencyUpdateOneRequiredWithoutReference_tenantsNestedInput
+  currency?: Prisma.CurrencyUpdateOneRequiredWithoutLocal_tenantsNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutTenantNestedInput
 }
@@ -295,10 +352,14 @@ export type TenantUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  reference_currency_id?: Prisma.StringFieldUpdateOperationsInput | string
+  currency_id?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutTenantNestedInput
 }
@@ -307,6 +368,9 @@ export type TenantCreateManyInput = {
   id: string
   name: string
   slug: string
+  country_code?: string
+  reference_currency_id: string
+  currency_id: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -317,6 +381,7 @@ export type TenantUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -327,16 +392,37 @@ export type TenantUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  reference_currency_id?: Prisma.StringFieldUpdateOperationsInput | string
+  currency_id?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+export type TenantListRelationFilter = {
+  every?: Prisma.TenantWhereInput
+  some?: Prisma.TenantWhereInput
+  none?: Prisma.TenantWhereInput
+}
+
+export type TenantOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
+export type TenantScalarRelationFilter = {
+  is?: Prisma.TenantWhereInput
+  isNot?: Prisma.TenantWhereInput
+}
+
 export type TenantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  country_code?: Prisma.SortOrder
+  reference_currency_id?: Prisma.SortOrder
+  currency_id?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -347,6 +433,9 @@ export type TenantMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  country_code?: Prisma.SortOrder
+  reference_currency_id?: Prisma.SortOrder
+  currency_id?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -357,31 +446,111 @@ export type TenantMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  country_code?: Prisma.SortOrder
+  reference_currency_id?: Prisma.SortOrder
+  currency_id?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   deleted_at?: Prisma.SortOrder
 }
 
-export type TenantScalarRelationFilter = {
-  is?: Prisma.TenantWhereInput
-  isNot?: Prisma.TenantWhereInput
+export type TenantCreateNestedManyWithoutReference_currencyInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutReference_currencyInput, Prisma.TenantUncheckedCreateWithoutReference_currencyInput> | Prisma.TenantCreateWithoutReference_currencyInput[] | Prisma.TenantUncheckedCreateWithoutReference_currencyInput[]
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutReference_currencyInput | Prisma.TenantCreateOrConnectWithoutReference_currencyInput[]
+  createMany?: Prisma.TenantCreateManyReference_currencyInputEnvelope
+  connect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
+export type TenantCreateNestedManyWithoutCurrencyInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCurrencyInput, Prisma.TenantUncheckedCreateWithoutCurrencyInput> | Prisma.TenantCreateWithoutCurrencyInput[] | Prisma.TenantUncheckedCreateWithoutCurrencyInput[]
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCurrencyInput | Prisma.TenantCreateOrConnectWithoutCurrencyInput[]
+  createMany?: Prisma.TenantCreateManyCurrencyInputEnvelope
+  connect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
+export type TenantUncheckedCreateNestedManyWithoutReference_currencyInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutReference_currencyInput, Prisma.TenantUncheckedCreateWithoutReference_currencyInput> | Prisma.TenantCreateWithoutReference_currencyInput[] | Prisma.TenantUncheckedCreateWithoutReference_currencyInput[]
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutReference_currencyInput | Prisma.TenantCreateOrConnectWithoutReference_currencyInput[]
+  createMany?: Prisma.TenantCreateManyReference_currencyInputEnvelope
+  connect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
 }
 
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
+export type TenantUncheckedCreateNestedManyWithoutCurrencyInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCurrencyInput, Prisma.TenantUncheckedCreateWithoutCurrencyInput> | Prisma.TenantCreateWithoutCurrencyInput[] | Prisma.TenantUncheckedCreateWithoutCurrencyInput[]
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCurrencyInput | Prisma.TenantCreateOrConnectWithoutCurrencyInput[]
+  createMany?: Prisma.TenantCreateManyCurrencyInputEnvelope
+  connect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
+export type TenantUpdateManyWithoutReference_currencyNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutReference_currencyInput, Prisma.TenantUncheckedCreateWithoutReference_currencyInput> | Prisma.TenantCreateWithoutReference_currencyInput[] | Prisma.TenantUncheckedCreateWithoutReference_currencyInput[]
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutReference_currencyInput | Prisma.TenantCreateOrConnectWithoutReference_currencyInput[]
+  upsert?: Prisma.TenantUpsertWithWhereUniqueWithoutReference_currencyInput | Prisma.TenantUpsertWithWhereUniqueWithoutReference_currencyInput[]
+  createMany?: Prisma.TenantCreateManyReference_currencyInputEnvelope
+  set?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  disconnect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  delete?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  connect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  update?: Prisma.TenantUpdateWithWhereUniqueWithoutReference_currencyInput | Prisma.TenantUpdateWithWhereUniqueWithoutReference_currencyInput[]
+  updateMany?: Prisma.TenantUpdateManyWithWhereWithoutReference_currencyInput | Prisma.TenantUpdateManyWithWhereWithoutReference_currencyInput[]
+  deleteMany?: Prisma.TenantScalarWhereInput | Prisma.TenantScalarWhereInput[]
+}
+
+export type TenantUpdateManyWithoutCurrencyNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCurrencyInput, Prisma.TenantUncheckedCreateWithoutCurrencyInput> | Prisma.TenantCreateWithoutCurrencyInput[] | Prisma.TenantUncheckedCreateWithoutCurrencyInput[]
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCurrencyInput | Prisma.TenantCreateOrConnectWithoutCurrencyInput[]
+  upsert?: Prisma.TenantUpsertWithWhereUniqueWithoutCurrencyInput | Prisma.TenantUpsertWithWhereUniqueWithoutCurrencyInput[]
+  createMany?: Prisma.TenantCreateManyCurrencyInputEnvelope
+  set?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  disconnect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  delete?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  connect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  update?: Prisma.TenantUpdateWithWhereUniqueWithoutCurrencyInput | Prisma.TenantUpdateWithWhereUniqueWithoutCurrencyInput[]
+  updateMany?: Prisma.TenantUpdateManyWithWhereWithoutCurrencyInput | Prisma.TenantUpdateManyWithWhereWithoutCurrencyInput[]
+  deleteMany?: Prisma.TenantScalarWhereInput | Prisma.TenantScalarWhereInput[]
+}
+
+export type TenantUncheckedUpdateManyWithoutReference_currencyNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutReference_currencyInput, Prisma.TenantUncheckedCreateWithoutReference_currencyInput> | Prisma.TenantCreateWithoutReference_currencyInput[] | Prisma.TenantUncheckedCreateWithoutReference_currencyInput[]
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutReference_currencyInput | Prisma.TenantCreateOrConnectWithoutReference_currencyInput[]
+  upsert?: Prisma.TenantUpsertWithWhereUniqueWithoutReference_currencyInput | Prisma.TenantUpsertWithWhereUniqueWithoutReference_currencyInput[]
+  createMany?: Prisma.TenantCreateManyReference_currencyInputEnvelope
+  set?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  disconnect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  delete?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  connect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  update?: Prisma.TenantUpdateWithWhereUniqueWithoutReference_currencyInput | Prisma.TenantUpdateWithWhereUniqueWithoutReference_currencyInput[]
+  updateMany?: Prisma.TenantUpdateManyWithWhereWithoutReference_currencyInput | Prisma.TenantUpdateManyWithWhereWithoutReference_currencyInput[]
+  deleteMany?: Prisma.TenantScalarWhereInput | Prisma.TenantScalarWhereInput[]
+}
+
+export type TenantUncheckedUpdateManyWithoutCurrencyNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCurrencyInput, Prisma.TenantUncheckedCreateWithoutCurrencyInput> | Prisma.TenantCreateWithoutCurrencyInput[] | Prisma.TenantUncheckedCreateWithoutCurrencyInput[]
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCurrencyInput | Prisma.TenantCreateOrConnectWithoutCurrencyInput[]
+  upsert?: Prisma.TenantUpsertWithWhereUniqueWithoutCurrencyInput | Prisma.TenantUpsertWithWhereUniqueWithoutCurrencyInput[]
+  createMany?: Prisma.TenantCreateManyCurrencyInputEnvelope
+  set?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  disconnect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  delete?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  connect?: Prisma.TenantWhereUniqueInput | Prisma.TenantWhereUniqueInput[]
+  update?: Prisma.TenantUpdateWithWhereUniqueWithoutCurrencyInput | Prisma.TenantUpdateWithWhereUniqueWithoutCurrencyInput[]
+  updateMany?: Prisma.TenantUpdateManyWithWhereWithoutCurrencyInput | Prisma.TenantUpdateManyWithWhereWithoutCurrencyInput[]
+  deleteMany?: Prisma.TenantScalarWhereInput | Prisma.TenantScalarWhereInput[]
+}
+
+export type TenantCreateNestedOneWithoutSubscriptionInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutSubscriptionInput, Prisma.TenantUncheckedCreateWithoutSubscriptionInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutSubscriptionInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutSubscriptionNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutSubscriptionInput, Prisma.TenantUncheckedCreateWithoutSubscriptionInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutSubscriptionInput
+  upsert?: Prisma.TenantUpsertWithoutSubscriptionInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutSubscriptionInput, Prisma.TenantUpdateWithoutSubscriptionInput>, Prisma.TenantUncheckedUpdateWithoutSubscriptionInput>
 }
 
 export type TenantCreateNestedOneWithoutTasksInput = {
@@ -412,14 +581,222 @@ export type TenantUpdateOneRequiredWithoutUsersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutUsersInput, Prisma.TenantUpdateWithoutUsersInput>, Prisma.TenantUncheckedUpdateWithoutUsersInput>
 }
 
-export type TenantCreateWithoutTasksInput = {
+export type TenantCreateWithoutReference_currencyInput = {
   id: string
   name: string
   slug: string
+  country_code?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  currency: Prisma.CurrencyCreateNestedOneWithoutLocal_tenantsInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutReference_currencyInput = {
+  id: string
+  name: string
+  slug: string
+  country_code?: string
+  currency_id: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutReference_currencyInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutReference_currencyInput, Prisma.TenantUncheckedCreateWithoutReference_currencyInput>
+}
+
+export type TenantCreateManyReference_currencyInputEnvelope = {
+  data: Prisma.TenantCreateManyReference_currencyInput | Prisma.TenantCreateManyReference_currencyInput[]
+  skipDuplicates?: boolean
+}
+
+export type TenantCreateWithoutCurrencyInput = {
+  id: string
+  name: string
+  slug: string
+  country_code?: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  reference_currency: Prisma.CurrencyCreateNestedOneWithoutReference_tenantsInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutCurrencyInput = {
+  id: string
+  name: string
+  slug: string
+  country_code?: string
+  reference_currency_id: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutCurrencyInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCurrencyInput, Prisma.TenantUncheckedCreateWithoutCurrencyInput>
+}
+
+export type TenantCreateManyCurrencyInputEnvelope = {
+  data: Prisma.TenantCreateManyCurrencyInput | Prisma.TenantCreateManyCurrencyInput[]
+  skipDuplicates?: boolean
+}
+
+export type TenantUpsertWithWhereUniqueWithoutReference_currencyInput = {
+  where: Prisma.TenantWhereUniqueInput
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutReference_currencyInput, Prisma.TenantUncheckedUpdateWithoutReference_currencyInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutReference_currencyInput, Prisma.TenantUncheckedCreateWithoutReference_currencyInput>
+}
+
+export type TenantUpdateWithWhereUniqueWithoutReference_currencyInput = {
+  where: Prisma.TenantWhereUniqueInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutReference_currencyInput, Prisma.TenantUncheckedUpdateWithoutReference_currencyInput>
+}
+
+export type TenantUpdateManyWithWhereWithoutReference_currencyInput = {
+  where: Prisma.TenantScalarWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateManyMutationInput, Prisma.TenantUncheckedUpdateManyWithoutReference_currencyInput>
+}
+
+export type TenantScalarWhereInput = {
+  AND?: Prisma.TenantScalarWhereInput | Prisma.TenantScalarWhereInput[]
+  OR?: Prisma.TenantScalarWhereInput[]
+  NOT?: Prisma.TenantScalarWhereInput | Prisma.TenantScalarWhereInput[]
+  id?: Prisma.UuidFilter<"Tenant"> | string
+  name?: Prisma.StringFilter<"Tenant"> | string
+  slug?: Prisma.StringFilter<"Tenant"> | string
+  country_code?: Prisma.StringFilter<"Tenant"> | string
+  reference_currency_id?: Prisma.UuidFilter<"Tenant"> | string
+  currency_id?: Prisma.UuidFilter<"Tenant"> | string
+  is_active?: Prisma.BoolFilter<"Tenant"> | boolean
+  created_at?: Prisma.DateTimeFilter<"Tenant"> | Date | string
+  updated_at?: Prisma.DateTimeFilter<"Tenant"> | Date | string
+  deleted_at?: Prisma.DateTimeNullableFilter<"Tenant"> | Date | string | null
+}
+
+export type TenantUpsertWithWhereUniqueWithoutCurrencyInput = {
+  where: Prisma.TenantWhereUniqueInput
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutCurrencyInput, Prisma.TenantUncheckedUpdateWithoutCurrencyInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCurrencyInput, Prisma.TenantUncheckedCreateWithoutCurrencyInput>
+}
+
+export type TenantUpdateWithWhereUniqueWithoutCurrencyInput = {
+  where: Prisma.TenantWhereUniqueInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutCurrencyInput, Prisma.TenantUncheckedUpdateWithoutCurrencyInput>
+}
+
+export type TenantUpdateManyWithWhereWithoutCurrencyInput = {
+  where: Prisma.TenantScalarWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateManyMutationInput, Prisma.TenantUncheckedUpdateManyWithoutCurrencyInput>
+}
+
+export type TenantCreateWithoutSubscriptionInput = {
+  id: string
+  name: string
+  slug: string
+  country_code?: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  reference_currency: Prisma.CurrencyCreateNestedOneWithoutReference_tenantsInput
+  currency: Prisma.CurrencyCreateNestedOneWithoutLocal_tenantsInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutSubscriptionInput = {
+  id: string
+  name: string
+  slug: string
+  country_code?: string
+  reference_currency_id: string
+  currency_id: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutSubscriptionInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutSubscriptionInput, Prisma.TenantUncheckedCreateWithoutSubscriptionInput>
+}
+
+export type TenantUpsertWithoutSubscriptionInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutSubscriptionInput, Prisma.TenantUncheckedUpdateWithoutSubscriptionInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutSubscriptionInput, Prisma.TenantUncheckedCreateWithoutSubscriptionInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutSubscriptionInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutSubscriptionInput, Prisma.TenantUncheckedUpdateWithoutSubscriptionInput>
+}
+
+export type TenantUpdateWithoutSubscriptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reference_currency?: Prisma.CurrencyUpdateOneRequiredWithoutReference_tenantsNestedInput
+  currency?: Prisma.CurrencyUpdateOneRequiredWithoutLocal_tenantsNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutSubscriptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  reference_currency_id?: Prisma.StringFieldUpdateOperationsInput | string
+  currency_id?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutTasksInput = {
+  id: string
+  name: string
+  slug: string
+  country_code?: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  reference_currency: Prisma.CurrencyCreateNestedOneWithoutReference_tenantsInput
+  currency: Prisma.CurrencyCreateNestedOneWithoutLocal_tenantsInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
 }
 
@@ -427,10 +804,14 @@ export type TenantUncheckedCreateWithoutTasksInput = {
   id: string
   name: string
   slug: string
+  country_code?: string
+  reference_currency_id: string
+  currency_id: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
 }
 
@@ -454,10 +835,14 @@ export type TenantUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reference_currency?: Prisma.CurrencyUpdateOneRequiredWithoutReference_tenantsNestedInput
+  currency?: Prisma.CurrencyUpdateOneRequiredWithoutLocal_tenantsNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
 }
 
@@ -465,10 +850,14 @@ export type TenantUncheckedUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  reference_currency_id?: Prisma.StringFieldUpdateOperationsInput | string
+  currency_id?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
 }
 
@@ -476,10 +865,14 @@ export type TenantCreateWithoutUsersInput = {
   id: string
   name: string
   slug: string
+  country_code?: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  reference_currency: Prisma.CurrencyCreateNestedOneWithoutReference_tenantsInput
+  currency: Prisma.CurrencyCreateNestedOneWithoutLocal_tenantsInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   tasks?: Prisma.TaskCreateNestedManyWithoutTenantInput
 }
 
@@ -487,10 +880,14 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   id: string
   name: string
   slug: string
+  country_code?: string
+  reference_currency_id: string
+  currency_id: string
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutTenantInput
 }
 
@@ -514,10 +911,14 @@ export type TenantUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reference_currency?: Prisma.CurrencyUpdateOneRequiredWithoutReference_tenantsNestedInput
+  currency?: Prisma.CurrencyUpdateOneRequiredWithoutLocal_tenantsNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutTenantNestedInput
 }
 
@@ -525,11 +926,123 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  reference_currency_id?: Prisma.StringFieldUpdateOperationsInput | string
+  currency_id?: Prisma.StringFieldUpdateOperationsInput | string
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateManyReference_currencyInput = {
+  id: string
+  name: string
+  slug: string
+  country_code?: string
+  currency_id: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+}
+
+export type TenantCreateManyCurrencyInput = {
+  id: string
+  name: string
+  slug: string
+  country_code?: string
+  reference_currency_id: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+}
+
+export type TenantUpdateWithoutReference_currencyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currency?: Prisma.CurrencyUpdateOneRequiredWithoutLocal_tenantsNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutReference_currencyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  currency_id?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateManyWithoutReference_currencyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  currency_id?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type TenantUpdateWithoutCurrencyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reference_currency?: Prisma.CurrencyUpdateOneRequiredWithoutReference_tenantsNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutCurrencyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  reference_currency_id?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateManyWithoutCurrencyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  country_code?: Prisma.StringFieldUpdateOperationsInput | string
+  reference_currency_id?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -576,10 +1089,16 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   id?: boolean
   name?: boolean
   slug?: boolean
+  country_code?: boolean
+  reference_currency_id?: boolean
+  currency_id?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
   deleted_at?: boolean
+  reference_currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
+  currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
+  subscription?: boolean | Prisma.Tenant$subscriptionArgs<ExtArgs>
   users?: boolean | Prisma.Tenant$usersArgs<ExtArgs>
   tasks?: boolean | Prisma.Tenant$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
@@ -589,44 +1108,69 @@ export type TenantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   name?: boolean
   slug?: boolean
+  country_code?: boolean
+  reference_currency_id?: boolean
+  currency_id?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
   deleted_at?: boolean
+  reference_currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
+  currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tenant"]>
 
 export type TenantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   slug?: boolean
+  country_code?: boolean
+  reference_currency_id?: boolean
+  currency_id?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
   deleted_at?: boolean
+  reference_currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
+  currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tenant"]>
 
 export type TenantSelectScalar = {
   id?: boolean
   name?: boolean
   slug?: boolean
+  country_code?: boolean
+  reference_currency_id?: boolean
+  currency_id?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
   deleted_at?: boolean
 }
 
-export type TenantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "is_active" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["tenant"]>
+export type TenantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "country_code" | "reference_currency_id" | "currency_id" | "is_active" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["tenant"]>
 export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  reference_currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
+  currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
+  subscription?: boolean | Prisma.Tenant$subscriptionArgs<ExtArgs>
   users?: boolean | Prisma.Tenant$usersArgs<ExtArgs>
   tasks?: boolean | Prisma.Tenant$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type TenantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type TenantIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type TenantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  reference_currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
+  currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
+}
+export type TenantIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  reference_currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
+  currency?: boolean | Prisma.CurrencyDefaultArgs<ExtArgs>
+}
 
 export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Tenant"
   objects: {
+    reference_currency: Prisma.$CurrencyPayload<ExtArgs>
+    currency: Prisma.$CurrencyPayload<ExtArgs>
+    subscription: Prisma.$SubscriptionPayload<ExtArgs> | null
     users: Prisma.$UserPayload<ExtArgs>[]
     tasks: Prisma.$TaskPayload<ExtArgs>[]
   }
@@ -634,6 +1178,9 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     id: string
     name: string
     slug: string
+    country_code: string
+    reference_currency_id: string
+    currency_id: string
     is_active: boolean
     created_at: Date
     updated_at: Date
@@ -1032,6 +1579,9 @@ readonly fields: TenantFieldRefs;
  */
 export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  reference_currency<T extends Prisma.CurrencyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CurrencyDefaultArgs<ExtArgs>>): Prisma.Prisma__CurrencyClient<runtime.Types.Result.GetResult<Prisma.$CurrencyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  currency<T extends Prisma.CurrencyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CurrencyDefaultArgs<ExtArgs>>): Prisma.Prisma__CurrencyClient<runtime.Types.Result.GetResult<Prisma.$CurrencyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  subscription<T extends Prisma.Tenant$subscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$subscriptionArgs<ExtArgs>>): Prisma.Prisma__SubscriptionClient<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   users<T extends Prisma.Tenant$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tasks<T extends Prisma.Tenant$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1066,6 +1616,9 @@ export interface TenantFieldRefs {
   readonly id: Prisma.FieldRef<"Tenant", 'String'>
   readonly name: Prisma.FieldRef<"Tenant", 'String'>
   readonly slug: Prisma.FieldRef<"Tenant", 'String'>
+  readonly country_code: Prisma.FieldRef<"Tenant", 'String'>
+  readonly reference_currency_id: Prisma.FieldRef<"Tenant", 'String'>
+  readonly currency_id: Prisma.FieldRef<"Tenant", 'String'>
   readonly is_active: Prisma.FieldRef<"Tenant", 'Boolean'>
   readonly created_at: Prisma.FieldRef<"Tenant", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"Tenant", 'DateTime'>
@@ -1324,6 +1877,10 @@ export type TenantCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    */
   data: Prisma.TenantCreateManyInput | Prisma.TenantCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TenantIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1394,6 +1951,10 @@ export type TenantUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many Tenants to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TenantIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1460,6 +2021,25 @@ export type TenantDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Tenants to delete.
    */
   limit?: number
+}
+
+/**
+ * Tenant.subscription
+ */
+export type Tenant$subscriptionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Subscription
+   */
+  select?: Prisma.SubscriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Subscription
+   */
+  omit?: Prisma.SubscriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubscriptionInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionWhereInput
 }
 
 /**

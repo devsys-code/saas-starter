@@ -35,12 +35,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <span className="truncate">{t('nav.tenants')}</span>
           </NavLink>
         )}
-        {(role === 'tenant' || role === 'admin') && (
-          <NavLink to="/user" onClick={onNavigate} className={linkClass}>
-            <Icon name="users" size={14} />
-            <span className="truncate">{t('nav.users')}</span>
-          </NavLink>
-        )}
         <NavLink to="/person" onClick={onNavigate} className={linkClass}>
           <Icon name="user" size={14} />
           <span className="truncate">{t('nav.persons')}</span>
@@ -48,6 +42,22 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <NavLink to="/task" onClick={onNavigate} className={linkClass}>
           <Icon name="tasks" size={14} />
           <span className="truncate">{t('nav.tasks')}</span>
+        </NavLink>
+        <NavLink to="/currency" onClick={onNavigate} className={linkClass}>
+          <Icon name="layers" size={14} />
+          <span className="truncate">Currencies</span>
+        </NavLink>
+        <NavLink to="/exchange-rate" onClick={onNavigate} className={linkClass}>
+          <Icon name="layers" size={14} />
+          <span className="truncate">Exchange Rates</span>
+        </NavLink>
+        <NavLink to="/subscription" onClick={onNavigate} className={linkClass}>
+          <Icon name="layers" size={14} />
+          <span className="truncate">Subscriptions</span>
+        </NavLink>
+        <NavLink to="/payment" onClick={onNavigate} className={linkClass}>
+          <Icon name="layers" size={14} />
+          <span className="truncate">Payments</span>
         </NavLink>
       </nav>
 

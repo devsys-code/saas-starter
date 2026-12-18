@@ -1,5 +1,5 @@
 import { type FormEvent, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ApiRequestError } from '../../cor/http.ts';
 import { useI18n } from '../../cor/i18n-context.ts';
 import { Button } from '../../utl/frm/button.tsx';
@@ -42,7 +42,7 @@ export default function RegisterPage() {
         email,
         password,
       });
-      void navigate('/task', { replace: true });
+      void navigate('/login', { replace: true });
     } catch (err) {
       setError(err instanceof ApiRequestError || err instanceof Error ? err.message : t('error.generic'));
     } finally {
@@ -63,10 +63,7 @@ export default function RegisterPage() {
       </div>
 
       <Card className="p-5">
-        <div className="mb-4 space-y-1">
-          <h1 className="text-sm font-semibold text-foreground">{t('auth.registerTitle')}</h1>
-          <p className="text-xs text-muted-foreground">{t('auth.registerSubtitle')}</p>
-        </div>
+        <h1 className="mb-4 text-center text-sm font-semibold text-foreground">{t('auth.registerTitle')}</h1>
 
         <form onSubmit={handleSubmit} className="space-y-2.5" noValidate>
           {error ? <Alert variant="danger">{error}</Alert> : null}
@@ -135,13 +132,6 @@ export default function RegisterPage() {
             </Button>
           </div>
         </form>
-
-        <p className="mt-4 text-center text-xs text-muted-foreground">
-          {t('auth.hasAccount')}{' '}
-          <Link to="/login" className="font-medium text-primary hover:underline">
-            {t('auth.goLogin')}
-          </Link>
-        </p>
       </Card>
     </div>
   );

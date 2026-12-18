@@ -10,11 +10,16 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from cnf.config import settings
 from cnf.db import engine
 from mod.uth.uth.router import router as auth_router
+from mod.fin.cur.router import router as currency_router
+from mod.fin.rat.router import router as exchange_rate_router
+from mod.sub.pay.router import router as payment_router
+from mod.sub.sub.router import router as subscription_router
 from mod.tnt.tnt.router import router as tenant_router
 from mod.tsk.tsk.router import router as task_router
 from mod.usr.per.router import router as person_router
 from mod.usr.usr.router import router as user_router
 from utl.rate_limit import RateLimitMiddleware, SlidingWindowRateLimiter
+from utl.security import _get_jwt_secret
 
 
 class _BodyTooLarge(Exception):
@@ -84,6 +89,7 @@ class BodySizeLimitMiddleware:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+  _get_jwt_secret()
   yield
   engine.dispose()
 
@@ -98,7 +104,9 @@ app.add_middleware(
 )
 app.add_middleware(BodySizeLimitMiddleware, max_body_bytes=settings.max_body_bytes)
 
-allowed_origins = [origin.strip() for origin in settings.cors_allowed_origins.split(',') if origin.strip()]
+local_origins = ['http://localhost:5174', 'http://127.0.0.1:5174']
+configured_origins = [origin.strip() for origin in settings.cors_allowed_origins.split(',') if origin.strip()]
+allowed_origins = list(dict.fromkeys([*local_origins, *configured_origins]))
 app.add_middleware(
   CORSMiddleware,
   allow_origins=allowed_origins,
@@ -137,3 +145,7 @@ app.include_router(tenant_router)
 app.include_router(user_router)
 app.include_router(person_router)
 app.include_router(task_router)
+app.include_router(currency_router)
+app.include_router(exchange_rate_router)
+app.include_router(subscription_router)
+app.include_router(payment_router)

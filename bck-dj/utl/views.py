@@ -5,7 +5,7 @@ import uuid
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.fields import empty
 from rest_framework.generics import CreateAPIView, ListAPIView, RetrieveAPIView, UpdateAPIView
@@ -244,6 +244,8 @@ class BaseUpdate(TenantScopeMixin, UpdateAPIView):
           self.validate_related_tenant_fields,
           instance=instance,
         )
+    if type(serializer).update is not serializers.ModelSerializer.update:
+      return serializer.update(instance, serializer.validated_data)
     update_fields = list(serializer.validated_data.keys())
     for attr, value in serializer.validated_data.items():
       setattr(instance, attr, value)
@@ -296,6 +298,10 @@ class BaseDelete(TenantScopeMixin, UpdateAPIView):
     return self.scope_queryset(super().get_queryset().filter(is_active=True))
 
   def perform_delete(self, instance):
+    serializer_cls = self.get_serializer_class()
+    hook = getattr(serializer_cls, 'delete_instance', None)
+    if callable(hook):
+      return hook(instance, request=self.request)
     instance.soft_delete()
     return instance
 
@@ -320,6 +326,14 @@ class BaseRestore(TenantScopeMixin, UpdateAPIView):
   def get_queryset(self):
     return self.scope_queryset(super().get_queryset().filter(is_active=False))
 
+  def perform_restore(self, instance):
+    serializer_cls = self.get_serializer_class()
+    hook = getattr(serializer_cls, 'restore_instance', None)
+    if callable(hook):
+      return hook(instance, request=self.request)
+    instance.restore()
+    return instance
+
   def update(self, request: Request, *args, **kwargs) -> Response:
     lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
     lookup_id = _parse_lookup_uuid(self.kwargs[lookup_url_kwarg])
@@ -328,6 +342,6 @@ class BaseRestore(TenantScopeMixin, UpdateAPIView):
         self.get_queryset().select_for_update(),
         **{self.lookup_field: lookup_id},
       )
-      instance.restore()
+      self.perform_restore(instance)
     out_cls = self.response_serializer_class or self.get_serializer_class()
     return Response(out_cls(instance).data, status=status.HTTP_200_OK)

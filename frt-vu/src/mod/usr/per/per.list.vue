@@ -72,6 +72,14 @@ const columns = computed<TableColumn[]>(() => {
   }
   cols.push(
     {
+      key: 'email',
+      label: t('user.field.email'),
+    },
+    {
+      key: 'role',
+      label: t('user.field.role'),
+    },
+    {
       key: 'first_name',
       label: t('person.field.firstName'),
       sortable: true,
@@ -229,6 +237,12 @@ function handleToggleIdFilter() {
           <span class="whitespace-nowrap" :title="formatDate(row.deleted_at)">
             {{ formatDate(row.deleted_at) }}
           </span>
+        </td>
+        <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+          <span class="whitespace-nowrap text-foreground">{{ row.user_email ?? '—' }}</span>
+        </td>
+        <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
+          <span class="whitespace-nowrap text-foreground">{{ row.user_role ?? '—' }}</span>
         </td>
         <td class="h-6.5 border-r border-border px-2 py-0 align-middle">
           <span

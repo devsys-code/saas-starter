@@ -3,28 +3,49 @@
     <app-alert variant="danger">{{ serverError() }}</app-alert>
   }
 
-  @if (!initial()) {
+  @if (canEditUserFields()) {
     <app-field
-      [label]="i18n.t('person.field.userId')"
-      htmlFor="person-user-id"
-      [required]="true"
-      [error]="userError()"
+      [label]="i18n.t('user.field.email')"
+      htmlFor="person-email"
+      [required]="!initial()"
+      [error]="emailError()"
     >
-      @if (canListUsers() && (usersQuery.data()?.results?.length ?? 0) > 0) {
-        <app-select
-          inputId="person-user-id"
-          [options]="userOptions()"
-          [value]="userId()"
-          (valueChange)="onUserChange($event)"
-        />
-      } @else {
-        <app-input
-          inputId="person-user-id"
-          [(value)]="userId"
-          [required]="true"
-          [hasError]="!!userError()"
-        />
-      }
+      <app-input
+        inputId="person-email"
+        type="email"
+        [(value)]="email"
+        [required]="!initial()"
+        [hasError]="!!emailError()"
+      />
+    </app-field>
+
+    <app-field
+      [label]="i18n.t('user.field.role')"
+      htmlFor="person-role"
+      [required]="!initial()"
+    >
+      <app-select
+        inputId="person-role"
+        [options]="roleOptions()"
+        [value]="role()"
+        (valueChange)="onRoleChange($event)"
+      />
+    </app-field>
+
+    <app-field
+      [label]="i18n.t('user.field.password')"
+      htmlFor="person-password"
+      [required]="!initial()"
+      [error]="passwordError()"
+    >
+      <app-input
+        inputId="person-password"
+        type="password"
+        [(value)]="password"
+        [placeholder]="initial() ? '••••••••' : ''"
+        [required]="!initial()"
+        [hasError]="!!passwordError()"
+      />
     </app-field>
   }
 

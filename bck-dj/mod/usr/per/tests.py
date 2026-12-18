@@ -2,6 +2,7 @@ from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from mod.tnt.tnt.models import Tenant
+from mod.tnt.tnt.util import get_or_create_default_currency
 from mod.usr.per.models import Person
 from mod.usr.usr.models import User
 from utl.security import hash_password, sign_jwt
@@ -10,8 +11,9 @@ from utl.security import hash_password, sign_jwt
 @override_settings(SECURE_SSL_REDIRECT=False)
 class PersonApiTests(APITestCase):
   def setUp(self):
-    self.t1 = Tenant.objects.create(name='Org One', slug='org-one')
-    self.t2 = Tenant.objects.create(name='Org Two', slug='org-two')
+    usd = get_or_create_default_currency('USD')
+    self.t1 = Tenant.objects.create(name='Org One', slug='org-one', reference_currency=usd, currency=usd)
+    self.t2 = Tenant.objects.create(name='Org Two', slug='org-two', reference_currency=usd, currency=usd)
     self.admin1 = User.objects.create(
       tenant=self.t1,
       email='admin@one.com',

@@ -51,6 +51,24 @@ class UserCreate(BaseModel):
     return v.lower()
 
 
+class UserSelfUpdate(BaseModel):
+  model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+
+  password: str | None = Field(default=None, min_length=6, max_length=255)
+
+  @field_validator('password', mode='before')
+  @classmethod
+  def reject_explicit_null(cls, v: object) -> object:
+    if v is None:
+      raise ValueError('Field cannot be null')
+    return v
+
+  @field_validator('password')
+  @classmethod
+  def validate_text(cls, v: str | None) -> str | None:
+    return _reject_nul(v)
+
+
 class UserUpdate(BaseModel):
   model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
 

@@ -2,7 +2,7 @@ import uuid
 
 from sqlalchemy import ForeignKey, Index, String, text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from cnf.db import Base, BaseMixin
 
@@ -21,3 +21,21 @@ class Person(BaseMixin, Base):
   first_name: Mapped[str] = mapped_column(String(80), nullable=False)
   last_name: Mapped[str] = mapped_column(String(80), nullable=False)
   phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
+
+  user = relationship('User', lazy='joined')
+
+  @property
+  def user_tenant_id(self) -> uuid.UUID | None:
+    return self.user.tenant_id if self.user is not None else None
+
+  @property
+  def user_email(self) -> str | None:
+    return self.user.email if self.user is not None else None
+
+  @property
+  def user_role(self) -> str | None:
+    return self.user.role if self.user is not None else None
+
+  @property
+  def user_is_active(self) -> bool | None:
+    return self.user.is_active if self.user is not None else None

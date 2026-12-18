@@ -7,9 +7,9 @@ import FrmFormActions from '../../../utl/frm/FrmFormActions.vue';
 import FrmInput from '../../../utl/frm/FrmInput.vue';
 import FrmSelect from '../../../utl/frm/FrmSelect.vue';
 import UiAlert from '../../../utl/uix/UiAlert.vue';
-import { userQueries } from '../usr/usr.service';
+import { USER_ROLE, type UserRole } from '../usr/usr.type';
 import { validatePersonFormPayload } from './per.form.util';
-import type { Person } from './per.type';
+import type { Person, PersonFormPayload } from './per.type';
 
 const props = defineProps<{
   initial?: Person | null;
@@ -18,23 +18,26 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  submit: [payload: Partial<Person>];
+  submit: [payload: PersonFormPayload];
   cancel: [];
 }>();
 
 const { t } = useI18n();
-const canListUsers = computed(
+const canEditUserFields = computed(
   () =>
-    !props.initial &&
-    (authSession.value?.user.role === 'tenant' || authSession.value?.user.role === 'admin'),
+    !props.initial ||
+    authSession.value?.user.role === 'tenant' ||
+    authSession.value?.user.role === 'admin',
 );
-const usersQuery = userQueries.useList({ page: 1, size: 0, is_active: true }, canListUsers);
 
-const userId = ref(props.initial?.user_id ?? '');
+const email = ref(props.initial?.user_email ?? '');
+const password = ref('');
+const role = ref<UserRole>(props.initial?.user_role ?? USER_ROLE.MEMBER);
 const firstName = ref(props.initial?.first_name ?? '');
 const lastName = ref(props.initial?.last_name ?? '');
 const phone = ref(props.initial?.phone ?? '');
-const userError = ref<string | undefined>(undefined);
+const emailError = ref<string | undefined>(undefined);
+const passwordError = ref<string | undefined>(undefined);
 const firstError = ref<string | undefined>(undefined);
 const lastError = ref<string | undefined>(undefined);
 const phoneError = ref<string | undefined>(undefined);
@@ -42,43 +45,50 @@ const phoneError = ref<string | undefined>(undefined);
 watch(
   () => props.initial,
   (next) => {
-    userId.value = next?.user_id ?? '';
+    email.value = next?.user_email ?? '';
+    password.value = '';
+    role.value = next?.user_role ?? USER_ROLE.MEMBER;
     firstName.value = next?.first_name ?? '';
     lastName.value = next?.last_name ?? '';
     phone.value = next?.phone ?? '';
-    userError.value = undefined;
+    emailError.value = undefined;
+    passwordError.value = undefined;
     firstError.value = undefined;
     lastError.value = undefined;
     phoneError.value = undefined;
   },
 );
 
-const userOptions = computed(() => [
-  { value: '', label: t('person.selectUserPlaceholder') },
-  ...(usersQuery.data.value?.results ?? []).map((u) => ({
-    value: u.id ?? '',
-    label: u.email ?? u.id ?? '',
-  })),
+const roleOptions = computed(() => [
+  { value: USER_ROLE.ADMIN, label: 'admin' },
+  { value: USER_ROLE.MEMBER, label: 'member' },
+  { value: USER_ROLE.VIEWER, label: 'viewer' },
+  ...(authSession.value?.user.role === 'tenant' ? [{ value: USER_ROLE.TENANT, label: 'tenant' }] : []),
 ]);
 
 function handleSubmit() {
   if (props.submitting) return;
-  userError.value = undefined;
+  emailError.value = undefined;
+  passwordError.value = undefined;
   firstError.value = undefined;
   lastError.value = undefined;
   phoneError.value = undefined;
 
   const result = validatePersonFormPayload(
     {
-      user_id: userId.value,
+      email: email.value,
+      password: password.value,
+      role: role.value,
       first_name: firstName.value,
       last_name: lastName.value,
       phone: phone.value,
     },
     props.initial,
+    canEditUserFields.value,
   );
   if (!result.ok) {
-    if (result.field === 'user_id') userError.value = t(result.errorKey);
+    if (result.field === 'email') emailError.value = t(result.errorKey);
+    else if (result.field === 'password') passwordError.value = t(result.errorKey);
     else if (result.field === 'first_name') firstError.value = t(result.errorKey);
     else if (result.field === 'last_name') lastError.value = t(result.errorKey);
     else phoneError.value = t(result.errorKey);
@@ -93,21 +103,32 @@ function handleSubmit() {
   <form class="space-y-2.5" novalidate @submit.prevent="handleSubmit">
     <UiAlert v-if="serverError" variant="danger">{{ serverError }}</UiAlert>
 
-    <FrmField v-if="!initial" :label="t('person.field.userId')" html-for="person-user-id" required :error="userError">
-      <FrmSelect
-        v-if="canListUsers && (usersQuery.data.value?.results?.length ?? 0) > 0"
-        id="person-user-id"
-        v-model="userId"
-        :options="userOptions"
-      />
-      <FrmInput
-        v-else
-        id="person-user-id"
-        v-model="userId"
-        required
-        :has-error="Boolean(userError)"
-      />
-    </FrmField>
+    <template v-if="canEditUserFields">
+      <FrmField :label="t('user.field.email')" html-for="person-email" :required="!initial" :error="emailError">
+        <FrmInput
+          id="person-email"
+          v-model="email"
+          type="email"
+          :required="!initial"
+          :has-error="Boolean(emailError)"
+        />
+      </FrmField>
+
+      <FrmField :label="t('user.field.role')" html-for="person-role" :required="!initial">
+        <FrmSelect id="person-role" v-model="role" :options="roleOptions" />
+      </FrmField>
+
+      <FrmField :label="t('user.field.password')" html-for="person-password" :required="!initial" :error="passwordError">
+        <FrmInput
+          id="person-password"
+          v-model="password"
+          type="password"
+          :placeholder="initial ? '••••••••' : ''"
+          :required="!initial"
+          :has-error="Boolean(passwordError)"
+        />
+      </FrmField>
+    </template>
 
     <FrmField :label="t('person.field.firstName')" html-for="person-first-name" required :error="firstError">
       <FrmInput

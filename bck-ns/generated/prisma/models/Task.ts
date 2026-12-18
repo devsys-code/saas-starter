@@ -20,8 +20,18 @@ export type TaskModel = runtime.Types.Result.DefaultSelection<Prisma.$TaskPayloa
 
 export type AggregateTask = {
   _count: TaskCountAggregateOutputType | null
+  _avg: TaskAvgAggregateOutputType | null
+  _sum: TaskSumAggregateOutputType | null
   _min: TaskMinAggregateOutputType | null
   _max: TaskMaxAggregateOutputType | null
+}
+
+export type TaskAvgAggregateOutputType = {
+  price: runtime.Decimal | null
+}
+
+export type TaskSumAggregateOutputType = {
+  price: runtime.Decimal | null
 }
 
 export type TaskMinAggregateOutputType = {
@@ -30,7 +40,9 @@ export type TaskMinAggregateOutputType = {
   user_id: string | null
   title: string | null
   description: string | null
+  price: runtime.Decimal | null
   status: $Enums.TaskStatus | null
+  due_date: Date | null
   is_active: boolean | null
   created_at: Date | null
   updated_at: Date | null
@@ -43,7 +55,9 @@ export type TaskMaxAggregateOutputType = {
   user_id: string | null
   title: string | null
   description: string | null
+  price: runtime.Decimal | null
   status: $Enums.TaskStatus | null
+  due_date: Date | null
   is_active: boolean | null
   created_at: Date | null
   updated_at: Date | null
@@ -56,7 +70,9 @@ export type TaskCountAggregateOutputType = {
   user_id: number
   title: number
   description: number
+  price: number
   status: number
+  due_date: number
   is_active: number
   created_at: number
   updated_at: number
@@ -65,13 +81,23 @@ export type TaskCountAggregateOutputType = {
 }
 
 
+export type TaskAvgAggregateInputType = {
+  price?: true
+}
+
+export type TaskSumAggregateInputType = {
+  price?: true
+}
+
 export type TaskMinAggregateInputType = {
   id?: true
   tenant_id?: true
   user_id?: true
   title?: true
   description?: true
+  price?: true
   status?: true
+  due_date?: true
   is_active?: true
   created_at?: true
   updated_at?: true
@@ -84,7 +110,9 @@ export type TaskMaxAggregateInputType = {
   user_id?: true
   title?: true
   description?: true
+  price?: true
   status?: true
+  due_date?: true
   is_active?: true
   created_at?: true
   updated_at?: true
@@ -97,7 +125,9 @@ export type TaskCountAggregateInputType = {
   user_id?: true
   title?: true
   description?: true
+  price?: true
   status?: true
+  due_date?: true
   is_active?: true
   created_at?: true
   updated_at?: true
@@ -143,6 +173,18 @@ export type TaskAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: TaskAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: TaskSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: TaskMinAggregateInputType
@@ -173,6 +215,8 @@ export type TaskGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: TaskCountAggregateInputType | true
+  _avg?: TaskAvgAggregateInputType
+  _sum?: TaskSumAggregateInputType
   _min?: TaskMinAggregateInputType
   _max?: TaskMaxAggregateInputType
 }
@@ -183,12 +227,16 @@ export type TaskGroupByOutputType = {
   user_id: string | null
   title: string
   description: string | null
+  price: runtime.Decimal
   status: $Enums.TaskStatus
+  due_date: Date | null
   is_active: boolean
   created_at: Date
   updated_at: Date
   deleted_at: Date | null
   _count: TaskCountAggregateOutputType | null
+  _avg: TaskAvgAggregateOutputType | null
+  _sum: TaskSumAggregateOutputType | null
   _min: TaskMinAggregateOutputType | null
   _max: TaskMaxAggregateOutputType | null
 }
@@ -217,7 +265,9 @@ export type TaskWhereInput = {
   user_id?: Prisma.UuidNullableFilter<"Task"> | string | null
   title?: Prisma.StringFilter<"Task"> | string
   description?: Prisma.StringNullableFilter<"Task"> | string | null
+  price?: Prisma.DecimalFilter<"Task"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
+  due_date?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   is_active?: Prisma.BoolFilter<"Task"> | boolean
   created_at?: Prisma.DateTimeFilter<"Task"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Task"> | Date | string
@@ -232,7 +282,9 @@ export type TaskOrderByWithRelationInput = {
   user_id?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  price?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  due_date?: Prisma.SortOrderInput | Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -250,7 +302,9 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   user_id?: Prisma.UuidNullableFilter<"Task"> | string | null
   title?: Prisma.StringFilter<"Task"> | string
   description?: Prisma.StringNullableFilter<"Task"> | string | null
+  price?: Prisma.DecimalFilter<"Task"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
+  due_date?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   is_active?: Prisma.BoolFilter<"Task"> | boolean
   created_at?: Prisma.DateTimeFilter<"Task"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Task"> | Date | string
@@ -265,14 +319,18 @@ export type TaskOrderByWithAggregationInput = {
   user_id?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  price?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  due_date?: Prisma.SortOrderInput | Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   deleted_at?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TaskCountOrderByAggregateInput
+  _avg?: Prisma.TaskAvgOrderByAggregateInput
   _max?: Prisma.TaskMaxOrderByAggregateInput
   _min?: Prisma.TaskMinOrderByAggregateInput
+  _sum?: Prisma.TaskSumOrderByAggregateInput
 }
 
 export type TaskScalarWhereWithAggregatesInput = {
@@ -284,7 +342,9 @@ export type TaskScalarWhereWithAggregatesInput = {
   user_id?: Prisma.UuidNullableWithAggregatesFilter<"Task"> | string | null
   title?: Prisma.StringWithAggregatesFilter<"Task"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  price?: Prisma.DecimalWithAggregatesFilter<"Task"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusWithAggregatesFilter<"Task"> | $Enums.TaskStatus
+  due_date?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
   is_active?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Task"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"Task"> | Date | string
@@ -295,7 +355,9 @@ export type TaskCreateInput = {
   id: string
   title: string
   description?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.TaskStatus
+  due_date?: Date | string | null
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -310,7 +372,9 @@ export type TaskUncheckedCreateInput = {
   user_id?: string | null
   title: string
   description?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.TaskStatus
+  due_date?: Date | string | null
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -321,7 +385,9 @@ export type TaskUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  due_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -336,7 +402,9 @@ export type TaskUncheckedUpdateInput = {
   user_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  due_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -349,7 +417,9 @@ export type TaskCreateManyInput = {
   user_id?: string | null
   title: string
   description?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.TaskStatus
+  due_date?: Date | string | null
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -360,7 +430,9 @@ export type TaskUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  due_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -373,7 +445,9 @@ export type TaskUncheckedUpdateManyInput = {
   user_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  due_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -396,11 +470,17 @@ export type TaskCountOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  due_date?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   deleted_at?: Prisma.SortOrder
+}
+
+export type TaskAvgOrderByAggregateInput = {
+  price?: Prisma.SortOrder
 }
 
 export type TaskMaxOrderByAggregateInput = {
@@ -409,7 +489,9 @@ export type TaskMaxOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  due_date?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -422,11 +504,17 @@ export type TaskMinOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  due_date?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   deleted_at?: Prisma.SortOrder
+}
+
+export type TaskSumOrderByAggregateInput = {
+  price?: Prisma.SortOrder
 }
 
 export type TaskCreateNestedManyWithoutTenantInput = {
@@ -469,10 +557,6 @@ export type TaskUncheckedUpdateManyWithoutTenantNestedInput = {
   update?: Prisma.TaskUpdateWithWhereUniqueWithoutTenantInput | Prisma.TaskUpdateWithWhereUniqueWithoutTenantInput[]
   updateMany?: Prisma.TaskUpdateManyWithWhereWithoutTenantInput | Prisma.TaskUpdateManyWithWhereWithoutTenantInput[]
   deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
-}
-
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
 }
 
 export type EnumTaskStatusFieldUpdateOperationsInput = {
@@ -525,7 +609,9 @@ export type TaskCreateWithoutTenantInput = {
   id: string
   title: string
   description?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.TaskStatus
+  due_date?: Date | string | null
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -538,7 +624,9 @@ export type TaskUncheckedCreateWithoutTenantInput = {
   user_id?: string | null
   title: string
   description?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.TaskStatus
+  due_date?: Date | string | null
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -580,7 +668,9 @@ export type TaskScalarWhereInput = {
   user_id?: Prisma.UuidNullableFilter<"Task"> | string | null
   title?: Prisma.StringFilter<"Task"> | string
   description?: Prisma.StringNullableFilter<"Task"> | string | null
+  price?: Prisma.DecimalFilter<"Task"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
+  due_date?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   is_active?: Prisma.BoolFilter<"Task"> | boolean
   created_at?: Prisma.DateTimeFilter<"Task"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Task"> | Date | string
@@ -591,7 +681,9 @@ export type TaskCreateWithoutUserInput = {
   id: string
   title: string
   description?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.TaskStatus
+  due_date?: Date | string | null
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -604,7 +696,9 @@ export type TaskUncheckedCreateWithoutUserInput = {
   tenant_id: string
   title: string
   description?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.TaskStatus
+  due_date?: Date | string | null
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -642,7 +736,9 @@ export type TaskCreateManyTenantInput = {
   user_id?: string | null
   title: string
   description?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.TaskStatus
+  due_date?: Date | string | null
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -653,7 +749,9 @@ export type TaskUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  due_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -666,7 +764,9 @@ export type TaskUncheckedUpdateWithoutTenantInput = {
   user_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  due_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -678,7 +778,9 @@ export type TaskUncheckedUpdateManyWithoutTenantInput = {
   user_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  due_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -690,7 +792,9 @@ export type TaskCreateManyUserInput = {
   tenant_id: string
   title: string
   description?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.TaskStatus
+  due_date?: Date | string | null
   is_active?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -701,7 +805,9 @@ export type TaskUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  due_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -714,7 +820,9 @@ export type TaskUncheckedUpdateWithoutUserInput = {
   tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  due_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -726,7 +834,9 @@ export type TaskUncheckedUpdateManyWithoutUserInput = {
   tenant_id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  due_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -741,7 +851,9 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   user_id?: boolean
   title?: boolean
   description?: boolean
+  price?: boolean
   status?: boolean
+  due_date?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -756,7 +868,9 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   user_id?: boolean
   title?: boolean
   description?: boolean
+  price?: boolean
   status?: boolean
+  due_date?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -771,7 +885,9 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   user_id?: boolean
   title?: boolean
   description?: boolean
+  price?: boolean
   status?: boolean
+  due_date?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -786,14 +902,16 @@ export type TaskSelectScalar = {
   user_id?: boolean
   title?: boolean
   description?: boolean
+  price?: boolean
   status?: boolean
+  due_date?: boolean
   is_active?: boolean
   created_at?: boolean
   updated_at?: boolean
   deleted_at?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenant_id" | "user_id" | "title" | "description" | "status" | "is_active" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenant_id" | "user_id" | "title" | "description" | "price" | "status" | "due_date" | "is_active" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["task"]>
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   user?: boolean | Prisma.Task$userArgs<ExtArgs>
@@ -819,7 +937,9 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     user_id: string | null
     title: string
     description: string | null
+    price: runtime.Decimal
     status: $Enums.TaskStatus
+    due_date: Date | null
     is_active: boolean
     created_at: Date
     updated_at: Date
@@ -1254,7 +1374,9 @@ export interface TaskFieldRefs {
   readonly user_id: Prisma.FieldRef<"Task", 'String'>
   readonly title: Prisma.FieldRef<"Task", 'String'>
   readonly description: Prisma.FieldRef<"Task", 'String'>
+  readonly price: Prisma.FieldRef<"Task", 'Decimal'>
   readonly status: Prisma.FieldRef<"Task", 'TaskStatus'>
+  readonly due_date: Prisma.FieldRef<"Task", 'DateTime'>
   readonly is_active: Prisma.FieldRef<"Task", 'Boolean'>
   readonly created_at: Prisma.FieldRef<"Task", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"Task", 'DateTime'>

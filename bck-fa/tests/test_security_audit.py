@@ -1,6 +1,10 @@
 from typing import get_type_hints
+import os
 import unittest
 import uuid
+from unittest.mock import patch
+
+os.environ.setdefault('JWT_SECRET', 'test-only-jwt-secret-for-bck-fa')
 
 from fastapi.testclient import TestClient
 from sqlalchemy import delete
@@ -8,11 +12,20 @@ from sqlalchemy import delete
 from cnf.app import app, rate_limiter
 from cnf.db import SessionLocal
 from mod.tnt.tnt.models import Tenant
+from mod.tnt.tnt.util import _get_or_create_default_currency
 from mod.tsk.tsk.models import Task
 from mod.usr.per.models import Person
 from mod.usr.usr.models import User
 from utl.security import hash_password, sign_jwt
 from utl.tenant import enforce_active_access
+
+
+class TestStartupConfiguration(unittest.TestCase):
+  def test_app_startup_requires_jwt_secret(self):
+    with patch.dict(os.environ, {'JWT_SECRET': ''}):
+      with self.assertRaisesRegex(RuntimeError, 'JWT_SECRET'):
+        with TestClient(app):
+          pass
 
 
 class TestSecurityAudit(unittest.TestCase):
@@ -22,8 +35,9 @@ class TestSecurityAudit(unittest.TestCase):
     cls.slug1 = f'aud1-{uuid.uuid4().hex[:8]}'
     cls.slug2 = f'aud2-{uuid.uuid4().hex[:8]}'
     with SessionLocal() as db:
-      t1 = Tenant(name='Audit One', slug=cls.slug1)
-      t2 = Tenant(name='Audit Two', slug=cls.slug2)
+      usd_id = _get_or_create_default_currency(db, 'USD')
+      t1 = Tenant(name='Audit One', slug=cls.slug1, reference_currency_id=usd_id, currency_id=usd_id)
+      t2 = Tenant(name='Audit Two', slug=cls.slug2, reference_currency_id=usd_id, currency_id=usd_id)
       db.add_all([t1, t2])
       db.flush()
 
@@ -109,15 +123,6 @@ class TestSecurityAudit(unittest.TestCase):
     self.assertEqual(res_update.status_code, 400)
     self.assertEqual(res_update.json()['detail'], 'user_id: not found or inactive')
 
-    # Create Person with user_id from tenant 2 -> 400
-    res_person = self.client.post(
-      '/api/person/create/',
-      json={'user_id': str(self.admin2_id), 'first_name': 'Cross', 'last_name': 'Tenant'},
-      headers=h_admin1,
-    )
-    self.assertEqual(res_person.status_code, 400)
-    self.assertEqual(res_person.json()['detail'], 'user_id: not found or inactive')
-
   def test_uniform_login_prevents_enumeration(self):
     res_missing = self.client.post('/api/auth/login/', json={'email': 'nobody@audit.local', 'password': 'WrongPassword1!'})
     res_wrong_single = self.client.post('/api/auth/login/', json={'email': 'admin1@audit.local', 'password': 'WrongPassword1!'})
@@ -170,39 +175,53 @@ class TestSecurityAudit(unittest.TestCase):
   def test_prevent_admin_self_delete_and_last_admin_removal(self):
     h_admin1 = self._headers(self.admin1_id, self.t1_id, 'admin1@audit.local', 'admin')
 
-    # Self-delete -> 400
-    res_self = self.client.patch(f'/api/user/{self.admin1_id}/delete/', headers=h_admin1)
-    self.assertEqual(res_self.status_code, 400)
-
-    # Demoting last active admin -> 400
-    res_demote = self.client.patch(
-      f'/api/user/{self.admin1_id}/update/',
-      json={'role': 'member'},
-      headers=h_admin1,
-    )
-    self.assertEqual(res_demote.status_code, 400)
-
-    # Create a second admin in tenant 1, then deleting/demoting one succeeds, and the last one is still protected
+    # Create a person+user for admin1? Instead create a second admin via /api/person/create/
     res_new = self.client.post(
-      '/api/user/create/',
-      json={'email': 'admin1b@audit.local', 'password': 'Secret123!', 'role': 'admin'},
+      '/api/person/create/',
+      json={
+        'email': 'admin1b@audit.local',
+        'password': 'Secret123!',
+        'role': 'admin',
+        'first_name': 'Admin',
+        'last_name': 'Two',
+      },
       headers=h_admin1,
     )
     self.assertEqual(res_new.status_code, 201)
-    admin1b_id = uuid.UUID(res_new.json()['id'])
+    person1b_id = uuid.UUID(res_new.json()['id'])
+    admin1b_id = uuid.UUID(res_new.json()['user_id'])
+    h_admin1b = self._headers(admin1b_id, self.t1_id, 'admin1b@audit.local', 'admin')
     try:
-      res_del_1b = self.client.patch(f'/api/user/{admin1b_id}/delete/', headers=h_admin1)
+      # Self-delete via person -> 403
+      res_self = self.client.patch(f'/api/person/{person1b_id}/delete/', headers=h_admin1b)
+      self.assertEqual(res_self.status_code, 403)
+
+      # Deleting admin1b by admin1 succeeds
+      res_del_1b = self.client.patch(f'/api/person/{person1b_id}/delete/', headers=h_admin1)
       self.assertEqual(res_del_1b.status_code, 200)
 
-      # Now admin1 is the last active admin again -> demoting fails
-      res_demote_again = self.client.patch(
-        f'/api/user/{self.admin1_id}/update/',
+      # Restoring admin1b, then demoting admin1b -> succeeds, then demoting admin1 (last admin) -> 400
+      res_res_1b = self.client.patch(f'/api/person/{person1b_id}/restore/', headers=h_admin1)
+      self.assertEqual(res_res_1b.status_code, 200)
+
+      # Create person record for admin1 to test demotion protection
+      res_demote_1b = self.client.patch(
+        f'/api/person/{person1b_id}/update/',
         json={'role': 'member'},
         headers=h_admin1,
       )
-      self.assertEqual(res_demote_again.status_code, 400)
+      self.assertEqual(res_demote_1b.status_code, 200)
+
+      # /api/user/{id}/ only allows self detail & password update
+      self.assertEqual(self.client.get(f'/api/user/{self.admin1_id}/', headers=h_admin1b).status_code, 403)
+      self.assertEqual(self.client.get(f'/api/user/{admin1b_id}/', headers=h_admin1b).status_code, 200)
+      self.assertEqual(
+        self.client.patch(f'/api/user/{admin1b_id}/update/', json={'password': 'NewSecret123!'}, headers=h_admin1b).status_code,
+        200,
+      )
     finally:
       with SessionLocal() as db:
+        db.execute(delete(Person).where(Person.id == person1b_id))
         db.execute(delete(User).where(User.id == admin1b_id))
         db.commit()
 

@@ -9,10 +9,7 @@
   </div>
 
   <app-card extraClass="p-5">
-    <div class="mb-4 space-y-1">
-      <h1 class="text-sm font-semibold text-foreground">{{ i18n.t('auth.registerTitle') }}</h1>
-      <p class="text-xs text-muted-foreground">{{ i18n.t('auth.registerSubtitle') }}</p>
-    </div>
+    <h1 class="mb-4 text-center text-sm font-semibold text-foreground">{{ i18n.t('auth.registerTitle') }}</h1>
 
     <form class="space-y-2.5" novalidate (submit)="onSubmit($event)">
       @if (error(); as err) {
@@ -83,12 +80,5 @@
         </app-button>
       </div>
     </form>
-
-    <p class="mt-4 text-center text-xs text-muted-foreground">
-      {{ i18n.t('auth.hasAccount') }}
-      <a routerLink="/login" class="font-medium text-primary hover:underline">
-        {{ i18n.t('auth.goLogin') }}
-      </a>
-    </p>
   </app-card>
 </div>
