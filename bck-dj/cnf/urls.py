@@ -1,15 +1,14 @@
 """
 URL configuration for cnf project.
 """
-from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
-from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.permissions import AllowAny
 
 from .views import welcome_view
 
-_docs_permissions = [AllowAny] if settings.DEBUG else [IsAdminUser]
+_docs_permissions = [AllowAny]
 
 urlpatterns = [
   path('', welcome_view, name='welcome'),
