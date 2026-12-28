@@ -9,8 +9,8 @@ Los módulos compartidos son: tenants, usuarios, personas, autenticación, tarea
 | Pareja | API local | Frontend local | Demo en Render | Swagger / OpenAPI |
 | --- | --- | --- | --- | --- |
 | Django + Angular ([bck-dj](bck-dj/) · [frt-ng](frt-ng/)) | `http://localhost:8000/api` (rutas con `/` final) | `http://localhost:4200` | Frontend: `https://saas-starter-frt-ng.onrender.com` · API: `https://saas-starter-bck-dj.onrender.com` | [Local] `http://localhost:8000/api/docs/` · Render: `https://saas-starter-bck-dj.onrender.com/api/docs/` |
-| NestJS + React ([bck-ns](bck-ns/) · [frt-rx](frt-rx/)) | `http://localhost:3000/api` (rutas sin `/` final) | `http://localhost:5173` | Frontend: `https://saas-starter-frt-rx.onrender.com` · API: `https://saas-starter-bck-ns.onrender.com` | [Local] `http://localhost:3000/docs` · Render: `https://saas-starter-bck-ns.onrender.com/docs` |
-| FastAPI + Vue ([bck-fa](bck-fa/) · [frt-vu](frt-vu/)) | `http://localhost:8001/api` (rutas con `/` final) | `http://localhost:5174` | Frontend: `https://saas-starter-frt-vu.onrender.com` · API: `https://saas-starter-bck-fa.onrender.com` | [Local] `http://localhost:8001/docs` · Render: `https://saas-starter-bck-fa.onrender.com/docs` |
+| NestJS + React ([bck-ns](bck-ns/) · [frt-rx](frt-rx/)) | `http://localhost:3000/api` (rutas sin `/` final) | `http://localhost:5173` | Frontend: `https://saas-starter-frt-rx.onrender.com` · API: `https://saas-starter-bck-ns.onrender.com` | [Local] `http://localhost:3000/api/docs` · Render: `https://saas-starter-bck-ns.onrender.com/api/docs` |
+| FastAPI + Vue ([bck-fa](bck-fa/) · [frt-vu](frt-vu/)) | `http://localhost:8001/api` (rutas con `/` final) | `http://localhost:5174` | Frontend: `https://saas-starter-frt-vu.onrender.com` · API: `https://saas-starter-bck-fa.onrender.com` | [Local] `http://localhost:8001/api/docs` · Render: `https://saas-starter-bck-fa.onrender.com/api/docs` |
 
 Las URLs de Render corresponden a los servicios de demo ya publicados. El blueprint está en [`render.yaml`](render.yaml); configura las variables requeridas y las URLs públicas en el dashboard de Render antes del primer despliegue.
 
@@ -21,8 +21,8 @@ Las URLs de Render corresponden a los servicios de demo ya publicados. El bluepr
 ### Contratos y API
 
 - [Contrato Task — Django](bck-dj/docs/tsk/task.md) · [OpenAPI Django](http://localhost:8000/api/schema/)
-- [Contratos del backend NestJS](bck-ns/docs/) · [Swagger NestJS](http://localhost:3000/docs)
-- [Contrato Task — FastAPI](bck-fa/docs/tsk/task.md) · [OpenAPI FastAPI](http://localhost:8001/openapi.json)
+- [Contratos del backend NestJS](bck-ns/docs/) · [Swagger NestJS](http://localhost:3000/api/docs)
+- [Contrato Task — FastAPI](bck-fa/docs/tsk/task.md) · [OpenAPI FastAPI](http://localhost:8001/api/openapi.json)
 
 ### Guías por proyecto
 

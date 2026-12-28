@@ -94,7 +94,14 @@ async def lifespan(_app: FastAPI):
   engine.dispose()
 
 
-app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
+app = FastAPI(
+  title=settings.app_name,
+  version=settings.app_version,
+  docs_url='/api/docs',
+  redoc_url='/api/redoc',
+  openapi_url='/api/openapi.json',
+  lifespan=lifespan,
+)
 
 rate_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
 app.add_middleware(

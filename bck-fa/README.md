@@ -24,9 +24,9 @@ uvicorn main:app --reload --port 8001
 ## API
 
 - `GET /`: bienvenida
-- `GET /docs`: Swagger UI
-- `GET /redoc`: ReDoc
-- `GET /openapi.json`: esquema OpenAPI
+- `GET /api/docs`: Swagger UI
+- `GET /api/redoc`: ReDoc
+- `GET /api/openapi.json`: esquema OpenAPI
 - Rutas del API bajo `/api`; las rutas CRUD terminan en `/`.
 
 ## Tests
